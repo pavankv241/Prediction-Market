@@ -1,0 +1,13 @@
+{
+  "network": "hyperliquid",
+  "chainId": "998",
+  "timestamp": "2025-11-22T19:47:43.416Z",
+  "deployer": "0x004566C322f5F1CBC0594928556441f8D38EA589",
+  "contracts": {
+    "usdc": "0x579B52d073131620F433a5640850Ef453A067753",
+    "conditionalTokens": "0x5E7DDA16597Ed5C3Fd2cC45571A974C0349E9869",
+    "fpmmImplementation": "0x99dC8F763A0153D32852255E349A2710Ea5fa40B",
+    "factory": "0xE7487230813F4719b1C9214377484A68545e0072",
+    "router": "0xf4f4775a271026467fD91BCB0A045ABd1E8d2A56"
+  }
+}
