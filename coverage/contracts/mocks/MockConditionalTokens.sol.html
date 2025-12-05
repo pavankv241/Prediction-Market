@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <title>Code coverage report for contracts/mocks/MockConditionalTokens.sol</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+<body>
+<div class='wrapper'>
+  <div class='pad1'>
+    <h1>
+      <a href="../../index.html">all files</a> / <a href="index.html">contracts/mocks/</a> MockConditionalTokens.sol
+    </h1>
+    <div class='clearfix'>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">61.29% </span>
+        <span class="quiet">Statements</span>
+        <span class='fraction'>19/31</span>
+      </div>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">27.78% </span>
+        <span class="quiet">Branches</span>
+        <span class='fraction'>5/18</span>
+      </div>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">77.78% </span>
+        <span class="quiet">Functions</span>
+        <span class='fraction'>7/9</span>
+      </div>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">61.54% </span>
+        <span class="quiet">Lines</span>
+        <span class='fraction'>24/39</span>
+      </div>
+    </div>
+  </div>
+  <div class='status-line medium'></div>
+<pre><table class="coverage">
+<tr><td class="line-count quiet">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91</td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">73×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">73×</span>
+<span class="cline-any cline-yes">159×</span>
+<span class="cline-any cline-yes">159×</span>
+<span class="cline-any cline-yes">159×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">6×</span>
+<span class="cline-any cline-yes">6×</span>
+<span class="cline-any cline-yes">6×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">8×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">165×</span>
+<span class="cline-any cline-yes">165×</span>
+<span class="cline-any cline-yes">165×</span>
+<span class="cline-any cline-yes">165×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">165×</span>
+<span class="cline-any cline-yes">165×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.19;
+&nbsp;
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+&nbsp;
+contract MockConditionalTokens {
+    // token balances per address per positionId
+    mapping(address =&gt; mapping(uint256 =&gt; uint256)) public balanceOf;
+&nbsp;
+    // conditionId =&gt; payouts
+    mapping(bytes32 =&gt; uint256[]) public payoutsByCondition;
+&nbsp;
+    event TransferSingle(address indexed operator, address indexed from, address indexed to, uint256 id, uint256 value);
+&nbsp;
+    function prepareCondition(address oracle, bytes32 questionId, uint outcomeSlotCount) external pure returns (bytes32 conditionId) {
+        conditionId = keccak256(abi.encodePacked(oracle, questionId, outcomeSlotCount));
+    }
+&nbsp;
+    function splitPosition(IERC20 collateralToken, bytes32, bytes32 conditionId, uint256[] calldata partition, uint256 amount) external {
+        // Pull collateral
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(collateralToken.transferFrom(msg.sender, address(this), amount), "collateral xfer");
+        // Mint equal amount of each outcome position to caller
+        for (uint256 i = 0; i &lt; partition.length; i++) {
+            uint256 id = _positionId(collateralToken, conditionId, partition[i]);
+            balanceOf[msg.sender][id] += amount;
+            emit TransferSingle(msg.sender, address(0), msg.sender, id, amount);
+        }
+    }
+&nbsp;
+<span class="fstat-no" title="function not covered" >    function mergePositions(IERC20 collateralToken, bytes32, bytes32 conditionId, uint256[] calldata partition, uint256 amount) external {</span>
+        // Burn equal amounts of each outcome from caller and return collateral
+<span class="cstat-no" title="statement not covered" >        for (uint256 i = 0; i &lt; partition.length; i++) {</span>
+<span class="cstat-no" title="statement not covered" >            uint256 id = _positionId(collateralToken, conditionId, partition[i]);</span>
+<span class="cstat-no" title="statement not covered" >            require(balanceOf[msg.sender][id] &gt;= amount, "insufficient pos")</span>;
+            balanceOf[msg.sender][id] -= amount;
+<span class="cstat-no" title="statement not covered" >            emit TransferSingle(msg.sender, msg.sender, address(0), id, amount);</span>
+        }
+<span class="cstat-no" title="statement not covered" >        require(collateralToken.transfer(msg.sender, amount), "collateral return")</span>;
+    }
+&nbsp;
+    function redeemPositions(IERC20 collateralToken, bytes32, bytes32 conditionId, uint256[] calldata indexSets) external returns (uint256)
+    {
+        uint256[] memory pay = payoutsByCondition[conditionId];
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(pay.length &gt; 0, "no payouts");
+        uint256 n = indexSets.length;
+        uint256 totalSlots = n; // assume one-hot partition of outcomes
+        uint256 totalRedeem;
+        for (uint256 i = 0; i &lt; n; i++) {
+            uint256 id = _positionId(collateralToken, conditionId, indexSets[i]);
+            uint256 bal = balanceOf[msg.sender][id];
+            <span class="missing-if-branch" title="else path not taken" >E</span>if (bal == 0) continue;
+            // find outcome index
+<span class="cstat-no" title="statement not covered" >            uint256 outcome = _bitIndex(indexSets[i]);</span>
+<span class="cstat-no" title="statement not covered" >            uint256 numerator = pay[outcome];</span>
+<span class="cstat-no" title="statement not covered" >            uint256 amount = (bal * numerator) / totalSlots;</span>
+            balanceOf[msg.sender][id] = 0;
+            totalRedeem += amount;
+<span class="cstat-no" title="statement not covered" >            emit TransferSingle(msg.sender, msg.sender, address(0), id, bal);</span>
+        }
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (totalRedeem &gt; 0) <span class="cstat-no" title="statement not covered" >require(collateralToken.transfer(msg.sender, totalRedeem), "redeem xfer")</span>;
+        return totalRedeem;
+    }
+&nbsp;
+    function reportPayouts(bytes32 questionId, uint256[] calldata payouts) external {
+        // in mock we use questionId as conditionId passthrough
+        payoutsByCondition[questionId] = payouts;
+    }
+&nbsp;
+    function safeTransferFrom(address from, address to, uint256 id, uint256 amount, bytes calldata) external {
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(balanceOf[from][id] &gt;= amount, "insufficient");
+        balanceOf[from][id] -= amount;
+        balanceOf[to][id] += amount;
+        emit TransferSingle(msg.sender, from, to, id, amount);
+    }
+&nbsp;
+    function setApprovalForAll(address, bool) external pure {}
+&nbsp;
+    function _positionId(IERC20 collateralToken, bytes32 conditionId, uint256 indexSet) internal pure returns (uint256) {
+        bytes32 colId = keccak256(abi.encode(bytes32(0), conditionId, indexSet));
+        return uint256(keccak256(abi.encode(collateralToken, colId)));
+    }
+&nbsp;
+<span class="fstat-no" title="function not covered" >    function _bitIndex(uint256 v) internal pure returns (uint256 idx) {</span>
+<span class="cstat-no" title="statement not covered" >        require(v != 0 &amp;&amp; (v &amp; (v - 1)) == 0, "not power of two")</span>;
+        idx = 0;
+<span class="cstat-no" title="statement not covered" >        while (v &gt; 1) { v &gt;&gt;= 1; idx++; }</span>
+    }
+}
+&nbsp;
+&nbsp;
+&nbsp;</pre></td></tr>
+</table></pre>
+<div class='push'></div><!-- for sticky footer -->
+</div><!-- /wrapper -->
+<div class='footer quiet pad2 space-top1 center small'>
+  Code coverage
+  generated by <a href="http://istanbul-js.org/" target="_blank">istanbul</a> at Fri Nov 07 2025 12:40:59 GMT+0530 (India Standard Time)
+</div>
+</div>
+<script src="../../prettify.js"></script>
+<script>
+window.onload = function () {
+        if (typeof prettyPrint === 'function') {
+            prettyPrint();
+        }
+};
+</script>
+<script src="../../sorter.js"></script>
+</body>
+</html>

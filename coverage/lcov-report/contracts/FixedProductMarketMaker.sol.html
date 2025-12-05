@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <title>Code coverage report for contracts/FixedProductMarketMaker.sol</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../prettify.css" />
+    <link rel="stylesheet" href="../base.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+<body>
+<div class='wrapper'>
+  <div class='pad1'>
+    <h1>
+      <a href="../index.html">all files</a> / <a href="index.html">contracts/</a> FixedProductMarketMaker.sol
+    </h1>
+    <div class='clearfix'>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">96.49% </span>
+        <span class="quiet">Statements</span>
+        <span class='fraction'>110/114</span>
+      </div>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">71.57% </span>
+        <span class="quiet">Branches</span>
+        <span class='fraction'>73/102</span>
+      </div>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">90.91% </span>
+        <span class="quiet">Functions</span>
+        <span class='fraction'>20/22</span>
+      </div>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">100% </span>
+        <span class="quiet">Lines</span>
+        <span class='fraction'>151/151</span>
+      </div>
+    </div>
+  </div>
+  <div class='status-line high'></div>
+<pre><table class="coverage">
+<tr><td class="line-count quiet">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155
+156
+157
+158
+159
+160
+161
+162
+163
+164
+165
+166
+167
+168
+169
+170
+171
+172
+173
+174
+175
+176
+177
+178
+179
+180
+181
+182
+183
+184
+185
+186
+187
+188
+189
+190
+191
+192
+193
+194
+195
+196
+197
+198
+199
+200
+201
+202
+203
+204
+205
+206
+207
+208
+209
+210
+211
+212
+213
+214
+215
+216
+217
+218
+219
+220
+221
+222
+223
+224
+225
+226
+227
+228
+229
+230
+231
+232
+233
+234
+235
+236
+237
+238
+239
+240
+241
+242
+243
+244
+245
+246
+247
+248
+249
+250
+251
+252
+253
+254
+255
+256
+257
+258
+259
+260
+261
+262
+263
+264
+265
+266
+267
+268
+269
+270
+271
+272
+273
+274
+275
+276
+277
+278
+279
+280
+281
+282
+283
+284
+285
+286
+287
+288
+289
+290
+291
+292
+293
+294
+295
+296
+297
+298
+299
+300
+301
+302
+303
+304
+305
+306
+307
+308
+309
+310
+311
+312
+313
+314
+315
+316
+317
+318
+319
+320
+321</td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">14×</span>
+<span class="cline-any cline-yes">13×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">76×</span>
+<span class="cline-any cline-yes">76×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">63×</span>
+<span class="cline-any cline-yes">62×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">62×</span>
+<span class="cline-any cline-yes">61×</span>
+<span class="cline-any cline-yes">61×</span>
+<span class="cline-any cline-yes">128×</span>
+<span class="cline-any cline-yes">127×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">127×</span>
+<span class="cline-any cline-yes">127×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">54×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5×</span>
+<span class="cline-any cline-yes">5×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10×</span>
+<span class="cline-any cline-yes">10×</span>
+<span class="cline-any cline-yes">9×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">9×</span>
+<span class="cline-any cline-yes">9×</span>
+<span class="cline-any cline-yes">9×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7×</span>
+<span class="cline-any cline-yes">7×</span>
+<span class="cline-any cline-yes">7×</span>
+<span class="cline-any cline-yes">7×</span>
+<span class="cline-any cline-yes">7×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7×</span>
+<span class="cline-any cline-yes">7×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7×</span>
+<span class="cline-any cline-yes">7×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">12×</span>
+<span class="cline-any cline-yes">12×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">12×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">12×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">12×</span>
+<span class="cline-any cline-yes">9×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">8×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5×</span>
+<span class="cline-any cline-yes">5×</span>
+<span class="cline-any cline-yes">5×</span>
+<span class="cline-any cline-yes">5×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">157×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">157×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">120×</span>
+<span class="cline-any cline-yes">120×</span>
+<span class="cline-any cline-yes">480×</span>
+<span class="cline-any cline-yes">480×</span>
+<span class="cline-any cline-yes">480×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">120×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">960×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">54×</span>
+<span class="cline-any cline-yes">54×</span>
+<span class="cline-any cline-yes">54×</span>
+<span class="cline-any cline-yes">54×</span>
+<span class="cline-any cline-yes">1785×</span>
+<span class="cline-any cline-yes">1785×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">54×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">15×</span>
+<span class="cline-any cline-yes">15×</span>
+<span class="cline-any cline-yes">15×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-yes">4×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.19;
+&nbsp;
+import {IERC20, IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import {ReentrancyGuard} from "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import {UD60x18, ud} from "@prb/math/src/UD60x18.sol";
+&nbsp;
+import {IConditionalTokens} from "./interfaces/IConditionalTokens.sol";
+import {CTHelpers} from "./libraries/CTHelpers.sol";
+import {IMarketFactory} from "./interfaces/IMarketFactory.sol";
+&nbsp;
+contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
+    // Dependencies (NOT immutable)
+    IConditionalTokens public conditionalTokens;
+    IERC20 public collateralToken;
+    IMarketFactory public factory;
+    uint8 public collateralDecimals;
+&nbsp;
+    // Market identification
+    bytes32 public conditionId;
+    uint256 public outcomeCount;
+&nbsp;
+    // Pool state
+    uint256[] public reserves;
+&nbsp;
+    // Status
+    bool public tradingActive;
+    bool public paused;
+    bool private initialized;
+&nbsp;
+    // Access control
+    address public router;
+    address public admin;
+&nbsp;
+    // Limits
+    uint256 public constant MAX_TRADE_PCT = 10; // 10%
+&nbsp;
+    // LP metadata storage
+    string private _lpName;
+    string private _lpSymbol;
+&nbsp;
+    // Events
+    event MarketInitialized(bytes32 indexed conditionId, uint256 outcomeCount, address admin, address indexed router, address indexed factory);
+    event LiquidityAdded(address indexed provider, uint256[] amounts, uint256 lpTokensMinted, uint256[] newReserves);
+    event LiquidityRemoved(address indexed provider, uint256 lpTokensBurned, uint256[] amounts, uint256[] newReserves);
+    event OutcomeSwap(address indexed trader, uint256 indexed fromOutcome, uint256 indexed toOutcome, uint256 amountIn, uint256 amountOut, uint256[] newReserves);
+    event MultiOutcomeSwap(address indexed trader, uint256[] amountsIn, uint256 indexed targetOutcome, uint256 amountOut);
+    event TradingPaused(address indexed caller);
+    event TradingResumed(address indexed caller);
+&nbsp;
+    modifier onlyRouter() {
+        require(msg.sender == router, "Only router can call swap");
+        _;
+    }
+&nbsp;
+    modifier onlyAdmin() {
+        require(msg.sender == admin, "Only admin");
+        _;
+    }
+&nbsp;
+    modifier whenNotPaused() {
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(!paused, "Paused");
+        _;
+    }
+&nbsp;
+    constructor() ERC20("", "") {}
+&nbsp;
+<span class="fstat-no" title="function not covered" >    function name() public view virtual override returns (string memory) { <span class="cstat-no" title="statement not covered" >return _lpName;</span> }</span>
+<span class="fstat-no" title="function not covered" >    function symbol() public view virtual override returns (string memory) { <span class="cstat-no" title="statement not covered" >return _lpSymbol;</span> }</span>
+&nbsp;
+    function initialize(
+        address _conditionalTokens,
+        address _collateralToken,
+        bytes32 _conditionId,
+        uint256 _outcomeCount,
+        address _admin,
+        address _router,
+        address _factory
+    ) external {
+        require(!initialized, "Already initialized");
+        require(_outcomeCount &gt;= 2 &amp;&amp; _outcomeCount &lt;= 5, "Invalid outcome count");
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(_conditionalTokens != address(0) &amp;&amp; _collateralToken != address(0) &amp;&amp; _admin != address(0) &amp;&amp; _router != address(0) &amp;&amp; _factory != address(0), "Invalid addr");
+&nbsp;
+        initialized = true;
+&nbsp;
+        conditionalTokens = IConditionalTokens(_conditionalTokens);
+        collateralToken = IERC20(_collateralToken);
+        conditionId = _conditionId;
+        outcomeCount = _outcomeCount;
+        admin = _admin;
+        router = _router;
+        factory = IMarketFactory(_factory);
+&nbsp;
+        collateralDecimals = IERC20Metadata(_collateralToken).decimals();
+        reserves = new uint256[](_outcomeCount);
+&nbsp;
+        _lpName = string(abi.encodePacked("FPMM LP - ", _toShortHex(_conditionId)));
+        _lpSymbol = string(abi.encodePacked("FPMM-", _toShortHex(_conditionId)));
+&nbsp;
+        tradingActive = false;
+        paused = false;
+&nbsp;
+        emit MarketInitialized(_conditionId, _outcomeCount, _admin, _router, _factory);
+    }
+&nbsp;
+    function addLiquidity(uint256[] calldata amounts, uint256 minLPTokens) external <span class="missing-if-branch" title="else path not taken" >E</span>nonReentrant <span class="missing-if-branch" title="else path not taken" >E</span>whenNotPaused returns (uint256 lpTokensMinted) {
+        require(amounts.length == outcomeCount, "Length");
+        uint256 sumAmounts = 0;
+        for (uint256 i = 0; i &lt; outcomeCount; i++) {
+            require(amounts[i] &gt; 0, "Zero amt");
+            sumAmounts += amounts[i];
+        }
+&nbsp;
+        if (totalSupply() &gt; 0) {
+            uint256 ratio = (amounts[0] * 1e18) / reserves[0];
+            for (uint256 i = 1; i &lt; outcomeCount; i++) {
+                <span class="missing-if-branch" title="else path not taken" >E</span>require((amounts[i] * 1e18) / reserves[i] == ratio, "Not proportional");
+            }
+        }
+&nbsp;
+        // Pull tokens
+        for (uint256 i = 0; i &lt; outcomeCount; i++) {
+        _safe1155TransferFrom(msg.sender, address(this), _positionId(i), amounts[i]);
+            reserves[i] += amounts[i];
+        }
+&nbsp;
+        if (totalSupply() == 0) {
+            if (outcomeCount == 2) {
+                lpTokensMinted = _sqrt(amounts[0] * amounts[1]);
+            } else {
+                lpTokensMinted = _geometricMean(amounts);
+            }
+            tradingActive = true;
+        } else {
+            uint256 totalReserves = 0;
+            for (uint256 i = 0; i &lt; outcomeCount; i++) totalReserves += reserves[i];
+            lpTokensMinted = (sumAmounts * totalSupply()) / totalReserves;
+        }
+&nbsp;
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(lpTokensMinted &gt;= minLPTokens, "Slippage");
+        _mint(msg.sender, lpTokensMinted);
+&nbsp;
+        emit LiquidityAdded(msg.sender, amounts, lpTokensMinted, reserves);
+    }
+&nbsp;
+    function removeLiquidity(uint256 lpTokenAmount, uint256[] calldata minAmounts) external <span class="missing-if-branch" title="else path not taken" >E</span>nonReentrant returns (uint256[] memory amounts) {
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(lpTokenAmount &gt; 0, "Zero");
+        require(balanceOf(msg.sender) &gt;= lpTokenAmount, "No balance");
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(minAmounts.length == outcomeCount, "Length");
+&nbsp;
+        IMarketFactory.Market memory market = factory.getMarket(conditionId);
+        if (block.timestamp &gt;= market.endTime &amp;&amp; !market.resolved) {
+            revert("LP withdrawals locked until market resolution");
+        }
+&nbsp;
+        uint256 supply = totalSupply();
+        uint256 share = (lpTokenAmount * 1e18) / supply;
+        amounts = new uint256[](outcomeCount);
+        _burn(msg.sender, lpTokenAmount);
+        for (uint256 i = 0; i &lt; outcomeCount; i++) {
+            uint256 amt = (reserves[i] * share) / 1e18;
+            <span class="missing-if-branch" title="else path not taken" >E</span>require(amt &gt;= minAmounts[i], "Slippage");
+            reserves[i] -= amt;
+        _safe1155TransferFrom(address(this), msg.sender, _positionId(i), amt);
+            amounts[i] = amt;
+        }
+&nbsp;
+        emit LiquidityRemoved(msg.sender, lpTokenAmount, amounts, reserves);
+    }
+&nbsp;
+    function swap(uint256 fromOutcome, uint256 toOutcome, uint256 amountIn, uint256 minAmountOut) external <span class="missing-if-branch" title="else path not taken" >E</span>nonReentrant <span class="missing-if-branch" title="else path not taken" >E</span>whenNotPaused onlyRouter returns (uint256 amountOut) {
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(tradingActive, "Inactive");
+        require(fromOutcome != toOutcome &amp;&amp; fromOutcome &lt; outcomeCount &amp;&amp; toOutcome &lt; outcomeCount, "Outcome");
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(amountIn &gt; 0, "Zero");
+&nbsp;
+        uint256 totalLiquidity = reserves[fromOutcome] + reserves[toOutcome];
+        uint256 maxTradeSize = (totalLiquidity * MAX_TRADE_PCT) / 100;
+        require(amountIn &lt;= maxTradeSize, "Trade too large");
+&nbsp;
+        uint256 k = reserves[fromOutcome] * reserves[toOutcome];
+        uint256 newReserveFrom = reserves[fromOutcome] + amountIn;
+        uint256 newReserveTo = k / newReserveFrom;
+        amountOut = reserves[toOutcome] - newReserveTo;
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(amountOut &gt;= minAmountOut, "Slippage");
+&nbsp;
+        reserves[fromOutcome] = newReserveFrom;
+        reserves[toOutcome] = newReserveTo;
+&nbsp;
+        _safe1155TransferFrom(msg.sender, address(this), _positionId(fromOutcome), amountIn);
+        _safe1155TransferFrom(address(this), msg.sender, _positionId(toOutcome), amountOut);
+&nbsp;
+        emit OutcomeSwap(msg.sender, fromOutcome, toOutcome, amountIn, amountOut, reserves);
+    }
+&nbsp;
+    function swapMultiple(uint256[] calldata amountsIn, uint256 targetOutcome, uint256 minAmountOut) external <span class="missing-if-branch" title="else path not taken" >E</span>nonReentrant <span class="missing-if-branch" title="else path not taken" >E</span>whenNotPaused <span class="missing-if-branch" title="else path not taken" >E</span>onlyRouter returns (uint256 amountOut) {
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(tradingActive, "Inactive");
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(amountsIn.length == outcomeCount, "Length");
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(targetOutcome &lt; outcomeCount, "Outcome");
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(amountsIn[targetOutcome] == 0, "Target must be 0");
+&nbsp;
+        uint256 totalLiquidity = 0;
+        uint256 totalAmountIn = 0;
+        for (uint256 i = 0; i &lt; outcomeCount; i++) {
+            totalLiquidity += reserves[i];
+            totalAmountIn += amountsIn[i];
+        }
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(totalAmountIn &gt; 0, "Zero in");
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(totalAmountIn &lt;= (totalLiquidity * MAX_TRADE_PCT) / 100, "Trade too large");
+&nbsp;
+        uint256 k = 1;
+        for (uint256 i = 0; i &lt; outcomeCount; i++) {
+            k *= reserves[i];
+        }
+&nbsp;
+        uint256[] memory newReserves = new uint256[](outcomeCount);
+        for (uint256 i = 0; i &lt; outcomeCount; i++) {
+            newReserves[i] = (i == targetOutcome) ? reserves[i] : reserves[i] + amountsIn[i];
+        }
+        uint256 productWithoutTarget = 1;
+        for (uint256 i = 0; i &lt; outcomeCount; i++) {
+            if (i != targetOutcome) productWithoutTarget *= newReserves[i];
+        }
+        newReserves[targetOutcome] = k / productWithoutTarget;
+        amountOut = reserves[targetOutcome] - newReserves[targetOutcome];
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(amountOut &gt;= minAmountOut, "Slippage");
+&nbsp;
+        reserves = newReserves;
+&nbsp;
+        for (uint256 i = 0; i &lt; outcomeCount; i++) {
+            if (amountsIn[i] &gt; 0) {
+                _safe1155TransferFrom(msg.sender, address(this), _positionId(i), amountsIn[i]);
+            }
+        }
+        _safe1155TransferFrom(address(this), msg.sender, _positionId(targetOutcome), amountOut);
+&nbsp;
+        emit MultiOutcomeSwap(msg.sender, amountsIn, targetOutcome, amountOut);
+    }
+&nbsp;
+    function calculatePrice(uint256 outcome) public view returns (uint256) {
+        require(outcome &lt; outcomeCount, "Outcome");
+        uint256 numerator = 1;
+        uint256 denominator = 0;
+        for (uint256 i = 0; i &lt; outcomeCount; i++) {
+            if (i != outcome) {
+                numerator = numerator * reserves[i];
+            }
+        }
+        for (uint256 kIdx = 0; kIdx &lt; outcomeCount; kIdx++) {
+            uint256 product = 1;
+            for (uint256 j = 0; j &lt; outcomeCount; j++) {
+                if (j != kIdx) product = product * reserves[j];
+            }
+            denominator += product;
+        }
+        return (numerator * 10000) / denominator;
+    }
+&nbsp;
+    function calculateSwapOutput(uint256 fromOutcome, uint256 toOutcome, uint256 amountIn) external view returns (uint256 amountOut) {
+        uint256 k = reserves[fromOutcome] * reserves[toOutcome];
+        uint256 newReserveFrom = reserves[fromOutcome] + amountIn;
+        uint256 newReserveTo = k / newReserveFrom;
+        amountOut = reserves[toOutcome] - newReserveTo;
+    }
+&nbsp;
+    function getReserves() external view returns (uint256[] memory) { return reserves; }
+&nbsp;
+    function pause() external onlyAdmin { paused = true; emit TradingPaused(msg.sender); }
+    function unpause() external <span class="missing-if-branch" title="else path not taken" >E</span>onlyAdmin { paused = false; emit TradingResumed(msg.sender); }
+&nbsp;
+    // Helpers
+    function _positionId(uint256 outcome) internal view returns (uint256) {
+        return CTHelpers.positionIdFor(collateralToken, conditionId, outcome);
+    }
+&nbsp;
+    function _safe1155TransferFrom(address from, address to, uint256 id, uint256 amount) internal {
+        conditionalTokens.safeTransferFrom(from, to, id, amount, "");
+    }
+&nbsp;
+    function _toShortHex(bytes32 value) internal pure returns (string memory) {
+        bytes memory result = new bytes(8);
+        for (uint i = 0; i &lt; 4; i++) {
+            bytes1 b = value[i];
+            result[i*2] = _toHexChar(uint8(b) / 16);
+            result[i*2+1] = _toHexChar(uint8(b) % 16);
+        }
+        return string(result);
+    }
+&nbsp;
+    function _toHexChar(uint8 d) internal pure returns (bytes1) {
+        return (d &lt; 10) ? bytes1(uint8(48 + d)) : bytes1(uint8(87 + d));
+    }
+&nbsp;
+    function _sqrt(uint256 x) internal pure returns (uint256) {
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (x == 0) <span class="cstat-no" title="statement not covered" >return 0;</span>
+        uint256 z = (x + 1) / 2;
+        uint256 y = x;
+        while (z &lt; y) {
+            y = z;
+            z = (x / z + z) / 2;
+        }
+        return y;
+    }
+&nbsp;
+    function _geometricMean(uint256[] memory values) internal pure returns (uint256) {
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (values.length == 2) <span class="cstat-no" title="statement not covered" >return _sqrt(values[0] * values[1]);</span>
+        UD60x18 logSum = ud(0);
+        for (uint256 i = 0; i &lt; values.length; i++) {
+            <span class="missing-if-branch" title="else path not taken" >E</span>require(values[i] &gt; 0, "Value");
+            UD60x18 v = ud(values[i] * 1e18); // scale to 60.18 format
+            logSum = logSum.add(v.ln());
+        }
+        UD60x18 n = ud(values.length * 1e18);
+        UD60x18 avgLog = logSum.div(n);
+        UD60x18 gm = avgLog.exp();
+        return gm.unwrap() / 1e18; // unscale back to token units
+    }
+}
+&nbsp;
+&nbsp;
+&nbsp;</pre></td></tr>
+</table></pre>
+<div class='push'></div><!-- for sticky footer -->
+</div><!-- /wrapper -->
+<div class='footer quiet pad2 space-top1 center small'>
+  Code coverage
+  generated by <a href="http://istanbul-js.org/" target="_blank">istanbul</a> at Fri Nov 07 2025 12:40:59 GMT+0530 (India Standard Time)
+</div>
+</div>
+<script src="../prettify.js"></script>
+<script>
+window.onload = function () {
+        if (typeof prettyPrint === 'function') {
+            prettyPrint();
+        }
+};
+</script>
+<script src="../sorter.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "_format": "hh-sol-artifact-1",
+  "contractName": "Clones",
+  "sourceName": "@openzeppelin/contracts/proxy/Clones.sol",
+  "abi": [],
+  "bytecode": "0x60808060405234601757603a9081601d823930815050f35b600080fdfe600080fdfea264697066735822122063a421cbe20695de3877bb5c5a393b08358c8b4427c0dbe16411211e1dbc884464736f6c63430008130033",
+  "deployedBytecode": "0x600080fdfea264697066735822122063a421cbe20695de3877bb5c5a393b08358c8b4427c0dbe16411211e1dbc884464736f6c63430008130033",
+  "linkReferences": {},
+  "deployedLinkReferences": {}
+}

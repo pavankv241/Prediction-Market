@@ -1,0 +1,10 @@
+{
+  "_format": "hh-sol-artifact-1",
+  "contractName": "CTHelpers",
+  "sourceName": "contracts/libraries/CTHelpers.sol",
+  "abi": [],
+  "bytecode": "0x60808060405234601757603a9081601d823930815050f35b600080fdfe600080fdfea26469706673582212201e28e9b685c9299ed5afe66428d08b075d8b6a7351f0c1f8b40293da3263463f64736f6c63430008130033",
+  "deployedBytecode": "0x600080fdfea26469706673582212201e28e9b685c9299ed5afe66428d08b075d8b6a7351f0c1f8b40293da3263463f64736f6c63430008130033",
+  "linkReferences": {},
+  "deployedLinkReferences": {}
+}

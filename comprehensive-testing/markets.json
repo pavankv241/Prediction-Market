@@ -1,0 +1,25 @@
+[
+  {
+    "question": "Will ETH reach $5000 by end of year?",
+    "outcomes": [
+      "YES",
+      "NO"
+    ],
+    "conditionId": "0xad23d03ecd11f0b1c731dff8a3fa679255fe90862c640f0a240de4455fdf0235",
+    "fpmm": "0x94099942864EA81cCF197E9D71ac53310b1468D8",
+    "endTime": 1766503931,
+    "outcomeCount": 2
+  },
+  {
+    "question": "Who will win the championship?",
+    "outcomes": [
+      "TEAM_A",
+      "TEAM_B",
+      "TEAM_C"
+    ],
+    "conditionId": "0xaf06153a8ac440f139b510bd62577ac8be2b9cd5a3af76442f062205c94896af",
+    "fpmm": "0x06B1D212B8da92b83AF328De5eef4E211Da02097",
+    "endTime": 1766503931,
+    "outcomeCount": 3
+  }
+]

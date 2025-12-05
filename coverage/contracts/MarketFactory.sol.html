@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <title>Code coverage report for contracts/MarketFactory.sol</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../prettify.css" />
+    <link rel="stylesheet" href="../base.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+<body>
+<div class='wrapper'>
+  <div class='pad1'>
+    <h1>
+      <a href="../index.html">all files</a> / <a href="index.html">contracts/</a> MarketFactory.sol
+    </h1>
+    <div class='clearfix'>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">100% </span>
+        <span class="quiet">Statements</span>
+        <span class='fraction'>64/64</span>
+      </div>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">80% </span>
+        <span class="quiet">Branches</span>
+        <span class='fraction'>48/60</span>
+      </div>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">100% </span>
+        <span class="quiet">Functions</span>
+        <span class='fraction'>14/14</span>
+      </div>
+      <div class='fl pad1y space-right2'>
+        <span class="strong">100% </span>
+        <span class="quiet">Lines</span>
+        <span class='fraction'>67/67</span>
+      </div>
+    </div>
+  </div>
+  <div class='status-line high'></div>
+<pre><table class="coverage">
+<tr><td class="line-count quiet">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155
+156
+157
+158
+159
+160
+161
+162
+163
+164
+165
+166
+167
+168
+169
+170
+171
+172
+173
+174
+175
+176
+177
+178
+179
+180
+181
+182
+183
+184
+185
+186
+187
+188
+189
+190</td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">76×</span>
+<span class="cline-any cline-yes">76×</span>
+<span class="cline-any cline-yes">76×</span>
+<span class="cline-any cline-yes">76×</span>
+<span class="cline-any cline-yes">76×</span>
+<span class="cline-any cline-yes">76×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">66×</span>
+<span class="cline-any cline-yes">65×</span>
+<span class="cline-any cline-yes">64×</span>
+<span class="cline-any cline-yes">62×</span>
+<span class="cline-any cline-yes">131×</span>
+<span class="cline-any cline-yes">131×</span>
+<span class="cline-any cline-yes">80×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">62×</span>
+<span class="cline-any cline-yes">61×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">60×</span>
+<span class="cline-any cline-yes">59×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">123×</span>
+<span class="cline-any cline-yes">123×</span>
+<span class="cline-any cline-yes">123×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">12×</span>
+<span class="cline-any cline-yes">12×</span>
+<span class="cline-any cline-yes">11×</span>
+<span class="cline-any cline-yes">10×</span>
+<span class="cline-any cline-yes">9×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7×</span>
+<span class="cline-any cline-yes">6×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6×</span>
+<span class="cline-any cline-yes">6×</span>
+<span class="cline-any cline-yes">6×</span>
+<span class="cline-any cline-yes">6×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1×</span>
+<span class="cline-any cline-yes">1×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-yes">58×</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.19;
+&nbsp;
+import {IERC20, IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+import {ReentrancyGuard} from "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+&nbsp;
+import {IConditionalTokens} from "./interfaces/IConditionalTokens.sol";
+&nbsp;
+import {FixedProductMarketMaker} from "./FixedProductMarketMaker.sol";
+&nbsp;
+contract MarketFactory is ReentrancyGuard {
+    // Dependencies
+    IConditionalTokens public immutable conditionalTokens;
+    IERC20 public immutable collateralToken;
+    uint8 public immutable collateralDecimals;
+    address public router;
+&nbsp;
+    // UMA Oracle placeholder
+    address public umaOracle;
+&nbsp;
+    // Markets keyed by conditionId
+    uint256 public marketCount;
+    mapping(bytes32 =&gt; Market) public markets;
+    mapping(uint256 =&gt; bytes32) public conditionIdByIndex;
+&nbsp;
+    struct Market {
+        bytes32 conditionId;
+        string question;
+        uint256 outcomeCount;
+        string[] outcomeLabels;
+        address fpmm;
+        uint256 createdAt;
+        uint256 endTime;
+        bool resolved;
+        uint256 winningOutcome;
+        address creator;
+    }
+&nbsp;
+    // Access control
+    address public admin;
+    mapping(address =&gt; bool) public marketCreators;
+&nbsp;
+    // Minimums
+    uint256 public minLiquidity;
+    uint256 public constant MIN_DURATION = 3600; // 1 hour
+&nbsp;
+    // Events
+    event MarketCreated(bytes32 indexed conditionId, string question, string[] outcomeLabels, address indexed fpmm, uint256 endTime, uint256[] initialOdds);
+    event MarketResolved(bytes32 indexed conditionId, uint256 winningOutcome, uint256[] payouts);
+    event MarketInvalidated(bytes32 indexed conditionId, uint256[] payouts);
+    event MarketCreatorAdded(address indexed creator);
+    event MarketCreatorRemoved(address indexed creator);
+    event AdminTransferred(address indexed oldAdmin, address indexed newAdmin);
+    event RouterUpdated(address indexed newRouter);
+    event UMAOracleUpdated(address indexed newOracle);
+&nbsp;
+    modifier onlyAdmin() { require(msg.sender == admin, "Only admin"); _; }
+&nbsp;
+    constructor(address _conditionalTokens, address _collateralToken, address _admin) {
+        conditionalTokens = IConditionalTokens(_conditionalTokens);
+        collateralToken = IERC20(_collateralToken);
+        collateralDecimals = IERC20Metadata(_collateralToken).decimals();
+        admin = _admin;
+        minLiquidity = 100 * (10 ** collateralDecimals);
+        marketCreators[_admin] = true;
+    }
+&nbsp;
+    function createMarket(
+        string calldata question,
+        string[] calldata outcomeLabels,
+        uint256 endTime,
+        uint256 initialLiquidity,
+        uint256[] calldata initialOdds
+    ) external <span class="missing-if-branch" title="else path not taken" >E</span>nonReentrant returns (bytes32 conditionId) {
+        require(marketCreators[msg.sender] || <span class="branch-1 cbranch-no" title="branch not covered" >msg.sender == admin</span>, "Unauthorized creator");
+        require(bytes(question).length &gt; 0 &amp;&amp; bytes(question).length &lt;= 500, "Invalid question");
+        require(outcomeLabels.length &gt;= 2 &amp;&amp; outcomeLabels.length &lt;= 5, "Invalid outcome count");
+        for (uint i = 0; i &lt; outcomeLabels.length; i++) {
+            <span class="missing-if-branch" title="else path not taken" >E</span>require(bytes(outcomeLabels[i]).length &gt; 0 &amp;&amp; bytes(outcomeLabels[i]).length &lt;= 50, "Invalid label");
+            for (uint j = i + 1; j &lt; outcomeLabels.length; j++) {
+                <span class="missing-if-branch" title="else path not taken" >E</span>require(keccak256(bytes(outcomeLabels[i])) != keccak256(bytes(outcomeLabels[j])), "Duplicate labels");
+            }
+        }
+        require(endTime &gt; block.timestamp + MIN_DURATION, "End time too soon");
+        require(initialLiquidity &gt;= minLiquidity, "Insufficient liquidity");
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(initialOdds.length == outcomeLabels.length, "Odds length mismatch");
+        uint256 oddsSum = 0;
+        for (uint i = 0; i &lt; initialOdds.length; i++) { require(initialOdds[i] &gt; 0, "Zero prob"); oddsSum += initialOdds[i]; }
+        require(oddsSum == 10000, "Odds must sum to 10000");
+&nbsp;
+        bytes32 questionId = keccak256(abi.encode(question, block.timestamp, marketCount));
+        conditionId = conditionalTokens.prepareCondition(address(this), questionId, outcomeLabels.length);
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(markets[conditionId].fpmm == address(0), "Condition exists");
+&nbsp;
+        FixedProductMarketMaker fpmm = new FixedProductMarketMaker();
+        fpmm.initialize(address(conditionalTokens), address(collateralToken), conditionId, outcomeLabels.length, admin, router, address(this));
+&nbsp;
+        markets[conditionId] = Market({
+            conditionId: conditionId,
+            question: question,
+            outcomeCount: outcomeLabels.length,
+            outcomeLabels: outcomeLabels,
+            fpmm: address(fpmm),
+            createdAt: block.timestamp,
+            endTime: endTime,
+            resolved: false,
+            winningOutcome: 0,
+            creator: msg.sender
+        });
+&nbsp;
+        conditionIdByIndex[marketCount] = conditionId;
+        marketCount++;
+&nbsp;
+        uint256[] memory amounts = new uint256[](outcomeLabels.length);
+        uint256 PRECISION = 1e18;
+        uint256 totalInverseOdds = 0;
+        for (uint i = 0; i &lt; outcomeLabels.length; i++) {
+            totalInverseOdds += (10000 * PRECISION) / initialOdds[i];
+        }
+        for (uint i = 0; i &lt; outcomeLabels.length; i++) {
+            uint256 inverseOdd = (10000 * PRECISION) / initialOdds[i];
+            amounts[i] = (initialLiquidity * inverseOdd) / totalInverseOdds;
+            <span class="missing-if-branch" title="if path not taken" >I</span>if (amounts[i] == 0) amounts[i] = 1; // avoid zero amounts for PRBMath ln
+        }
+&nbsp;
+        <span class="missing-if-branch" title="else path not taken" >E</span>require(collateralToken.transferFrom(msg.sender, address(this), initialLiquidity), "Transfer fail");
+        collateralToken.approve(address(conditionalTokens), initialLiquidity);
+        conditionalTokens.splitPosition(collateralToken, bytes32(0), conditionId, _createPartition(outcomeLabels.length), initialLiquidity);
+        conditionalTokens.setApprovalForAll(address(fpmm), true);
+        uint256 lpTokens = fpmm.addLiquidity(amounts, 0);
+        IERC20(address(fpmm)).transfer(msg.sender, lpTokens);
+&nbsp;
+        emit MarketCreated(conditionId, question, outcomeLabels, address(fpmm), endTime, initialOdds);
+        return conditionId;
+    }
+&nbsp;
+    function resolveMarket(bytes32 conditionId, uint256 winningOutcome) external <span class="missing-if-branch" title="else path not taken" >E</span>nonReentrant onlyAdmin {
+        Market storage market = markets[conditionId];
+        require(market.fpmm != address(0), "Not found");
+        require(!market.resolved, "Resolved");
+        require(block.timestamp &gt;= market.endTime, "Not ended");
+        if (winningOutcome == type(uint256).max) {
+            _resolveAsInvalid(conditionId);
+        } else {
+            require(winningOutcome &lt; market.outcomeCount, "Invalid outcome");
+            _resolveMarket(conditionId, winningOutcome);
+        }
+    }
+&nbsp;
+    function _resolveMarket(bytes32 conditionId, uint256 winningOutcome) internal {
+        Market storage market = markets[conditionId];
+        uint256[] memory payouts = new uint256[](market.outcomeCount);
+        for (uint8 i = 0; i &lt; market.outcomeCount; i++) payouts[i] = (i == winningOutcome) ? market.outcomeCount : 0;
+        conditionalTokens.reportPayouts(conditionId, payouts);
+        market.resolved = true; market.winningOutcome = winningOutcome;
+        emit MarketResolved(conditionId, winningOutcome, payouts);
+    }
+&nbsp;
+    function _resolveAsInvalid(bytes32 conditionId) internal {
+        Market storage market = markets[conditionId];
+        uint256[] memory payouts = new uint256[](market.outcomeCount);
+        for (uint8 i = 0; i &lt; market.outcomeCount; i++) payouts[i] = 1;
+        conditionalTokens.reportPayouts(conditionId, payouts);
+        market.resolved = true; market.winningOutcome = type(uint256).max;
+        emit MarketInvalidated(conditionId, payouts);
+    }
+&nbsp;
+    // Admin fns
+    function setAdmin(address newAdmin) external onlyAdmin { <span class="missing-if-branch" title="else path not taken" >E</span>require(newAdmin != address(0), "Zero"); emit AdminTransferred(admin, newAdmin); admin = newAdmin; }
+    function addMarketCreator(address creator) external onlyAdmin { marketCreators[creator] = true; emit MarketCreatorAdded(creator); }
+    function removeMarketCreator(address creator) external <span class="missing-if-branch" title="else path not taken" >E</span>onlyAdmin { marketCreators[creator] = false; emit MarketCreatorRemoved(creator); }
+    function setRouter(address newRouter) external onlyAdmin { router = newRouter; emit RouterUpdated(newRouter); }
+    function setUMAOracle(address newOracle) external <span class="missing-if-branch" title="else path not taken" >E</span>onlyAdmin { umaOracle = newOracle; emit UMAOracleUpdated(newOracle); }
+&nbsp;
+    // Views
+    function getMarket(bytes32 conditionId) external view returns (Market memory) { return markets[conditionId]; }
+    function getQuestionId(bytes32 conditionId) public view returns (bytes32) {
+        Market memory market = markets[conditionId];
+        return keccak256(abi.encode(market.question, market.createdAt, conditionId));
+    }
+&nbsp;
+    function _createPartition(uint256 outcomeCount) internal pure returns (uint256[] memory) {
+        uint256[] memory partition = new uint256[](outcomeCount);
+        for (uint256 i = 0; i &lt; outcomeCount; i++) partition[i] = 1 &lt;&lt; i;
+        return partition;
+    }
+}
+&nbsp;
+&nbsp;
+&nbsp;</pre></td></tr>
+</table></pre>
+<div class='push'></div><!-- for sticky footer -->
+</div><!-- /wrapper -->
+<div class='footer quiet pad2 space-top1 center small'>
+  Code coverage
+  generated by <a href="http://istanbul-js.org/" target="_blank">istanbul</a> at Fri Nov 07 2025 12:40:59 GMT+0530 (India Standard Time)
+</div>
+</div>
+<script src="../prettify.js"></script>
+<script>
+window.onload = function () {
+        if (typeof prettyPrint === 'function') {
+            prettyPrint();
+        }
+};
+</script>
+<script src="../sorter.js"></script>
+</body>
+</html>
