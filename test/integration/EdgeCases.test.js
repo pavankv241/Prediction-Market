@@ -23,7 +23,7 @@ describe("Integration: EdgeCases", function () {
       const initialLiquidity = ethers.parseUnits("2000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await factory.createMarket("4-way?", ["A", "B", "C", "D"], endTime, initialLiquidity, [2500, 2500, 2500, 2500]);
+      await factory.createMarket("4-way?", ["A", "B", "C", "D"], endTime, initialLiquidity, [2500, 2500, 2500, 2500], ethers.ZeroHash, "0x");
       const conditionId = await factory.conditionIdByIndex(0);
 
       await erc20.mint(user.address, ethers.parseUnits("1000", 6));
@@ -50,7 +50,7 @@ describe("Integration: EdgeCases", function () {
       const initialLiquidity = ethers.parseUnits("2500", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await factory.createMarket("5-way?", ["A", "B", "C", "D", "E"], endTime, initialLiquidity, [2000, 2000, 2000, 2000, 2000]);
+      await factory.createMarket("5-way?", ["A", "B", "C", "D", "E"], endTime, initialLiquidity, [2000, 2000, 2000, 2000, 2000], ethers.ZeroHash, "0x");
       const conditionId = await factory.conditionIdByIndex(0);
 
       await erc20.mint(user.address, ethers.parseUnits("1000", 6));
@@ -79,7 +79,7 @@ describe("Integration: EdgeCases", function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000, 5000]);
+      await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000, 5000], ethers.ZeroHash, "0x");
       const conditionId = await factory.conditionIdByIndex(0);
 
       await erc20.mint(user.address, ethers.parseUnits("1000", 6));
@@ -115,7 +115,7 @@ describe("Integration: EdgeCases", function () {
       const initialLiquidity = ethers.parseUnits("10000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000, 5000]);
+      await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000, 5000], ethers.ZeroHash, "0x");
       const conditionId = await factory.conditionIdByIndex(0);
       const market = await factory.getMarket(conditionId);
       const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
@@ -149,7 +149,7 @@ describe("Integration: EdgeCases", function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000, 5000]);
+      await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000, 5000], ethers.ZeroHash, "0x");
       const conditionId = await factory.conditionIdByIndex(0);
 
       await erc20.mint(user.address, ethers.parseUnits("1000", 6));
@@ -159,4 +159,3 @@ describe("Integration: EdgeCases", function () {
     });
   });
 });
-
