@@ -22,7 +22,7 @@ describe("Integration: MultiOutcome", function () {
     const initialLiquidity = ethers.parseUnits("900", 6);
     await erc20.approve(await factory.getAddress(), initialLiquidity);
     const endTime = await getFutureTimestamp(1);
-    await factory.createMarket("Q?", ["A","B","C"], endTime, initialLiquidity, [3334,3333,3333]);
+    await factory.createMarket("Q?", ["A","B","C"], endTime, initialLiquidity, [3334,3333,3333], ethers.ZeroHash, "0x");
     const conditionId = await factory.conditionIdByIndex(0);
 
     // Buy A in multi-outcome market
@@ -32,5 +32,4 @@ describe("Integration: MultiOutcome", function () {
     expect(true).to.eq(true);
   });
 });
-
 
