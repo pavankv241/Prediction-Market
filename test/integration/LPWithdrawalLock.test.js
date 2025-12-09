@@ -24,7 +24,7 @@ describe("Integration: LPWithdrawalLock", function () {
     const initialLiquidity = ethers.parseUnits("1000", 6);
     await erc20.approve(await factory.getAddress(), initialLiquidity);
     const endTime = await getFutureTimestampHours(2);
-    await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000,5000]);
+    await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000,5000], ethers.ZeroHash, "0x");
     const conditionId = await factory.conditionIdByIndex(0);
     const market = await factory.getMarket(conditionId);
     const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
@@ -36,5 +36,4 @@ describe("Integration: LPWithdrawalLock", function () {
     await expect(fpmm.connect(admin).removeLiquidity(lpBal > 0n ? 1n : 0n, [0,0])).to.be.revertedWith("locked");
   });
 });
-
 
