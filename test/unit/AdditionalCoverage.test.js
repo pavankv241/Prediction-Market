@@ -23,7 +23,7 @@ describe("Additional Coverage Tests", function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000, 5000]);
+      await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000, 5000], ethers.ZeroHash, "0x");
       const conditionId = await factory.conditionIdByIndex(0);
       const market = await factory.getMarket(conditionId);
       const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
@@ -52,7 +52,7 @@ describe("Additional Coverage Tests", function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000, 5000]);
+      await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000, 5000], ethers.ZeroHash, "0x");
       const conditionId = await factory.conditionIdByIndex(0);
       const market = await factory.getMarket(conditionId);
       const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
@@ -82,7 +82,7 @@ describe("Additional Coverage Tests", function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await factory.createMarket("Test Question?", ["YES", "NO"], endTime, initialLiquidity, [5000, 5000]);
+      await factory.createMarket("Test Question?", ["YES", "NO"], endTime, initialLiquidity, [5000, 5000], ethers.ZeroHash, "0x");
       const conditionId = await factory.conditionIdByIndex(0);
       const questionId = await factory.getQuestionId(conditionId);
       expect(questionId).to.not.equal(ethers.ZeroHash);
@@ -163,4 +163,3 @@ describe("Additional Coverage Tests", function () {
     });
   });
 });
-
