@@ -149,14 +149,19 @@ strip = true        # Strip symbols
 ## Build Instructions
 
 ```bash
-# Install Rust and wasm32 target
-rustup target add wasm32-unknown-unknown
+# Install Rust and wasm32-wasip1 target (SEDA uses wasip1, not unknown)
+rustup target add wasm32-wasip1
 
 # Build the Oracle Program
-cargo build --release --target wasm32-unknown-unknown
+cargo build --release --target wasm32-wasip1
+
+# Optimize the WASM binary for size
+wasm-opt target/wasm32-wasip1/release/seda_oracle_nhl_hockey.wasm \
+  -o target/wasm32-wasip1/release/seda_oracle_nhl_hockey-opt.wasm \
+  -Oz
 
 # Output will be at:
-# target/wasm32-unknown-unknown/release/seda_oracle_nhl_hockey.wasm
+# target/wasm32-wasip1/release/seda_oracle_nhl_hockey-opt.wasm
 ```
 
 ## Testing Locally
@@ -200,37 +205,179 @@ fn determine_winner(home_score: u32, away_score: u32) -> u128 {
 }
 ```
 
-## Deployment to SEDA
+## Deployment to SEDA Network
+
+### Prerequisites
 
 ```bash
-# 1. Build optimized WASM
-cargo build --release --target wasm32-unknown-unknown
+# 1. Install SEDA SDK
+bun install @seda-protocol/dev-tools
 
-# 2. Deploy to SEDA (get CLI from SEDA team)
-seda-cli deploy \
-  --wasm target/wasm32-unknown-unknown/release/seda_oracle_nhl_hockey.wasm \
-  --name "NHL Hockey Oracle" \
-  --description "Fetches NHL game results and determines winner"
+# 2. Set up environment variables
+export SEDA_RPC_ENDPOINT=https://rpc.testnet.seda.xyz
+export SEDA_MNEMONIC="your twelve word mnemonic phrase here"
 
-# 3. Get Program ID (will be returned from deploy command)
-# Example: 0x1a61a58ec46dcb0d8445cc5770f98275ddf869cd4e2ff2232e10f946118158fa
+# For mainnet (future):
+# export SEDA_RPC_ENDPOINT=https://rpc.seda.xyz
 ```
 
-## Integration with Your Smart Contract
+### Deploy Oracle Program
 
-Once deployed, update your script:
+```bash
+# 1. Build optimized WASM (from Build Instructions above)
+cargo build --release --target wasm32-wasip1
+wasm-opt target/wasm32-wasip1/release/seda_oracle_nhl_hockey.wasm \
+  -o target/wasm32-wasip1/release/seda_oracle_nhl_hockey-opt.wasm -Oz
+
+# 2. Deploy to SEDA network using SEDA SDK
+bunx seda-sdk oracle-program upload target/wasm32-wasip1/release/seda_oracle_nhl_hockey-opt.wasm
+
+# Expected output:
+# ✓ Uploading Oracle Program to the SEDA network
+# ┌─────────────────┬────────────────────────────────────────────────────────────────────┐
+# │ tx              │ 'EA3D08F153152936DD0D1BC047986E8CD24479ACF237D2113A3C5B2B106A55F7' │
+# │ oracleProgramId │ '1a61a58ec46dcb0d8445cc5770f98275ddf869cd4e2ff2232e10f946118158fa' │
+# └─────────────────┴────────────────────────────────────────────────────────────────────┘
+
+# 3. Save the oracleProgramId - you'll need it for registration
+```
+
+### List Deployed Oracle Programs
+
+```bash
+# View all Oracle Programs you've deployed
+bunx seda-sdk oracle-program list
+
+# Expected output:
+# ✓ Querying Oracle Programs from the SEDA network
+# ┌─────────┬────────────────────────────────────────────────────────────────────┐
+# │ (index) │ oracleProgramId                                                    │
+# ├─────────┼────────────────────────────────────────────────────────────────────┤
+# │ 0       │ '1a61a58ec46dcb0d8445cc5770f98275ddf869cd4e2ff2232e10f946118158fa' │
+# └─────────┴────────────────────────────────────────────────────────────────────┘
+```
+
+## Register Oracle Program with Smart Contract
+
+Once deployed to SEDA, register it with your SEDAResolutionModule:
+
+### Option 1: Via Script
+
+Create `scripts/register-oracle-program.js`:
 
 ```javascript
-// scripts/create-seda-market.js
+const hre = require("hardhat");
+require('dotenv').config();
 
-// This is the Oracle Program ID you get from SEDA deployment
+async function main() {
+  // Get deployed contract addresses
+  const addresses = require('../addresses.json');
+
+  // Oracle Program ID from SEDA deployment
+  const HOCKEY_PROGRAM_ID = "0x1a61a58ec46dcb0d8445cc5770f98275ddf869cd4e2ff2232e10f946118158fa";
+
+  // Connect to SEDAResolutionModule
+  const sedaModule = await hre.ethers.getContractAt(
+    "SEDAResolutionModule",
+    addresses.sedaModule
+  );
+
+  // Register Oracle Program
+  console.log("Registering hockey Oracle Program...");
+  const tx = await sedaModule.registerOracleProgram(
+    hre.ethers.id("hockey"),  // oracleType = keccak256("hockey")
+    HOCKEY_PROGRAM_ID
+  );
+  await tx.wait();
+
+  console.log("✓ Oracle Program registered");
+  console.log(`  Oracle Type: hockey`);
+  console.log(`  Program ID: ${HOCKEY_PROGRAM_ID}`);
+}
+
+main()
+  .then(() => process.exit(0))
+  .catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+```
+
+Run it:
+
+```bash
+npx hardhat run scripts/register-oracle-program.js --network baseSepolia
+```
+
+### Option 2: Update Existing Script
+
+Modify `scripts/create-seda-market.js` to include registration:
+
+```javascript
+// At the top of the script
 const HOCKEY_PROGRAM_ID = "0x1a61a58ec46dcb0d8445cc5770f98275ddf869cd4e2ff2232e10f946118158fa";
 
-// Register it with your SEDAResolutionModule
-await sedaModule.registerOracleProgram(
-  hre.ethers.id("hockey"),  // oracleType
-  HOCKEY_PROGRAM_ID         // programId
+// Before creating markets, register the program
+console.log("Registering Oracle Program...");
+const oracleType = hre.ethers.id("hockey");
+const programId = HOCKEY_PROGRAM_ID;
+
+await sedaModule.registerOracleProgram(oracleType, programId);
+console.log("✓ Oracle Program registered");
+
+// Now create market using this oracle type
+const oracleData = hre.ethers.toUtf8Bytes(JSON.stringify({
+  api_url: "https://api-web.nhle.com/v1",
+  game_id: "2024020123"
+}));
+
+await factory.createMarket(
+  question,
+  outcomes,
+  endTime,
+  initialLiquidity,
+  initialOdds,
+  oracleType,    // Links to registered Program ID
+  oracleData     // Parameters passed to Oracle Program
 );
+```
+
+## Complete End-to-End Flow
+
+```bash
+# ===== STEP 1: Build Oracle Program =====
+cd oracle-programs/hockey
+rustup target add wasm32-wasip1
+cargo build --release --target wasm32-wasip1
+wasm-opt target/wasm32-wasip1/release/seda_oracle_nhl_hockey.wasm \
+  -o target/wasm32-wasip1/release/seda_oracle_nhl_hockey-opt.wasm -Oz
+
+# ===== STEP 2: Deploy to SEDA Network =====
+export SEDA_RPC_ENDPOINT=https://rpc.testnet.seda.xyz
+export SEDA_MNEMONIC="your mnemonic here"
+
+bunx seda-sdk oracle-program upload target/wasm32-wasip1/release/seda_oracle_nhl_hockey-opt.wasm
+# Save the oracleProgramId from output
+
+# ===== STEP 3: Register with Smart Contract =====
+cd ../../  # Back to project root
+# Update scripts/register-oracle-program.js with the Program ID
+npx hardhat run scripts/register-oracle-program.js --network baseSepolia
+
+# ===== STEP 4: Create Market =====
+npx hardhat run scripts/create-seda-market.js --network baseSepolia
+
+# ===== STEP 5: Wait for Game to Finish =====
+# (Wait for real NHL game to complete)
+
+# ===== STEP 6: Request SEDA Resolution =====
+npx hardhat run scripts/seda-request-resolution.js --network baseSepolia
+# Pays ~0.0003 ETH fee
+# SEDA network processes request (15-60 seconds)
+
+# ===== STEP 7: Fulfill Resolution =====
+npx hardhat run scripts/seda-fulfill-resolution.js --network baseSepolia
+# Market is now resolved with verified SEDA data
 ```
 
 ## Error Handling
@@ -243,22 +390,100 @@ The Oracle Program handles these error cases:
 - ❌ Unexpected game state
 - ❌ Tie (shouldn't happen in NHL)
 
+## Getting SEDA Wallet Funded
+
+Before deploying Oracle Programs, you need:
+
+```bash
+# 1. Generate a SEDA wallet (or use existing)
+# You need a 12-word mnemonic phrase
+
+# 2. Get your SEDA address
+bunx seda-sdk wallet show
+
+# 3. Fund your wallet on testnet
+# Visit: https://testnet.explorer.seda.xyz/faucet
+# Enter your SEDA address and request testnet tokens
+
+# 4. Verify balance
+bunx seda-sdk wallet balance
+```
+
+## Testing the Oracle Program
+
+Test locally before deploying to SEDA:
+
+```bash
+# Using SEDA starter kit or dev tools
+cd oracle-programs/hockey
+
+# Run local tests
+cargo test
+
+# Test with SEDA dev tools (if available)
+bunx seda-sdk oracle-program test \
+  target/wasm32-wasip1/release/seda_oracle_nhl_hockey-opt.wasm \
+  --inputs '{"api_url":"https://api-web.nhle.com/v1","game_id":"2024020123"}'
+```
+
 ## Next Steps
 
-1. **Ask SEDA team for**:
-   - Latest `seda-sdk` version
-   - SEDA CLI tool for deployment
-   - Oracle Program deployment documentation
-   - Testing tools/environment
+1. **Immediate Actions**:
+   - Install `@seda-protocol/dev-tools` via bun/npm
+   - Get a SEDA wallet mnemonic
+   - Fund wallet on testnet via faucet
+   - Build and test Oracle Program locally
 
-2. **Customize for your needs**:
-   - Add more sports (NBA, NFL)
-   - Add error retry logic
-   - Add data validation
-   - Add logging for debugging
+2. **Deploy to SEDA Testnet**:
+   - Follow "Deploy Oracle Program" section above
+   - Save the Oracle Program ID
+   - Register it with your SEDAResolutionModule
 
-3. **Test before mainnet**:
-   - Deploy to SEDA testnet
-   - Test with real games
-   - Verify consensus behavior
-   - Monitor gas costs
+3. **Customize for More Sports**:
+   - Duplicate for NBA: Use different API endpoints
+   - Add NFL, MLB, etc. following same pattern
+   - Each sport gets its own Oracle Program ID
+
+4. **Production Readiness**:
+   - Test with multiple real games on testnet
+   - Monitor gas costs and timing
+   - Verify consensus behavior with multiple nodes
+   - Deploy to mainnet when ready
+
+## Troubleshooting
+
+### Build Errors
+
+```bash
+# If wasm32-wasip1 target not found:
+rustup target add wasm32-wasip1
+
+# If wasm-opt not found:
+cargo install binaryen  # or: npm install -g binaryen
+```
+
+### Deployment Errors
+
+```bash
+# If "insufficient funds" error:
+# Check wallet balance:
+bunx seda-sdk wallet balance
+
+# Request testnet tokens:
+# Visit https://testnet.explorer.seda.xyz/faucet
+
+# If "Oracle Program too large" error:
+# Make sure you're using the optimized version (-opt.wasm)
+# and that wasm-opt is installed
+```
+
+### Registration Errors
+
+```bash
+# If "only admin" error:
+# Make sure you're calling from the admin account
+
+# If "already registered" error:
+# Oracle type already has a Program ID
+# Either use different oracle type or update existing registration
+```
