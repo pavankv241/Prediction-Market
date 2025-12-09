@@ -253,7 +253,7 @@ contract MarketFactory is ReentrancyGuard {
     }
 
     // Legacy admin resolution function
-    function resolveMarket(bytes32 conditionId, uint256 winningOutcome) external nonReentrant onlyAdmin {
+    function resolveMarket(bytes32 conditionId, uint256 winningOutcome) external onlyAdmin {
         resolveMarketInternal(conditionId, winningOutcome);
     }
 
