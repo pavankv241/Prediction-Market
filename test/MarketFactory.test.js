@@ -29,62 +29,62 @@ describe("MarketFactory", function () {
     it("reverts if not authorized creator", async function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.connect(user).approve(await factory.getAddress(), initialLiquidity);
-      await expect(factory.connect(user).createMarket("Q?", ["YES", "NO"], BigInt(Math.floor(Date.now()/1000)+86400), initialLiquidity, [5000,5000])).to.be.revertedWith("!auth");
+      await expect(factory.connect(user).createMarket("Q?", ["YES", "NO"], BigInt(Math.floor(Date.now()/1000)+86400), initialLiquidity, [5000,5000], ethers.ZeroHash, "0x")).to.be.revertedWith("!auth");
     });
 
     it("reverts on invalid question", async function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
-      await expect(factory.createMarket("", ["YES", "NO"], BigInt(Math.floor(Date.now()/1000)+86400), initialLiquidity, [5000,5000])).to.be.revertedWith("q");
+      await expect(factory.createMarket("", ["YES", "NO"], BigInt(Math.floor(Date.now()/1000)+86400), initialLiquidity, [5000,5000], ethers.ZeroHash, "0x")).to.be.revertedWith("q");
     });
 
     it("reverts on invalid outcome count", async function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
-      await expect(factory.createMarket("Q?", ["YES"], BigInt(Math.floor(Date.now()/1000)+86400), initialLiquidity, [10000])).to.be.revertedWith("labels");
-      await expect(factory.createMarket("Q?", Array(6).fill("A"), BigInt(Math.floor(Date.now()/1000)+86400), initialLiquidity, Array(6).fill(1666))).to.be.revertedWith("labels");
+      await expect(factory.createMarket("Q?", ["YES"], BigInt(Math.floor(Date.now()/1000)+86400), initialLiquidity, [10000], ethers.ZeroHash, "0x")).to.be.revertedWith("labels");
+      await expect(factory.createMarket("Q?", Array(6).fill("A"), BigInt(Math.floor(Date.now()/1000)+86400), initialLiquidity, Array(6).fill(1666), ethers.ZeroHash, "0x")).to.be.revertedWith("labels");
     });
 
     it("reverts on end time too soon", async function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const tooSoon = await getFutureTimestampHours(0.5);
-      await expect(factory.createMarket("Q?", ["YES", "NO"], tooSoon, initialLiquidity, [5000,5000])).to.be.revertedWith("time");
+      await expect(factory.createMarket("Q?", ["YES", "NO"], tooSoon, initialLiquidity, [5000,5000], ethers.ZeroHash, "0x")).to.be.revertedWith("time");
     });
 
     it("reverts on insufficient liquidity", async function () {
       const initialLiquidity = ethers.parseUnits("50", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await expect(factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000,5000])).to.be.revertedWith("liq");
+      await expect(factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000,5000], ethers.ZeroHash, "0x")).to.be.revertedWith("liq");
     });
 
     it("reverts if odds don't sum to 10000", async function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await expect(factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000,4999])).to.be.revertedWith("odds!=10000");
+      await expect(factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000,4999], ethers.ZeroHash, "0x")).to.be.revertedWith("odds!=10000");
     });
 
     it("reverts on zero probability", async function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await expect(factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [0,10000])).to.be.revertedWith("odds0");
+      await expect(factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [0,10000], ethers.ZeroHash, "0x")).to.be.revertedWith("odds0");
     });
 
     it("emits MarketCreated event", async function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await expect(factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [7000,3000])).to.emit(factory, "MarketCreated");
+      await expect(factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [7000,3000], ethers.ZeroHash, "0x")).to.emit(factory, "MarketCreated");
     });
 
     it("supports 3-outcome market", async function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await factory.createMarket("Q?", ["A", "B", "C"], endTime, initialLiquidity, [3334,3333,3333]);
+      await factory.createMarket("Q?", ["A", "B", "C"], endTime, initialLiquidity, [3334,3333,3333], ethers.ZeroHash, "0x");
       expect(await factory.marketCount()).to.equal(1n);
     });
   });
@@ -96,7 +96,7 @@ describe("MarketFactory", function () {
       const initialLiquidity = ethers.parseUnits("1000", 6);
       await erc20.approve(await factory.getAddress(), initialLiquidity);
       const endTime = await getFutureTimestamp(1);
-      await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000,5000]);
+      await factory.createMarket("Q?", ["YES", "NO"], endTime, initialLiquidity, [5000,5000], ethers.ZeroHash, "0x");
       conditionId = await factory.conditionIdByIndex(0);
     });
 
