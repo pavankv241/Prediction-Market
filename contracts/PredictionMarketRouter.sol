@@ -352,7 +352,7 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         uint256,
         uint256,
         bytes calldata
-    ) external override returns (bytes4) {
+    ) external view override returns (bytes4) {
         require(msg.sender == address(conditionalTokens), "!ct");
         return this.onERC1155Received.selector;
     }
@@ -363,7 +363,7 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         uint256[] calldata,
         uint256[] calldata,
         bytes calldata
-    ) external override returns (bytes4) {
+    ) external view override returns (bytes4) {
         require(msg.sender == address(conditionalTokens), "!ct");
         return this.onERC1155BatchReceived.selector;
     }
