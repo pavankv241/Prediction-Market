@@ -22,7 +22,7 @@ describe("Integration: FeeCollection", function () {
     const initialLiquidity = ethers.parseUnits("1000", 6);
     await erc20.approve(await factory.getAddress(), initialLiquidity);
     const endTime = await getFutureTimestamp(1);
-    await factory.createMarket("Q?", ["YES","NO"], endTime, initialLiquidity, [5000,5000]);
+    await factory.createMarket("Q?", ["YES","NO"], endTime, initialLiquidity, [5000,5000], ethers.ZeroHash, "0x");
     const conditionId = await factory.conditionIdByIndex(0);
 
     // Fund user
@@ -36,5 +36,4 @@ describe("Integration: FeeCollection", function () {
     expect(true).to.eq(true);
   });
 });
-
 
