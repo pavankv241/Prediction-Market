@@ -1,0 +1,26 @@
+cd "/Users/pavankumarkv/Desktop/Web3 Dev/rushrollblockchain/oracle-programs/football-oracle" && SEDA_RPC_ENDPOINT=https://rpc.testnet.seda.xyz SEDA_MNEMONIC="soap say machine bacon napkin neither domain belt miss motion spray street" bunx @seda-protocol/dev-tools --verbose oracle-program upload target/wasm32-wasip1/release/football-oracle-opt.wasm
+
+Resolving dependencies
+Resolved, downloaded and extracted [2]
+Saved lockfile
+- Uploading Oracle Program to the SEDA network
+
+┌─────────────────┬────────────────────────────────────────────────────────────────────┐
+│ (index)         │ Values                                                             │
+├─────────────────┼────────────────────────────────────────────────────────────────────┤
+│ tx              │ '38871276F37D31D5FEF4118B7F10A7FC6AECEB3C1E901FA795EA304DB495D959' │
+│ oracleProgramId │ '792f96d0547a48266c63f6cd554617c4929e438629e5b2e7339588cde96d1e04' │
+└─────────────────┴────────────────────────────────────────────────────────────────────┘
+
+cd "/Users/pavankumarkv/Desktop/Web3 Dev/rushrollblockchain/oracle-programs/hockey-oracle" && SEDA_RPC_ENDPOINT=https://rpc.testnet.seda.xyz SEDA_MNEMONIC="soap say machine bacon napkin neither domain belt miss motion spray street" bunx @seda-protocol/dev-tools --verbose oracle-program upload target/wasm32-wasip1/release/hockey-oracle-opt.wasm
+Resolving dependencies
+Resolved, downloaded and extracted [2]
+Saved lockfile
+- Uploading Oracle Program to the SEDA network
+
+┌─────────────────┬────────────────────────────────────────────────────────────────────┐
+│ (index)         │ Values                                                             │
+├─────────────────┼────────────────────────────────────────────────────────────────────┤
+│ tx              │ '970F448761663A111F38E407A796707B0F68477D5406AF0F47CB4626F46739EA' │
+│ oracleProgramId │ 'b7949bb064f80db40fdb5f9ec791a583e671484a6bddfa9b0f35c76867a36692' │
+└─────────────────┴────────────────────────────────────────────────────────────────────┘
