@@ -174,6 +174,83 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         );
     }
 
+        /**
+     * @notice Sell outcome tokens back to the FPMM before market ends
+     * @param conditionId Market condition ID
+     * @param outcomeIndex Outcome to sell (0, 1, or 2)
+     * @param outcomeTokensToSell Amount of outcome tokens to sell
+     * @param minCollateralOut Minimum collateral (USDC) to receive (slippage protection)
+     * @return collateralReceived Amount of USDC received from the sale
+     */
+    function sellOutcome(
+        bytes32 conditionId,
+        uint8 outcomeIndex,
+        uint256 outcomeTokensToSell,
+        uint256 minCollateralOut
+    ) external nonReentrant whenNotPaused returns (uint256 collateralReceived) {
+        require(outcomeTokensToSell > 0, "0 amount");
+
+        IMarketFactory.Market memory market = factory.getMarket(conditionId);
+        require(market.fpmm != address(0), "!market");
+        require(!market.resolved, "resolved");
+        require(block.timestamp < market.endTime, "ended");
+
+        IFPMM fpmm = IFPMM(market.fpmm);
+        require(fpmm.tradingActive(), "!active");
+        require(!fpmm.paused(), "paused");
+
+        // Calculate protocol fee on received collateral (0.3%)
+        uint256 protocolFeeBPS = PROTOCOL_FEE_BPS;
+
+        // Transfer user's outcome tokens to router
+        uint256 positionId = CTHelpers.positionIdFor(collateralToken, conditionId, outcomeIndex);
+        conditionalTokens.safeTransferFrom(
+            msg.sender,
+            address(this),
+            positionId,
+            outcomeTokensToSell,
+            ""
+        );
+
+        // Approve FPMM to pull tokens
+        conditionalTokens.setApprovalForAll(market.fpmm, true);
+
+        // Execute reverse swap: sell target outcome for collateral
+        uint256 collateralOut;
+        if (market.outcomeCount == 2) {
+            uint8 otherOutcome = outcomeIndex == 0 ? 1 : 0;
+            collateralOut = fpmm.swap(outcomeIndex, otherOutcome, outcomeTokensToSell, 0);
+        } else {
+            // Multi-outcome: sell target to all others proportionally
+            uint256[] memory amountsIn = new uint256[](market.outcomeCount);
+            amountsIn[outcomeIndex] = outcomeTokensToSell;
+            collateralOut = fpmm.swapMultiple(amountsIn, type(uint8).max, 0); // type(uint8).max = no target
+        }
+
+        require(collateralOut >= minCollateralOut, "slip");
+
+        // Take protocol fee
+        uint256 protocolFee = (collateralOut * protocolFeeBPS) / 10000;
+        uint256 netCollateral = collateralOut - protocolFee;
+
+        if (protocolFee > 0) {
+            require(collateralToken.transfer(protocolTreasury, protocolFee), "fee");
+        }
+
+        // Send net collateral to user
+        require(collateralToken.transfer(msg.sender, netCollateral), "xfer");
+
+        emit OutcomePurchased( // Reuse event or create OutcomeSold
+            msg.sender,
+            conditionId,
+            outcomeIndex,
+            netCollateral + protocolFee,
+            outcomeTokensToSell
+        );
+
+        return netCollateral;
+    }
+
     function getExpectedOutput(
         bytes32 conditionId,
         uint8 outcomeIndex,
@@ -221,6 +298,40 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         }
 
         expectedOutcome = collateralAmount + swapOutput;
+    }
+
+    function getExpectedInput(
+        bytes32 conditionId,
+        uint8 outcomeIndex,
+        uint256 outcomeTokensToSell
+    ) external view returns (uint256 expectedCollateral, uint256 protocolFee) {
+        IMarketFactory.Market memory market = factory.getMarket(conditionId);
+        require(market.fpmm != address(0), "!market");
+
+        IFPMM fpmm = IFPMM(market.fpmm);
+
+        uint256 collateralOut;
+        if (market.outcomeCount == 2) {
+            uint8 otherOutcome = outcomeIndex == 0 ? 1 : 0;
+            collateralOut = fpmm.calculateSwapOutput(outcomeIndex, otherOutcome, outcomeTokensToSell);
+        } else {
+            // Approximate for multi-outcome — use reserves to estimate
+            // (exact calculation is complex, but this is good enough for quote)
+            uint256[] memory reserves = fpmm.getReserves();
+            uint256 k = reserves[0];
+            for (uint256 i = 1; i < market.outcomeCount; ) {
+                k = k * reserves[i];
+                unchecked { ++i; }
+            }
+
+            uint256 productOthers = k / reserves[outcomeIndex];
+            uint256 newTargetReserve = reserves[outcomeIndex] - outcomeTokensToSell;
+            uint256 newProductOthers = k / newTargetReserve;
+            collateralOut = newProductOthers - productOthers;
+        }
+
+        protocolFee = (collateralOut * PROTOCOL_FEE_BPS) / 10000;
+        expectedCollateral = collateralOut - protocolFee;
     }
 
     function addLiquiditySimple(
