@@ -20,6 +20,7 @@ interface IMarketFactory {
     }
     
     function getMarket(bytes32 conditionId) external view returns (Market memory);
+    function getOutcomeLabel(bytes32 conditionId, uint256 index) external view returns (string memory);
 }
 
 interface IFPMM {
@@ -30,6 +31,7 @@ interface IFPMM {
     function swap(uint256 fromOutcome, uint256 toOutcome, uint256 amountIn, uint256 minAmountOut) external returns (uint256);
     function swapMultiple(uint256[] calldata amountsIn, uint256 targetOutcome, uint256 minAmountOut) external returns (uint256);
     function calculateSwapOutput(uint256 fromOutcome, uint256 toOutcome, uint256 amountIn) external view returns (uint256);
+    function removeLiquidity(uint256 lpTokenAmount, uint256[] calldata minAmounts) external returns (uint256[] memory);
 }
 
 contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
@@ -72,6 +74,12 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         address indexed claimer,
         bytes32 indexed conditionId,
         uint256 amount
+    );
+
+    event LiquidityRemoved(
+        address  user,
+        uint256 lpTokens
+
     );
 
     modifier onlyAdmin() {
@@ -536,5 +544,61 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         }
 
         emit LiquidityRemoved(msg.sender, lpTokens);
+    }
+
+
+    /**
+     * @notice Returns complete pool information for a market
+     * @param conditionId The condition ID of the market
+     * @return reserves Array of outcome token reserves
+     * @return prices Array of outcome prices in basis points (e.g., 5500 = 55%)
+     * @return totalLiquidity Total collateral in the pool
+     * @return lpSupply Total LP token supply
+     * @return outcomeLabels Array of outcome labels (e.g., ["Leafs Win", "Bruins Win"])
+     */
+    function getPoolInfo(bytes32 conditionId)
+        external
+        view
+        returns (
+            uint256[] memory reserves,
+            uint256[] memory prices,
+            uint256 totalLiquidity,
+            uint256 lpSupply,
+            string[] memory outcomeLabels
+        )
+    {
+        IMarketFactory.Market memory market = factory.getMarket(conditionId);
+        require(market.fpmm != address(0), "!market");
+
+        IFPMM fpmm = IFPMM(market.fpmm);
+
+        // Reserves
+        reserves = fpmm.getReserves();
+
+        // Total liquidity
+        totalLiquidity = 0;
+        for (uint256 i = 0; i < reserves.length; ) {
+            totalLiquidity += reserves[i];
+            unchecked { ++i; }
+        }
+
+        // Prices in basis points (0-10000)
+        prices = new uint256[](reserves.length);
+        if (totalLiquidity > 0) {
+            for (uint256 i = 0; i < reserves.length; ) {
+                prices[i] = (reserves[i] * 10000) / totalLiquidity;
+                unchecked { ++i; }
+            }
+        }
+
+        // LP supply
+        lpSupply = IERC20(market.fpmm).totalSupply();
+
+        // Outcome labels from factory
+        outcomeLabels = new string[](market.outcomeCount);
+        for (uint8 i = 0; i < market.outcomeCount; ) {
+            outcomeLabels[i] = factory.getOutcomeLabel(conditionId, i);
+            unchecked { ++i; }
+        }
     }
 }
