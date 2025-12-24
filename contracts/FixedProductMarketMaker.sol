@@ -414,4 +414,59 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
         }
         return y;
     }
+
+        /**
+     * @notice Returns complete pool information for a market
+     * @param conditionId The condition ID of the market
+     * @return reserves Array of outcome token reserves
+     * @return prices Array of outcome prices in basis points (e.g., 5500 = 55%)
+     * @return totalLiquidity Total collateral in the pool
+     * @return lpSupply Total LP token supply
+     * @return outcomeLabels Array of outcome labels (e.g., ["Leafs Win", "Bruins Win"])
+     */
+    function getPoolInfo(bytes32 conditionId)
+        external
+        view
+        returns (
+            uint256[] memory reserves,
+            uint256[] memory prices,
+            uint256 totalLiquidity,
+            uint256 lpSupply,
+            string[] memory outcomeLabels
+        )
+    {
+        IMarketFactory.Market memory market = factory.getMarket(conditionId);
+        require(market.fpmm != address(0), "!market");
+
+        IFPMM fpmm = IFPMM(market.fpmm);
+
+        // Reserves
+        reserves = fpmm.getReserves();
+
+        // Total liquidity
+        totalLiquidity = 0;
+        for (uint256 i = 0; i < reserves.length; ) {
+            totalLiquidity += reserves[i];
+            unchecked { ++i; }
+        }
+
+        // Prices in basis points (0-10000)
+        prices = new uint256[](reserves.length);
+        if (totalLiquidity > 0) {
+            for (uint256 i = 0; i < reserves.length; ) {
+                prices[i] = (reserves[i] * 10000) / totalLiquidity;
+                unchecked { ++i; }
+            }
+        }
+
+        // LP supply
+        lpSupply = IERC20(market.fpmm).totalSupply();
+
+        // Outcome labels from factory
+        outcomeLabels = new string[](market.outcomeCount);
+        for (uint8 i = 0; i < market.outcomeCount; ) {
+            outcomeLabels[i] = factory.getOutcomeLabel(conditionId, i);
+            unchecked { ++i; }
+        }
+    }
 }

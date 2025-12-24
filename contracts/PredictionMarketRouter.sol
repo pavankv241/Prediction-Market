@@ -54,6 +54,14 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         uint256 collateralSpent,
         uint256 tokensReceived
     );
+
+    event OutcomeSold(
+        address indexed buyer,
+        bytes32 indexed conditionId,
+        uint8 outcomeIndex,
+        uint256 collateralSpent,
+        uint256 tokensReceived
+    );
     event LiquidityProvided(
         address indexed provider,
         bytes32 indexed conditionId,
@@ -240,7 +248,7 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         // Send net collateral to user
         require(collateralToken.transfer(msg.sender, netCollateral), "xfer");
 
-        emit OutcomePurchased( // Reuse event or create OutcomeSold
+        emit OutcomeSold( // Reuse event or create OutcomeSold
             msg.sender,
             conditionId,
             outcomeIndex,
@@ -491,5 +499,42 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
             unchecked { ++i; }
         }
         return part;
+    }
+
+    function removeLiquidity(
+        bytes32 conditionId,
+        uint256 lpTokens,
+        uint256[] calldata minAmountsOut
+    ) external nonReentrant whenNotPaused returns (uint256[] memory amountsOut) {
+        IMarketFactory.Market memory market = factory.getMarket(conditionId);
+        require(market.fpmm != address(0), "!market");
+
+        IFPMM fpmm = IFPMM(market.fpmm);
+
+        // Transfer LP tokens to router
+        IERC20(market.fpmm).transferFrom(msg.sender, address(this), lpTokens);
+
+        // Approve FPMM to burn
+        IERC20(market.fpmm).approve(market.fpmm, lpTokens);
+
+        // Remove liquidity
+        amountsOut = fpmm.removeLiquidity(lpTokens, minAmountsOut);
+
+        // Transfer outcome tokens to user
+        for (uint256 i = 0; i < amountsOut.length; ) {
+            if (amountsOut[i] > 0) {
+                uint256 positionId = CTHelpers.positionIdFor(collateralToken, conditionId, i);
+                conditionalTokens.safeTransferFrom(
+                    address(this),
+                    msg.sender,
+                    positionId,
+                    amountsOut[i],
+                    ""
+                );
+            }
+            unchecked { ++i; }
+        }
+
+        emit LiquidityRemoved(msg.sender, lpTokens);
     }
 }
