@@ -1,9 +1,8 @@
 const hre = require("hardhat");
 
 async function main() {
-  const [deployer] = await hre.ethers.getSigners();
   const addresses = require("../addresses.json");
-  const marketInfo = require("../market.json");
+  const marketInfo = require("../seda-market.json");
 
   const USDC = await hre.ethers.getContractFactory("MockERC20");
   const usdc = USDC.attach(addresses.collateral);
@@ -11,77 +10,68 @@ async function main() {
   const Router = await hre.ethers.getContractFactory("PredictionMarketRouter");
   const router = Router.attach(addresses.router);
 
-  // Buy YES tokens (outcome index 0) with 1000 USDC
-  const betAmount = hre.ethers.parseUnits("1000", 6);
-  const outcomeIndex = 0; // 0 = YES, 1 = NO
-
-  console.log("Placing bet...");
-  console.log("Outcome:", outcomeIndex === 0 ? "YES" : "NO");
-  console.log("Bet Amount:", hre.ethers.formatUnits(betAmount, 6), "USDC");
-
-  // Step 1: Get expected output and fee
-  const [expectedOutput, protocolFee] = await router.getExpectedOutput(
-    marketInfo.conditionId,
-    outcomeIndex,
-    betAmount
-  );
-
-  console.log("\nPrice Quote:");
-  console.log("Expected YES tokens:", hre.ethers.formatUnits(expectedOutput, 6));
-  console.log("Protocol Fee (0.3%):", hre.ethers.formatUnits(protocolFee, 6), "USDC");
-
-  const totalCost = betAmount + protocolFee;
-  console.log("Total Cost:", hre.ethers.formatUnits(totalCost, 6), "USDC");
-
-  // Step 2: Approve router for total cost
-  console.log("\nApproving USDC...");
-  const approveTx = await usdc.approve(addresses.router, totalCost);
-  await approveTx.wait();
+  // Approve large amount once (covers both buys)
+  const totalBet = hre.ethers.parseUnits("1500", 6); // 1000 + 500
+  console.log("\nApproving USDC for both bets...");
+  await (await usdc.approve(addresses.router, totalBet * 2n)).wait();
   console.log("✓ Approved");
 
-  // Step 3: Buy outcome with 1% slippage tolerance
-  const minOutput = expectedOutput * 99n / 100n; // 1% slippage
+  // Function to buy an outcome
+  async function buy(outcomeIndex, amountUSDC) {
+    const betAmount = hre.ethers.parseUnits(amountUSDC.toString(), 6);
+    const outcomeName = outcomeIndex === 0 ? "Leafs Win (YES)" : "Bruins Win (NO)";
 
-  console.log("\nExecuting trade...");
-  const tx = await router.buyOutcome(
-    marketInfo.conditionId,
-    outcomeIndex,
-    betAmount,
-    minOutput
-  );
+    console.log(`\nBuying ${amountUSDC} USDC on ${outcomeName}...`);
 
-  const receipt = await tx.wait();
+    // Generous slippage: accept at least 0.5 tokens per USDC
+    const minOutput = betAmount / 2n;
 
-  // Parse event
-  const event = receipt.logs.find(log => {
-    try {
-      const parsed = router.interface.parseLog(log);
-      return parsed.name === 'OutcomePurchased';
-    } catch {
-      return false;
-    }
-  });
+    const tx = await router.buyOutcome(
+      marketInfo.conditionId,
+      outcomeIndex,
+      betAmount,
+      minOutput
+    );
 
-  if (event) {
-    const parsed = router.interface.parseLog(event);
-    console.log("\n✓ Trade Successful!");
-    if (parsed.args.outcomeTokensReceived) {
-      console.log("Tokens Received:", hre.ethers.formatUnits(parsed.args.outcomeTokensReceived, 6));
+    const receipt = await tx.wait();
+    console.log("✓ Buy successful!");
+    console.log("Tx:", `https://sepolia.arbiscan.io/tx/${receipt.hash}`);
+
+    // Try to parse event
+    const event = receipt.logs.find(log => {
+      try {
+        const parsed = router.interface.parseLog(log);
+        return parsed.name === "OutcomePurchased";
+      } catch {
+        return false;
+      }
+    });
+
+    if (event) {
+      const parsed = router.interface.parseLog(event);
+      console.log("  Tokens Received:", hre.ethers.formatUnits(parsed.args.outcomeTokensReceived || 0, 6));
+      console.log("  Total Paid (incl fee):", hre.ethers.formatUnits(parsed.args.collateralSpentIncludingFee || 0, 6), "USDC");
     }
-    if (parsed.args.collateralSpentIncludingFee) {
-      console.log("Total Paid:", hre.ethers.formatUnits(parsed.args.collateralSpentIncludingFee, 6), "USDC");
-    }
-    if (parsed.args.protocolFee) {
-      console.log("Protocol Fee:", hre.ethers.formatUnits(parsed.args.protocolFee, 6), "USDC");
-    }
-    console.log("Transaction Hash:", receipt.hash);
-  } else {
-    console.log("\n✓ Trade Successful!");
-    console.log("Transaction Hash:", receipt.hash);
   }
+
+  // Buy both sides
+  await buy(0, 1000); // YES - Leafs Win (winning side)
+  await buy(1, 500);  // NO - Bruins Win (losing side)
+
+  console.log("\n[SUCCESS] Bought both outcomes!");
+  console.log("When market resolves with Leafs Win:");
+  console.log("→ YES position: Profit");
+  console.log("→ NO position: Loss");
+  console.log("→ Net: Profit in USDC balance");
+
+  console.log("\nNext:");
+  console.log("1. Wait 5 minutes");
+  console.log("2. Request resolution");
+  console.log("3. Fulfill");
+  console.log("4. Claim winnings → see profit!");
 }
 
 main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
+  console.error("Error:", error);
+  process.exit(1);
 });

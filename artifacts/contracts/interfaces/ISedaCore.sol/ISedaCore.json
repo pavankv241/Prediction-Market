@@ -1,0 +1,168 @@
+{
+  "_format": "hh-sol-artifact-1",
+  "contractName": "ISedaCore",
+  "sourceName": "contracts/interfaces/ISedaCore.sol",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "requestId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getResult",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "bytes32",
+              "name": "drId",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint128",
+              "name": "gasUsed",
+              "type": "uint128"
+            },
+            {
+              "internalType": "uint64",
+              "name": "blockHeight",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "blockTimestamp",
+              "type": "uint64"
+            },
+            {
+              "internalType": "bool",
+              "name": "consensus",
+              "type": "bool"
+            },
+            {
+              "internalType": "uint8",
+              "name": "exitCode",
+              "type": "uint8"
+            },
+            {
+              "internalType": "string",
+              "name": "version",
+              "type": "string"
+            },
+            {
+              "internalType": "bytes",
+              "name": "result",
+              "type": "bytes"
+            },
+            {
+              "internalType": "bytes",
+              "name": "paybackAddress",
+              "type": "bytes"
+            },
+            {
+              "internalType": "bytes",
+              "name": "sedaPayload",
+              "type": "bytes"
+            }
+          ],
+          "internalType": "struct SedaDataTypes.Result",
+          "name": "result",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "components": [
+            {
+              "internalType": "bytes32",
+              "name": "execProgramId",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "tallyProgramId",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint128",
+              "name": "gasPrice",
+              "type": "uint128"
+            },
+            {
+              "internalType": "uint64",
+              "name": "execGasLimit",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "tallyGasLimit",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint16",
+              "name": "replicationFactor",
+              "type": "uint16"
+            },
+            {
+              "internalType": "bytes",
+              "name": "execInputs",
+              "type": "bytes"
+            },
+            {
+              "internalType": "bytes",
+              "name": "tallyInputs",
+              "type": "bytes"
+            },
+            {
+              "internalType": "bytes",
+              "name": "consensusFilter",
+              "type": "bytes"
+            },
+            {
+              "internalType": "bytes",
+              "name": "memo",
+              "type": "bytes"
+            }
+          ],
+          "internalType": "struct SedaDataTypes.RequestInputs",
+          "name": "inputs",
+          "type": "tuple"
+        },
+        {
+          "internalType": "uint256",
+          "name": "requestFee",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "resultFee",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "batchFee",
+          "type": "uint256"
+        }
+      ],
+      "name": "postRequest",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "requestId",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "payable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x",
+  "deployedBytecode": "0x",
+  "linkReferences": {},
+  "deployedLinkReferences": {}
+}

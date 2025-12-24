@@ -30,14 +30,20 @@ contract SEDAResolutionModule is ReentrancyGuard {
         uint256 result;          // Final outcome
     }
 
-    // SEDA request parameters
-    uint256 public constant GAS_PRICE = 2000;                      // aSEDA per gas unit
-    uint64 public constant EXEC_GAS_LIMIT = 10000000000000;
-    uint64 public constant TALLY_GAS_LIMIT = 10000000000000;
-    uint16 public constant REPLICATION_FACTOR = 3;                 // Number of overlay nodes
+    // SEDA request parameters - TESTNET FRIENDLY
+    uint128 public constant GAS_PRICE = 2000;
+    // Base Sepolia appears to have very strict limits - using minimal values
+    uint64 public constant EXEC_GAS_LIMIT = 10000000000;     // 1e10 (very low - Base Sepolia requirement)
+    uint64 public constant TALLY_GAS_LIMIT = 10000000000;    // 1e10
+    uint16 public constant REPLICATION_FACTOR = 1;          // 1 node (plenty for testnet)       // 1 node for testnet
+
+    // SEDA fees - slightly higher to be safe
+    uint256 public constant REQUEST_FEE = 0.0002 ether;
+    uint256 public constant RESULT_FEE  = 0.0003 ether;
+    uint256 public constant BATCH_FEE   = 0.0001 ether;
 
     // Timeouts
-    uint256 public constant SEDA_TIMEOUT = 1 hours;                // Fallback timeout
+    uint256 public constant SEDA_TIMEOUT = 1 hours;
 
     // Events
     event ResolutionRequested(bytes32 indexed conditionId, bytes32 indexed requestId);
@@ -102,23 +108,32 @@ contract SEDAResolutionModule is ReentrancyGuard {
         require(programId != bytes32(0), "!oracle");
 
         // 3. Build SEDA request
-        SedaDataTypes.RequestInputs memory inputs = SedaDataTypes.RequestInputs({
-            execProgramId: programId,
-            tallyProgramId: programId,
-            gasPrice: GAS_PRICE,
-            execGasLimit: EXEC_GAS_LIMIT,
-            tallyGasLimit: TALLY_GAS_LIMIT,
-            replicationFactor: REPLICATION_FACTOR,
-            execInputs: bytes(oracleDataJSON),
-            tallyInputs: hex"00",
-            consensusFilter: hex"00",
-            memo: abi.encodePacked(conditionId)
-        });
+        SedaDataTypes.RequestInputs memory inputs = SedaDataTypes.RequestInputs(
+            programId,
+            programId,
+            uint128(GAS_PRICE),
+            EXEC_GAS_LIMIT,
+            TALLY_GAS_LIMIT,
+            REPLICATION_FACTOR,
+            bytes(oracleDataJSON),
+            hex"00",
+            hex"00",
+            abi.encodePacked(conditionId)
+        );
 
-        // 4. Post request to SEDA Prover
-        bytes32 requestId = sedaCore.postRequest{value: msg.value}(inputs);
+        // 4. Enforce correct fee amount
+        uint256 totalFee = REQUEST_FEE + RESULT_FEE + BATCH_FEE;
+        require(msg.value >= totalFee, "Insufficient fee");
 
-        // 5. Store request
+        // 5. Post request to SEDA Prover with explicit fees
+        bytes32 requestId = sedaCore.postRequest{value: msg.value}(
+            inputs,
+            REQUEST_FEE,
+            RESULT_FEE,
+            BATCH_FEE
+        );
+
+        // 6. Store request
         resolutionRequests[conditionId] = ResolutionRequest({
             requestId: requestId,
             requestedAt: block.timestamp,
@@ -193,16 +208,10 @@ contract SEDAResolutionModule is ReentrancyGuard {
 
     /**
      * @notice Returns estimated SEDA fee for resolution
-     * @return Estimated fee in wei (~0.0003 ETH)
+     * @return Estimated total fee in wei
      */
     function getResolutionFee() public pure returns (uint256) {
-        // Typical SEDA fee: ~0.0003 ETH
-        // Actual fee varies based on:
-        // - Oracle Program complexity
-        // - Gas limits
-        // - Replication factor
-        // - Network demand
-        return 0.0003 ether;
+        return REQUEST_FEE + RESULT_FEE + BATCH_FEE;
     }
 
     /**

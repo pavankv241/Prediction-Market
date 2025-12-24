@@ -29,6 +29,16 @@
           "internalType": "uint256[]",
           "name": "initialOdds",
           "type": "uint256[]"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "oracleType",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes",
+          "name": "oracleData",
+          "type": "bytes"
         }
       ],
       "name": "createMarket",
@@ -88,6 +98,91 @@
               "internalType": "uint256",
               "name": "winningOutcome",
               "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "oracleType",
+              "type": "bytes32"
+            }
+          ],
+          "internalType": "struct IMarketFactory.Market",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "conditionId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "getOracleData",
+      "outputs": [
+        {
+          "internalType": "bytes",
+          "name": "",
+          "type": "bytes"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "conditionId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "markets",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "address",
+              "name": "fpmm",
+              "type": "address"
+            },
+            {
+              "internalType": "uint32",
+              "name": "createdAt",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint32",
+              "name": "endTime",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint8",
+              "name": "outcomeCount",
+              "type": "uint8"
+            },
+            {
+              "internalType": "bool",
+              "name": "resolved",
+              "type": "bool"
+            },
+            {
+              "internalType": "address",
+              "name": "creator",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "winningOutcome",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "oracleType",
+              "type": "bytes32"
             }
           ],
           "internalType": "struct IMarketFactory.Market",
@@ -112,6 +207,24 @@
         }
       ],
       "name": "resolveMarket",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "conditionId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "winningOutcome",
+          "type": "uint256"
+        }
+      ],
+      "name": "resolveMarketInternal",
       "outputs": [],
       "stateMutability": "nonpayable",
       "type": "function"

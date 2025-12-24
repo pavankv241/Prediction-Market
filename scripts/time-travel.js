@@ -1,22 +1,22 @@
 const hre = require("hardhat");
 
 async function main() {
-  // Fast forward 1 year + 1 day
-  const timeToSkip = 365 * 24 * 60 * 60 + 86400; // 1 year + 1 day in seconds
+  // Fast forward 2 hours (more than enough for your market)
+  const timeToSkip = 2 * 60 * 60; // 2 hours in seconds
 
-  console.log("Fast forwarding time by", timeToSkip, "seconds (~1 year + 1 day)...");
+  console.log(`Fast forwarding time by ${timeToSkip} seconds (2 hours)...`);
 
   await hre.network.provider.send("evm_increaseTime", [timeToSkip]);
   await hre.network.provider.send("evm_mine");
 
   console.log("✓ Time traveled successfully!");
 
-  // Get current block timestamp to verify
+  // Verify new timestamp
   const block = await hre.ethers.provider.getBlock("latest");
-  console.log("Current timestamp:", new Date(Number(block.timestamp) * 1000).toISOString());
+  console.log("New timestamp:", new Date(block.timestamp * 1000).toLocaleString());
 }
 
 main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
+  console.error("Error:", error);
+  process.exit(1);
 });

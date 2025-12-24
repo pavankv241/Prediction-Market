@@ -1,7 +1,10 @@
 const hre = require("hardhat");
+const fs = require("fs");
 
 async function main() {
   const [deployer] = await hre.ethers.getSigners();
+  console.log("Deployer:", deployer.address);
+
   const addresses = require("../addresses.json");
 
   const USDC = await hre.ethers.getContractFactory("MockERC20");
@@ -10,47 +13,34 @@ async function main() {
   const Factory = await hre.ethers.getContractFactory("MarketFactory");
   const factory = Factory.attach(addresses.factory);
 
-  const SEDAModule = await hre.ethers.getContractFactory("SEDAResolutionModule");
-  const sedaModule = SEDAModule.attach(addresses.sedaModule);
-
-  // Step 1: Register Oracle Program (hockey example)
-  const oracleType = hre.ethers.id("hockey"); // keccak256("hockey")
-  const fakeProgramId = hre.ethers.keccak256(hre.ethers.toUtf8Bytes("hockey-oracle-program-v1"));
-
-  console.log("\nRegistering Oracle Program...");
-  console.log("Oracle Type:", oracleType);
-  console.log("Program ID:", fakeProgramId);
-
-  const registerTx = await sedaModule.registerDataProgram(oracleType, fakeProgramId);
-  await registerTx.wait();
-  console.log("✓ Oracle Program registered");
-
-  // Step 2: Approve USDC
+  // Approve liquidity
   const initialLiquidity = hre.ethers.parseUnits("10000", 6);
-  console.log("\nApproving USDC for factory...");
-  const approveTx = await usdc.approve(addresses.factory, initialLiquidity);
-  await approveTx.wait();
-  console.log("✓ USDC approved");
+  console.log("\nApproving USDC...");
+  await (await usdc.approve(addresses.factory, initialLiquidity * 10n)).wait();
+  console.log("[OK] Approved");
 
-  // Step 3: Create SEDA-enabled market
-  const question = "Toronto Maple Leafs vs Boston Bruins - Jan 15, 2025";
-  const outcomes = ["Toronto Wins", "Boston Wins"];
-  const endTime = Math.floor(Date.now() / 1000) + (7 * 24 * 60 * 60); // 1 week from now
-  const initialOdds = [5500, 4500]; // 55% Toronto, 45% Boston
+  // New hockey match
+  const question = "Toronto Maple Leafs vs Ottawa Senators - Who wins? (5-min test)";
+  const outcomes = ["Leafs Win", "Senators Win"];
 
-  // Oracle data: JSON string with API parameters
+  // 5 minutes from now
+  const endTime = Math.floor(Date.now() / 1000) + 300;
+  console.log("Market ends at:", new Date(endTime * 1000).toLocaleString());
+
+  const initialOdds = [6000, 4000]; // 60% Leafs, 40% Senators
+
+  const oracleType = hre.ethers.id("hockey");
+
+  // Completed game: Leafs won 4-3 vs Senators on Oct 15, 2022
   const oracleDataJSON = JSON.stringify({
     api_url: "https://api-web.nhle.com/v1",
-    game_id: "2024020123"
+    game_id: "2022020085"
   });
   const oracleData = hre.ethers.toUtf8Bytes(oracleDataJSON);
 
-  console.log("\nCreating SEDA-enabled market...");
+  console.log("\nCreating new 5-minute hockey market...");
   console.log("Question:", question);
-  console.log("Outcomes:", outcomes);
-  console.log("End Time:", new Date(endTime * 1000).toISOString());
-  console.log("Oracle Type:", "hockey");
-  console.log("Oracle Data:", oracleDataJSON);
+  console.log("Game ID: 2022020085 (Leafs won 4-3)");
 
   const tx = await factory.createMarket(
     question,
@@ -62,40 +52,43 @@ async function main() {
     oracleData
   );
 
+  console.log("Transaction submitted:", tx.hash);
   const receipt = await tx.wait();
 
-  // Parse the MarketCreated event
-  const event = receipt.logs.find(log => {
-    try {
-      const parsed = factory.interface.parseLog(log);
-      return parsed.name === 'MarketCreated';
-    } catch {
-      return false;
-    }
-  });
+  const marketCreatedTopic = factory.interface.getEvent("MarketCreated").topic;
+  const eventLog = receipt.logs.find(log => log.topics[0] === marketCreatedTopic);
 
-  if (event) {
-    const parsed = factory.interface.parseLog(event);
-    console.log("\n✓ SEDA Market Created!");
-    console.log("Condition ID:", parsed.args.conditionId);
-    console.log("FPMM Address:", parsed.args.fpmm);
-
-    // Save for later use
-    const fs = require('fs');
-    const marketInfo = {
-      conditionId: parsed.args.conditionId,
-      fpmm: parsed.args.fpmm,
-      question: question,
-      outcomes: outcomes,
-      oracleType: "hockey",
-      oracleData: oracleDataJSON
-    };
-    fs.writeFileSync('seda-market.json', JSON.stringify(marketInfo, null, 2));
-    console.log("\nMarket info saved to seda-market.json");
+  if (!eventLog) {
+    console.log("\nMarket created but event not parsed");
+    console.log("View tx: https://sepolia.arbiscan.io/tx/" + tx.hash);
+    return;
   }
+
+  const parsed = factory.interface.parseLog(eventLog);
+
+  console.log("\n[SUCCESS] New 5-minute market created!");
+  console.log("Condition ID:", parsed.args.conditionId);
+  console.log("View tx: https://sepolia.arbiscan.io/tx/" + tx.hash);
+
+  const marketInfo = {
+    conditionId: parsed.args.conditionId.toString(),
+    question,
+    outcomes,
+    endTime,
+    oracleType: "hockey",
+    oracleData: oracleDataJSON,
+    txHash: tx.hash
+  };
+
+  fs.writeFileSync("seda-market.json", JSON.stringify(marketInfo, null, 2));
+  console.log("\nSaved to seda-market.json");
+
+  console.log("\nFlow:");
+  console.log("1. Buy tokens now");
+  console.log("2. Wait 5 minutes");
+  console.log("3. Request resolution (0.001 ETH)");
+  console.log("4. Fulfill → Leafs Win (real result)");
+  console.log("5. Claim profit");
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+main().catch(console.error);

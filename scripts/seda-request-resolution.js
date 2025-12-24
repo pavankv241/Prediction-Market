@@ -1,4 +1,5 @@
 const hre = require("hardhat");
+const fs = require("fs");
 
 async function main() {
   const addresses = require("../addresses.json");
@@ -7,32 +8,67 @@ async function main() {
   const SEDAModule = await hre.ethers.getContractFactory("SEDAResolutionModule");
   const sedaModule = SEDAModule.attach(addresses.sedaModule);
 
-  console.log("Requesting SEDA resolution...");
-  console.log("Question:", marketInfo.question);
+  console.log("================================================================");
+  console.log("Requesting SEDA Oracle Resolution (Arbitrum Sepolia)");
+  console.log("================================================================");
   console.log("Condition ID:", marketInfo.conditionId);
   console.log("Oracle Type:", marketInfo.oracleType);
-  console.log("Oracle Data:", marketInfo.oracleData);
+  console.log("Game ID:", JSON.parse(marketInfo.oracleData).game_id);
 
-  // Get estimated fee
-  const fee = await sedaModule.getResolutionFee();
-  console.log("\nEstimated Fee:", hre.ethers.formatEther(fee), "ETH");
-
-  // Request resolution (anyone can call this after market ends)
   const oracleType = hre.ethers.id(marketInfo.oracleType);
-  const tx = await sedaModule.requestResolution(
-    marketInfo.conditionId,
-    oracleType,
-    marketInfo.oracleData,
-    { value: fee }
-  );
 
+  // Skip all view calls — they fail on Arbitrum Sepolia testnet
+  // We assume market is ended and no request exists (user confirmed)
+
+  // Try multiple fee levels
+  const feeOptions = [
+    hre.ethers.parseEther("0.001"),
+    hre.ethers.parseEther("0.01"),
+    hre.ethers.parseEther("0.05"),
+    hre.ethers.parseEther("0.1")
+  ];
+
+  let tx;
+  let successfulFee = null;
+
+  for (const fee of feeOptions) {
+    console.log(`\nTrying with fee: ${hre.ethers.formatEther(fee)} ETH`);
+
+    try {
+      tx = await sedaModule.requestResolution(
+        marketInfo.conditionId,
+        oracleType,
+        marketInfo.oracleData,
+        { value: fee }
+      );
+
+      successfulFee = fee;
+      console.log("[OK] Request submitted successfully!");
+      break;
+    } catch (error) {
+      console.log("[FAIL] Failed with this fee");
+      if (error.data) {
+        console.log("  Raw error data:", error.data);
+      }
+    }
+  }
+
+  if (!tx) {
+    console.error("\n[ERROR] All fee attempts failed");
+    console.error("Try increasing fee or lowering gas limits in contract");
+    process.exit(1);
+  }
+
+  console.log(`\nSubmitted with fee: ${hre.ethers.formatEther(successfulFee)} ETH`);
   const receipt = await tx.wait();
+  console.log("Transaction confirmed:", receipt.hash);
+  console.log("View on Arbiscan: https://sepolia.arbiscan.io/tx/" + receipt.hash);
 
-  // Parse the ResolutionRequested event
+  // Parse event (robust)
   const event = receipt.logs.find(log => {
     try {
       const parsed = sedaModule.interface.parseLog(log);
-      return parsed.name === 'ResolutionRequested';
+      return parsed.name === "ResolutionRequested";
     } catch {
       return false;
     }
@@ -40,20 +76,22 @@ async function main() {
 
   if (event) {
     const parsed = sedaModule.interface.parseLog(event);
-    console.log("\n✓ SEDA Resolution Requested!");
+    console.log("\n[SUCCESS] SEDA Resolution Requested!");
     console.log("Request ID:", parsed.args.requestId);
-    console.log("Transaction Hash:", receipt.hash);
 
-    // Save request ID
-    const fs = require('fs');
-    marketInfo.sedaRequestId = parsed.args.requestId;
-    fs.writeFileSync('seda-market.json', JSON.stringify(marketInfo, null, 2));
-    console.log("\nRequest ID saved to seda-market.json");
-    console.log("\nNext step: Run seda-fulfill-resolution.js after SEDA processes the request");
+    marketInfo.sedaRequestId = parsed.args.requestId.toString();
+    fs.writeFileSync("seda-market.json", JSON.stringify(marketInfo, null, 2));
+    console.log("\nRequest ID saved");
+
+    console.log("\nNext:");
+    console.log("1. Wait 20–60 seconds");
+    console.log("2. Run: npx hardhat run scripts/seda-fulfill-resolution.js --network arbitrumSepolia");
+  } else {
+    console.log("\nMarket created but event not parsed — check Arbiscan");
   }
 }
 
 main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
+  console.error("Error:", error);
+  process.exit(1);
 });

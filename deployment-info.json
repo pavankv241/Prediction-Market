@@ -1,13 +1,15 @@
 {
-  "network": "hyperliquid",
-  "chainId": "998",
-  "timestamp": "2025-11-22T19:47:43.416Z",
-  "deployer": "0x004566C322f5F1CBC0594928556441f8D38EA589",
+  "network": "arbitrumSepolia",
+  "chainId": "421614",
+  "timestamp": "2025-12-23T07:41:51.839Z",
+  "deployer": "0xa6b5965ed46A3f66776F118138469583662907ef",
   "contracts": {
-    "usdc": "0x579B52d073131620F433a5640850Ef453A067753",
-    "conditionalTokens": "0x5E7DDA16597Ed5C3Fd2cC45571A974C0349E9869",
-    "fpmmImplementation": "0x99dC8F763A0153D32852255E349A2710Ea5fa40B",
-    "factory": "0xE7487230813F4719b1C9214377484A68545e0072",
-    "router": "0xf4f4775a271026467fD91BCB0A045ABd1E8d2A56"
+    "usdc": "0x4729b02eBBcEA895E59Ff61605D24F10b1b0bfB3",
+    "conditionalTokens": "0x0729D5f604A703cf5423247b3da07678D80301A6",
+    "fpmmImplementation": "0x925c6892d8F8bB3ab0bD0A61A3444F14eaB5846A",
+    "factory": "0x157749084098fF1C8A22db65bF674d9E03BA9cC9",
+    "router": "0xd9270B0AB2f49E44A7aE3F92363B3A51C3D13f29",
+    "sedaCore": "0x7fEA514E075684DbFa9829B270831F854EfA74B8",
+    "sedaModule": "0x46aD6dC1E82A8c36Ed2656d4DfDda64AD7D5Be29"
   }
 }

@@ -95,7 +95,16 @@ async function main() {
     console.log("✅ Router connected to Factory");
     console.log();
 
-    // Step 7: Deploy MockSedaCore (Oracle Simulator)
+    // Step 7: Use real SEDA Prover on Arbitrum/Base Sepolia, deploy Mock for localhost/testing
+    const networkName = network.name.toLowerCase();
+    if ((networkName.includes("arbitrum") || networkName.includes("base")) && process.env.SEDA_PROVER_ADDRESS) {
+      // Use real SEDA Prover on Arbitrum/Base Sepolia
+      deployedContracts.sedaCore = process.env.SEDA_PROVER_ADDRESS;
+      console.log("📦 [7/8] Using Real SEDA Prover Contract on " + networkName + "...");
+      console.log("✅ SEDA Prover Address:", deployedContracts.sedaCore);
+      console.log();
+    } else {
+      // Deploy MockSedaCore for localhost/testing
     console.log("📦 [7/8] Deploying Mock SEDA Prover Contract...");
     const MockSedaCore = await hre.ethers.getContractFactory("MockSedaCore");
     const sedaCore = await MockSedaCore.deploy({ gasLimit: 1500000 });
@@ -103,6 +112,7 @@ async function main() {
     deployedContracts.sedaCore = await sedaCore.getAddress();
     console.log("✅ Mock SEDA Prover:", deployedContracts.sedaCore);
     console.log();
+    }
 
     // Step 8: Deploy SEDAResolutionModule
     console.log("📦 [8/8] Deploying SEDA Resolution Module...");

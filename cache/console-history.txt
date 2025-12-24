@@ -1,0 +1,8 @@
+console.log("USDC Balance:", ethers.formatUnits(balance, 6));
+const balance = await usdc.balanceOf("0xa6b5965ed46A3f66776F118138469583662907ef");
+console.log("USDC Balance:", ethers.formatUnits(balance, 6));const usdc = await ethers.getContractAt("MockERC20", "0x4729b02eBBcEA895E59Ff61605D24F10b1b0bfB3");
+const balance = await usdc.balanceOf("0xa6b5965ed46A3f66776F118138469583662907ef");
+const usdc = await ethers.getContractAt("MockERC20", "0x4729b02eBBcEA895E59Ff61605D24F10b1b0bfB3");
+console.log("USDC Balance:", ethers.formatUnits(balance, 6));
+const balance = await usdc.balanceOf("0xa6b5965ed46A3f66776F118138469583662907ef");
+const usdc = await ethers.getContractAt("MockERC20", "0x4729b02eBBcEA895E59Ff61605D24F10b1b0bfB3");

@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.19;
+
+import {ISedaCore} from "../interfaces/ISedaCore.sol";
+import {SedaDataTypes} from "../interfaces/SedaDataTypes.sol";
+
+/**
+ * @title MockSedaCore
+ * @notice Mock implementation of the current SEDA Prover (v1) for local/testing use
+ */
+contract MockSedaCore is ISedaCore {
+    mapping(bytes32 => SedaDataTypes.RequestInputs) public requests;
+    mapping(bytes32 => SedaDataTypes.Result) public results;
+
+    uint256 public requestCounter;
+    address public admin;
+
+    modifier onlyAdmin() {
+        require(msg.sender == admin, "!admin");
+        _;
+    }
+
+    constructor() {
+        admin = msg.sender;
+    }
+
+    // New v1 signature - matches current Prover
+    function postRequest(
+        SedaDataTypes.RequestInputs calldata inputs,
+        uint256,
+        uint256,
+        uint256
+    ) external payable override returns (bytes32 requestId) {
+        requestCounter++;
+        requestId = keccak256(abi.encodePacked(requestCounter, block.timestamp, msg.sender));
+        requests[requestId] = inputs;
+        return requestId;
+    }
+
+    function getResult(
+        bytes32 requestId
+    ) external view override returns (SedaDataTypes.Result memory) {
+        return results[requestId];
+    }
+
+    // MOVED: setResult now BEFORE fulfillRequest
+    function setResult(
+        bytes32 requestId,
+        uint256 outcome,
+        bool consensus
+    ) external onlyAdmin {
+        bytes memory resultData = new bytes(32);
+        assembly {
+            mstore(add(resultData, 32), outcome)
+        }
+
+        results[requestId] = SedaDataTypes.Result({
+            result: resultData,
+            consensus: consensus,
+            blockHeight: block.number,
+            exitCode: bytes32(0),
+            gasUsed: 0,
+            drBytesHash: bytes32(0),
+            version: bytes32(0),
+            tallyTxHash: bytes32(0),
+            revealTxHash: bytes32(0),
+            execTxHash: bytes32(0)
+        });
+    }
+
+    // Now fulfillRequest can see setResult
+    function fulfillRequest(bytes32 requestId, uint256 outcome) external onlyAdmin {
+        setResult(requestId, outcome, true);
+    }
+}

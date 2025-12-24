@@ -1,0 +1,67 @@
+npx hardhat run scripts/deploy.js --network arbitrumSepolia
+[dotenv@17.2.3] injecting env (8) from .env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild
+Compiled 1 Solidity file successfully (evm target: paris).
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  enable debug logging with { debug: true }
+============================================================
+🚀 HYPERLIQUID TESTNET DEPLOYMENT
+============================================================
+
+Network: arbitrumSepolia
+Chain ID: 421614
+Deployer: 0xa6b5965ed46A3f66776F118138469583662907ef
+Balance: 0.018 ETH
+
+📦 [1/8] Deploying Mock USDC...
+✅ Mock USDC: 0x4729b02eBBcEA895E59Ff61605D24F10b1b0bfB3
+   💰 Minted 1,000,000 USDC to deployer
+
+📦 [2/8] Deploying Mock ConditionalTokens...
+✅ Mock ConditionalTokens: 0x0729D5f604A703cf5423247b3da07678D80301A6
+
+📦 [3/8] Deploying FPMM Implementation...
+✅ FPMM Implementation: 0x925c6892d8F8bB3ab0bD0A61A3444F14eaB5846A
+
+📦 [4/8] Deploying MarketFactory...
+✅ MarketFactory: 0x157749084098fF1C8A22db65bF674d9E03BA9cC9
+
+📦 [5/8] Deploying PredictionMarketRouter...
+✅ PredictionMarketRouter: 0xd9270B0AB2f49E44A7aE3F92363B3A51C3D13f29
+
+🔗 [6/8] Connecting Router to Factory...
+✅ Router connected to Factory
+
+📦 [7/8] Using Real SEDA Prover Contract on arbitrumsepolia...
+✅ SEDA Prover Address: 0x7fEA514E075684DbFa9829B270831F854EfA74B8
+
+📦 [8/8] Deploying SEDA Resolution Module...
+✅ SEDA Resolution Module: 0x46aD6dC1E82A8c36Ed2656d4DfDda64AD7D5Be29
+
+🔗 Registering SEDA Module with Factory...
+✅ SEDA Module registered
+
+============================================================
+🎉 DEPLOYMENT SUCCESSFUL!
+============================================================
+
+📋 Deployed Contracts:
+   Mock USDC:               0x4729b02eBBcEA895E59Ff61605D24F10b1b0bfB3
+   Mock ConditionalTokens:  0x0729D5f604A703cf5423247b3da07678D80301A6
+   FPMM Implementation:     0x925c6892d8F8bB3ab0bD0A61A3444F14eaB5846A
+   MarketFactory:           0x157749084098fF1C8A22db65bF674d9E03BA9cC9
+   PredictionMarketRouter:  0xd9270B0AB2f49E44A7aE3F92363B3A51C3D13f29
+   Mock SEDA Prover:        0x7fEA514E075684DbFa9829B270831F854EfA74B8
+   SEDA Resolution Module:  0x46aD6dC1E82A8c36Ed2656d4DfDda64AD7D5Be29
+
+💾 Deployment info saved to deployment-info.json
+
+📝 Next Steps:
+   1. Run E2E tests: npx hardhat run scripts/test-e2e.js --network hyperliquid
+   2. Create a test market
+   3. Test trading operations
+
+npm notice
+npm notice New minor version of npm available! 11.4.2 -> 11.7.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.7.0
+npm notice To update run: npm install -g npm@11.7.0
+npm notice
+➜  rushrollblockchain git:(main) ✗ 

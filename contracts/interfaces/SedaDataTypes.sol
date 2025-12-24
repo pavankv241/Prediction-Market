@@ -12,7 +12,7 @@ library SedaDataTypes {
     struct RequestInputs {
         bytes32 execProgramId;      // Oracle Program to execute
         bytes32 tallyProgramId;     // Tally Program (usually same)
-        uint256 gasPrice;           // aSEDA tokens per gas unit
+        uint128 gasPrice;           // aSEDA tokens per gas unit
         uint64 execGasLimit;        // Gas limit for execution
         uint64 tallyGasLimit;       // Gas limit for tally
         uint16 replicationFactor;   // Number of overlay nodes
@@ -26,9 +26,15 @@ library SedaDataTypes {
      * @notice Result from SEDA data request
      */
     struct Result {
-        bytes result;               // Encoded result data
-        bool consensus;             // Whether consensus was reached
-        uint256 blockHeight;        // SEDA Chain block height
-        bytes32 exitCode;           // Execution status
+        bytes32 drId;               // Data Request Identifier
+        uint128 gasUsed;            // Gas used by the complete data request execution
+        uint64 blockHeight;         // Block Height at which data request was finalized
+        uint64 blockTimestamp;      // The timestamp of the block the data result is included
+        bool consensus;             // Whether consensus was reached (≥ 66%)
+        uint8 exitCode;             // Exit code of Tally WASM binary execution
+        string version;             // Semantic Version
+        bytes result;               // Result from Tally WASM binary execution
+        bytes paybackAddress;       // Payback address set by the relayer
+        bytes sedaPayload;          // Payload set by SEDA Protocol
     }
 }

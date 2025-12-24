@@ -52,7 +52,7 @@ contract MarketFactory is ReentrancyGuard {
 
     // Configuration
     uint256 public minLiquidity;
-    uint256 private constant MIN_DURATION = 3600;
+    uint256 private constant MIN_DURATION = 300;
     uint256 private constant SETTLEMENT_WINDOW = 7 days; // Markets auto-invalidate if not resolved within 7 days
 
     // Events

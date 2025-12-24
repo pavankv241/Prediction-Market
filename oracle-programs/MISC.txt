@@ -24,3 +24,38 @@ Saved lockfile
 │ tx              │ '970F448761663A111F38E407A796707B0F68477D5406AF0F47CB4626F46739EA' │
 │ oracleProgramId │ 'b7949bb064f80db40fdb5f9ec791a583e671484a6bddfa9b0f35c76867a36692' │
 └─────────────────┴────────────────────────────────────────────────────────────────────┘
+
+Registering Oracle Programs on SEDAResolutionModule
+============================================================
+
+Registering Hockey Oracle...
+  Oracle Type: 0x86a6fb1ec532bba9ea78ebcc659d1497ce62f3b0eaf465c45bc2786549f6a5e3
+  Program ID: 0xb7949bb064f80db40fdb5f9ec791a583e671484a6bddfa9b0f35c76867a36692
+  [OK] Hockey Oracle Program registered
+
+Registering Football Oracle...
+  Oracle Type: 0xf5671c7ba2a65968e91b62f9fd74c01d70c68d4155e10616f66654baa62df208
+  Program ID: 0x792f96d0547a48266c63f6cd554617c4929e438629e5b2e7339588cde96d1e04
+  [OK] Football Oracle Program registered
+
+Verifying registrations...
+  Hockey Program ID: 0xb7949bb064f80db40fdb5f9ec791a583e671484a6bddfa9b0f35c76867a36692
+  Football Program ID: 0x792f96d0547a48266c63f6cd554617c4929e438629e5b2e7339588cde96d1e04
+
+[SUCCESS] All Oracle Programs successfully registered!
+
+Approving USDC for factory...
+[OK] USDC approved
+
+Creating SEDA-enabled market...
+Question: Toronto Maple Leafs vs Boston Bruins - Jan 15, 2025
+Outcomes: [ 'Toronto Wins', 'Boston Wins' ]
+End Time: 2025-12-19T14:42:56.000Z
+Oracle Type: hockey
+Oracle Data: {"api_url":"https://api-web.nhle.com/v1","game_id":"2024020123"}
+
+[SUCCESS] SEDA Market Created!
+Condition ID: 0x48398d6119679ffee1ca38a45b60d39f677f344e04b2ce125e4ec817a9d5d3a3
+FPMM Address: 0xC59057756954245BFfee88DF86139a125957656E
+
+Market info saved to seda-market.json

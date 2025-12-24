@@ -1,0 +1,12 @@
+{
+  "conditionId": "0xfeb5bd264405a1f8d2e342c67406743cb42ecf81f98da3f3338f35367347ddd6",
+  "question": "Toronto Maple Leafs vs Boston Bruins - Quick 10-min test",
+  "outcomes": [
+    "Leafs Win",
+    "Bruins Win"
+  ],
+  "endTime": 1766168648,
+  "oracleType": "hockey",
+  "oracleData": "{\"api_url\":\"https://api-web.nhle.com/v1\",\"game_id\":\"2023020690\"}",
+  "txHash": "0x93c04511ef0ad99b38e8bbb1b300d06ce38078bb1588e6667587e058836e70f1"
+}

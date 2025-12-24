@@ -30,6 +30,21 @@ module.exports = {
             url: process.env.HYPERLIQUID_RPC_URL || "https://rpc.hyperliquid-testnet.xyz/evm",
             accounts: [process.env.PRIVATE_KEY],
           },
+          arbitrumSepolia: {
+            url: process.env.ARBITRUM_SEPOLIA_RPC_URL || "https://sepolia-rollup.arbitrum.io/rpc",
+            accounts: [process.env.PRIVATE_KEY],
+            chainId: 421614,
+          },
+          arbitrumOne: {
+            url: process.env.ARBITRUM_ONE_RPC_URL || "https://arb1.arbitrum.io/rpc",
+            accounts: [process.env.PRIVATE_KEY],
+            chainId: 42161,
+          },
+          baseSepolia: {
+            url: process.env.BASE_SEPOLIA_RPC_URL || "https://sepolia.base.org",
+            accounts: [process.env.PRIVATE_KEY],
+            chainId: 84532,
+          },
         }
       : {}),
   },
@@ -49,7 +64,17 @@ module.exports = {
     only: ["^contracts/"],
   },
   etherscan: {
-    apiKey: process.env.ETHERSCAN_API_KEY,
+    apiKey: process.env.ETHERSCAN_API_KEY, // Single key for V2 (works for Arbitrum Sepolia too)
+    customChains: [
+      {
+        network: "arbitrumSepolia",
+        chainId: 421614,
+        urls: {
+          apiURL: "https://api-sepolia.arbiscan.io/api",
+          browserURL: "https://sepolia.arbiscan.io"
+        }
+      }
+    ]
   },
 };
 
