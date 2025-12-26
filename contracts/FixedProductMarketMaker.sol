@@ -295,12 +295,44 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
 
     function calculatePrice(uint256 outcome) external view returns (uint256) {
         require(outcome < outcomeCount, "outcome");
-        uint256 sum;
+        
+        // For prediction markets with constant product: price is based on OTHER outcomes' reserves
+        // Binary: price_YES = reserves_NO / (reserves_YES + reserves_NO)
+        // Multi-outcome: price_i = (product of all reserves except i) / (sum of all such products)
+        
+        if (outcomeCount == 2) {
+            // Binary market: price is inverse of reserves
+            uint256 otherOutcome = outcome == 0 ? 1 : 0;
+            uint256 total = reserves[0] + reserves[1];
+            return (reserves[otherOutcome] * 10000) / total;
+        }
+        
+        // Multi-outcome: use product-based formula
+        uint256 numerator = 1;
+        uint256 denominator = 0;
+        
+        // Calculate numerator: product of all reserves except outcome
         for (uint256 i; i < outcomeCount; ) {
-            sum += reserves[i];
+            if (i != outcome) {
+                numerator = numerator * reserves[i];
+            }
             unchecked { ++i; }
         }
-        return (reserves[outcome] * 10000) / sum;
+        
+        // Calculate denominator: sum of all such products
+        for (uint256 k; k < outcomeCount; ) {
+            uint256 product = 1;
+            for (uint256 j; j < outcomeCount; ) {
+                if (j != k) {
+                    product = product * reserves[j];
+                }
+                unchecked { ++j; }
+            }
+            denominator += product;
+            unchecked { ++k; }
+        }
+        
+        return (numerator * 10000) / denominator;
     }
 
     function calculateSwapOutput(

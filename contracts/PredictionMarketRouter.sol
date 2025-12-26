@@ -582,13 +582,11 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
             unchecked { ++i; }
         }
 
-        // Prices in basis points (0-10000)
+        // Prices in basis points (0-10000) - use FPMM's calculatePrice for correct inverse formula
         prices = new uint256[](reserves.length);
-        if (totalLiquidity > 0) {
-            for (uint256 i = 0; i < reserves.length; ) {
-                prices[i] = (reserves[i] * 10000) / totalLiquidity;
-                unchecked { ++i; }
-            }
+        for (uint256 i = 0; i < reserves.length; ) {
+            prices[i] = fpmm.calculatePrice(i);
+            unchecked { ++i; }
         }
 
         // LP supply
