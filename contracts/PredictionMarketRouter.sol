@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.19;
 
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {ReentrancyGuard} from "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol";
 import {IERC1155Receiver} from "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol";
+import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {IConditionalTokens} from "./interfaces/IConditionalTokens.sol";
 import {CTHelpers} from "./libraries/CTHelpers.sol";
@@ -35,19 +38,18 @@ interface IFPMM {
     function removeLiquidity(uint256 lpTokenAmount, uint256[] calldata minAmounts) external returns (uint256[] memory);
 }
 
-contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
-    // Dependencies
-    IConditionalTokens public immutable conditionalTokens;
-    IERC20 public immutable collateralToken;
-    IMarketFactory public immutable factory;
+contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGuardUpgradeable, OwnableUpgradeable, IERC1155Receiver {
+    // Dependencies (non-immutable in upgradeable contracts)
+    IConditionalTokens public conditionalTokens;
+    IERC20 public collateralToken;
+    IMarketFactory public factory;
 
     // Fee configuration
     uint256 private constant PROTOCOL_FEE_BPS = 30; // 0.3%
-    address public immutable protocolTreasury;
+    address public protocolTreasury;
 
     // State
     bool public paused;
-    address public admin;
 
     // Events
     event OutcomePurchased(
@@ -59,53 +61,71 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
     );
 
     event OutcomeSold(
-        address indexed buyer,
+        address indexed seller,
         bytes32 indexed conditionId,
         uint8 outcomeIndex,
-        uint256 collateralSpent,
-        uint256 tokensReceived
+        uint256 collateralReceived,
+        uint256 tokensSold
     );
+
     event LiquidityProvided(
         address indexed provider,
         bytes32 indexed conditionId,
         uint256 collateralAmount,
         uint256 lpTokens
     );
+
+    event LiquidityRemoved(
+        address indexed user,
+        bytes32 indexed conditionId,
+        uint256 lpTokensBurned
+    );
+
     event WinningsClaimed(
         address indexed claimer,
         bytes32 indexed conditionId,
         uint256 amount
     );
 
-    event LiquidityRemoved(
-        address  user,
-        uint256 lpTokens
+    event UpgradeAuthorized(address indexed newImplementation, address indexed admin);
 
-    );
-
-    modifier onlyAdmin() {
-        require(msg.sender == admin, "!admin");
-        _;
-    }
 
     modifier whenNotPaused() {
         require(!paused, "paused");
         _;
     }
 
-    constructor(
+    /// @custom:oz-upgrades-unsafe-allow constructor
+    constructor() {
+        _disableInitializers();
+    }
+
+    function initialize(
         address _conditionalTokens,
         address _collateralToken,
         address _factory,
         address _protocolTreasury,
         address _admin
-    ) {
+    ) external initializer {
+        require(_conditionalTokens != address(0), "!ct");
+        require(_collateralToken != address(0), "!collateral");
+        require(_factory != address(0), "!factory");
+        require(_protocolTreasury != address(0), "!treasury");
+        require(_admin != address(0), "!admin");
+
+        __UUPSUpgradeable_init();
+        __ReentrancyGuard_init();
+        __Ownable_init();
+
         conditionalTokens = IConditionalTokens(_conditionalTokens);
         collateralToken = IERC20(_collateralToken);
         factory = IMarketFactory(_factory);
         protocolTreasury = _protocolTreasury;
-        admin = _admin;
+        _transferOwnership(_admin);
+        paused = false;
     }
+
+    // === Your existing functions (buyOutcome, sellOutcome, etc.) ===
 
     function buyOutcome(
         bytes32 conditionId,
@@ -113,33 +133,27 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         uint256 collateralAmount,
         uint256 minOutcomeTokens
     ) external nonReentrant whenNotPaused returns (uint256 outcomeTokensReceived) {
-        // Calculate fees
         uint256 protocolFee = (collateralAmount * PROTOCOL_FEE_BPS) / 10000;
         uint256 totalRequired = collateralAmount + protocolFee;
 
-        // Get market info
         IMarketFactory.Market memory market = factory.getMarket(conditionId);
         require(market.fpmm != address(0), "!market");
         require(!market.resolved, "resolved");
         require(block.timestamp < market.endTime, "ended");
 
-        // Check FPMM status
         IFPMM fpmm = IFPMM(market.fpmm);
         require(fpmm.tradingActive(), "!active");
         require(!fpmm.paused(), "paused");
 
-        // Transfer collateral
         require(
             collateralToken.transferFrom(msg.sender, address(this), totalRequired),
             "xfer"
         );
-        
-        // Send protocol fee
+
         if (protocolFee > 0) {
             require(collateralToken.transfer(protocolTreasury, protocolFee), "fee");
         }
 
-        // Split position
         collateralToken.approve(address(conditionalTokens), collateralAmount);
         uint256[] memory partition = _createPartition(market.outcomeCount);
         conditionalTokens.splitPosition(
@@ -150,17 +164,13 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
             collateralAmount
         );
 
-        // Approve FPMM
         conditionalTokens.setApprovalForAll(market.fpmm, true);
 
-        // Execute swap
         uint256 additionalTokens;
         if (market.outcomeCount == 2) {
-            // Binary market
             uint8 otherOutcome = outcomeIndex == 0 ? 1 : 0;
             additionalTokens = fpmm.swap(otherOutcome, outcomeIndex, collateralAmount, 0);
         } else {
-            // Multi-outcome market
             uint256[] memory amountsIn = new uint256[](market.outcomeCount);
             for (uint8 i; i < market.outcomeCount; ) {
                 amountsIn[i] = (i == outcomeIndex) ? 0 : collateralAmount;
@@ -172,7 +182,6 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         outcomeTokensReceived = collateralAmount + additionalTokens;
         require(outcomeTokensReceived >= minOutcomeTokens, "slip");
 
-        // Transfer outcome tokens to buyer
         uint256 positionId = CTHelpers.positionIdFor(collateralToken, conditionId, outcomeIndex);
         conditionalTokens.safeTransferFrom(
             address(this),
@@ -191,13 +200,14 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         );
     }
 
-        /**
+    /**
      * @notice Sell outcome tokens back to the FPMM before market ends
+     * @dev Collateral from the swap goes to Router temporarily, fee is taken, remainder sent to user
      * @param conditionId Market condition ID
-     * @param outcomeIndex Outcome to sell (0, 1, or 2)
+     * @param outcomeIndex Outcome to sell
      * @param outcomeTokensToSell Amount of outcome tokens to sell
-     * @param minCollateralOut Minimum collateral (USDC) to receive (slippage protection)
-     * @return collateralReceived Amount of USDC received from the sale
+     * @param minCollateralOut Minimum net collateral expected after protocol fee
+     * @return collateralReceived Net collateral user receives after fee
      */
     function sellOutcome(
         bytes32 conditionId,
@@ -216,10 +226,7 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         require(fpmm.tradingActive(), "!active");
         require(!fpmm.paused(), "paused");
 
-        // Calculate protocol fee on received collateral (0.3%)
-        uint256 protocolFeeBPS = PROTOCOL_FEE_BPS;
-
-        // Transfer user's outcome tokens to router
+        // Transfer user's outcome tokens to Router
         uint256 positionId = CTHelpers.positionIdFor(collateralToken, conditionId, outcomeIndex);
         conditionalTokens.safeTransferFrom(
             msg.sender,
@@ -229,43 +236,44 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
             ""
         );
 
-        // Approve FPMM to pull tokens
+        // Approve FPMM to pull the tokens
         conditionalTokens.setApprovalForAll(market.fpmm, true);
 
-        // Execute reverse swap: sell target outcome for collateral
+        // Execute swap: selling outcomeIndex → get collateral back
         uint256 collateralOut;
         if (market.outcomeCount == 2) {
             uint8 otherOutcome = outcomeIndex == 0 ? 1 : 0;
             collateralOut = fpmm.swap(outcomeIndex, otherOutcome, outcomeTokensToSell, 0);
         } else {
-            // Multi-outcome: sell target to all others proportionally
             uint256[] memory amountsIn = new uint256[](market.outcomeCount);
             amountsIn[outcomeIndex] = outcomeTokensToSell;
-            collateralOut = fpmm.swapMultiple(amountsIn, type(uint8).max, 0); // type(uint8).max = no target
+            collateralOut = fpmm.swapMultiple(amountsIn, type(uint8).max, 0); // no target outcome
         }
 
-        require(collateralOut >= minCollateralOut, "slip");
+        // Take protocol fee (0.3%) on received collateral
+        uint256 protocolFee = (collateralOut * PROTOCOL_FEE_BPS) / 10000;
+        collateralReceived = collateralOut - protocolFee;
 
-        // Take protocol fee
-        uint256 protocolFee = (collateralOut * protocolFeeBPS) / 10000;
-        uint256 netCollateral = collateralOut - protocolFee;
+        // Slippage check is performed on what the user actually receives
+        require(collateralReceived >= minCollateralOut, "slip");
 
+        // Send fee to treasury
         if (protocolFee > 0) {
-            require(collateralToken.transfer(protocolTreasury, protocolFee), "fee");
+            require(collateralToken.transfer(protocolTreasury, protocolFee), "fee xfer");
         }
 
         // Send net collateral to user
-        require(collateralToken.transfer(msg.sender, netCollateral), "xfer");
+        require(collateralToken.transfer(msg.sender, collateralReceived), "user xfer");
 
-        emit OutcomeSold( // Reuse event or create OutcomeSold
+        emit OutcomeSold(
             msg.sender,
             conditionId,
             outcomeIndex,
-            netCollateral + protocolFee,
+            collateralOut,           // total before fee
             outcomeTokensToSell
         );
 
-        return netCollateral;
+        return collateralReceived;
     }
 
     function getExpectedOutput(
@@ -286,19 +294,13 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
             uint8 otherOutcome = outcomeIndex == 0 ? 1 : 0;
             swapOutput = fpmm.calculateSwapOutput(otherOutcome, outcomeIndex, collateralAmount);
         } else {
-            // Multi-outcome: simulate swapping all non-target outcomes
-            // This matches the actual buyOutcome logic
-
             uint256[] memory reserves = fpmm.getReserves();
-
-            // Calculate current k
             uint256 k = reserves[0];
             for (uint256 i = 1; i < market.outcomeCount; ) {
                 k = k * reserves[i];
                 unchecked { ++i; }
             }
 
-            // Simulate adding collateralAmount to all non-target reserves
             uint256 productOthers = 1;
             for (uint256 i; i < market.outcomeCount; ) {
                 if (i == outcomeIndex) {
@@ -309,7 +311,6 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
                 unchecked { ++i; }
             }
 
-            // Calculate expected new target reserve
             uint256 newTargetReserve = k / productOthers;
             swapOutput = reserves[outcomeIndex] - newTargetReserve;
         }
@@ -332,8 +333,6 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
             uint8 otherOutcome = outcomeIndex == 0 ? 1 : 0;
             collateralOut = fpmm.calculateSwapOutput(outcomeIndex, otherOutcome, outcomeTokensToSell);
         } else {
-            // Approximate for multi-outcome — use reserves to estimate
-            // (exact calculation is complex, but this is good enough for quote)
             uint256[] memory reserves = fpmm.getReserves();
             uint256 k = reserves[0];
             for (uint256 i = 1; i < market.outcomeCount; ) {
@@ -361,13 +360,11 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         
         IFPMM fpmm = IFPMM(market.fpmm);
         
-        // Transfer collateral
         require(
             collateralToken.transferFrom(msg.sender, address(this), collateralAmount),
             "xfer"
         );
         
-        // Split into outcome tokens
         collateralToken.approve(address(conditionalTokens), collateralAmount);
         uint256[] memory partition = _createPartition(market.outcomeCount);
         conditionalTokens.splitPosition(
@@ -378,7 +375,6 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
             collateralAmount
         );
 
-        // Calculate proportional amounts
         uint256[] memory reserves = fpmm.getReserves();
         uint256 totalReserves;
         for (uint256 i; i < reserves.length; ) {
@@ -392,14 +388,11 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
             unchecked { ++i; }
         }
 
-        // Add liquidity
         conditionalTokens.setApprovalForAll(market.fpmm, true);
         lpTokensMinted = fpmm.addLiquidity(amountsToAdd, minLPTokens);
         
-        // Transfer LP tokens to provider
         IERC20(market.fpmm).transfer(msg.sender, lpTokensMinted);
 
-        // Return unused collateral
         uint256 totalUsed;
         for (uint8 i; i < market.outcomeCount; ) {
             totalUsed += amountsToAdd[i];
@@ -421,13 +414,44 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         emit LiquidityProvided(msg.sender, conditionId, collateralAmount, lpTokensMinted);
     }
 
+    function removeLiquidity(
+        bytes32 conditionId,
+        uint256 lpTokens,
+        uint256[] calldata minAmountsOut
+    ) external nonReentrant whenNotPaused returns (uint256[] memory amountsOut) {
+        IMarketFactory.Market memory market = factory.getMarket(conditionId);
+        require(market.fpmm != address(0), "!market");
+
+        IFPMM fpmm = IFPMM(market.fpmm);
+
+        IERC20(market.fpmm).transferFrom(msg.sender, address(this), lpTokens);
+        IERC20(market.fpmm).approve(market.fpmm, lpTokens);
+
+        amountsOut = fpmm.removeLiquidity(lpTokens, minAmountsOut);
+
+        for (uint256 i = 0; i < amountsOut.length; ) {
+            if (amountsOut[i] > 0) {
+                uint256 positionId = CTHelpers.positionIdFor(collateralToken, conditionId, i);
+                conditionalTokens.safeTransferFrom(
+                    address(this),
+                    msg.sender,
+                    positionId,
+                    amountsOut[i],
+                    ""
+                );
+            }
+            unchecked { ++i; }
+        }
+
+        emit LiquidityRemoved(msg.sender, conditionId, lpTokens);
+    }
+
     function claimWinnings(bytes32 conditionId) external nonReentrant returns (uint256 collateralReceived) {
         IMarketFactory.Market memory market = factory.getMarket(conditionId);
         require(market.resolved, "!resolved");
 
         uint256[] memory indexSets = _createPartition(market.outcomeCount);
         
-        // Transfer user's outcome tokens to router
         for (uint256 i; i < indexSets.length; ) {
             uint256 positionId = CTHelpers.positionIdFor(collateralToken, conditionId, i);
             uint256 userBalance = conditionalTokens.balanceOf(msg.sender, positionId);
@@ -443,7 +467,6 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
             unchecked { ++i; }
         }
         
-        // Redeem positions
         collateralReceived = conditionalTokens.redeemPositions(
             collateralToken,
             bytes32(0),
@@ -451,7 +474,6 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
             indexSets
         );
         
-        // Transfer collateral to user
         if (collateralReceived > 0) {
             require(collateralToken.transfer(msg.sender, collateralReceived), "xfer");
         }
@@ -459,18 +481,58 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         emit WinningsClaimed(msg.sender, conditionId, collateralReceived);
     }
 
+    function getPoolInfo(bytes32 conditionId)
+        external
+        view
+        returns (
+            uint256[] memory reserves,
+            uint256[] memory prices,
+            uint256 totalLiquidity,
+            uint256 lpSupply,
+            string[] memory outcomeLabels
+        )
+    {
+        IMarketFactory.Market memory market = factory.getMarket(conditionId);
+        require(market.fpmm != address(0), "!market");
+
+        IFPMM fpmm = IFPMM(market.fpmm);
+
+        reserves = fpmm.getReserves();
+
+        totalLiquidity = 0;
+        for (uint256 i = 0; i < reserves.length; ) {
+            totalLiquidity += reserves[i];
+            unchecked { ++i; }
+        }
+
+        prices = new uint256[](reserves.length);
+        for (uint256 i = 0; i < reserves.length; ) {
+            prices[i] = fpmm.calculatePrice(i);
+            unchecked { ++i; }
+        }
+
+        lpSupply = IERC20(market.fpmm).totalSupply();
+
+        outcomeLabels = new string[](market.outcomeCount);
+        for (uint8 i = 0; i < market.outcomeCount; ) {
+            outcomeLabels[i] = factory.getOutcomeLabel(conditionId, i);
+            unchecked { ++i; }
+        }
+    }
+
     // Admin functions
-    function pause() external onlyAdmin {
+    function pause() external onlyOwner {
         paused = true;
     }
 
-    function unpause() external onlyAdmin {
+    function unpause() external onlyOwner {
         paused = false;
     }
 
-    function setAdmin(address newAdmin) external onlyAdmin {
+    /// @notice Backwards-compatible admin setter (aliases to transferOwnership)
+    function setAdmin(address newAdmin) external onlyOwner {
         require(newAdmin != address(0), "0addr");
-        admin = newAdmin;
+        _transferOwnership(newAdmin);
     }
 
     // IERC1155Receiver implementation
@@ -510,94 +572,13 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
         return part;
     }
 
-    function removeLiquidity(
-        bytes32 conditionId,
-        uint256 lpTokens,
-        uint256[] calldata minAmountsOut
-    ) external nonReentrant whenNotPaused returns (uint256[] memory amountsOut) {
-        IMarketFactory.Market memory market = factory.getMarket(conditionId);
-        require(market.fpmm != address(0), "!market");
+    // === UUPS Upgrade Authorization ===
+    function _authorizeUpgrade(address newImplementation) internal override onlyOwner {
+        require(newImplementation != address(0), "Invalid implementation");
+        require(newImplementation.code.length > 0, "No code at address");
 
-        IFPMM fpmm = IFPMM(market.fpmm);
-
-        // Transfer LP tokens to router
-        IERC20(market.fpmm).transferFrom(msg.sender, address(this), lpTokens);
-
-        // Approve FPMM to burn
-        IERC20(market.fpmm).approve(market.fpmm, lpTokens);
-
-        // Remove liquidity
-        amountsOut = fpmm.removeLiquidity(lpTokens, minAmountsOut);
-
-        // Transfer outcome tokens to user
-        for (uint256 i = 0; i < amountsOut.length; ) {
-            if (amountsOut[i] > 0) {
-                uint256 positionId = CTHelpers.positionIdFor(collateralToken, conditionId, i);
-                conditionalTokens.safeTransferFrom(
-                    address(this),
-                    msg.sender,
-                    positionId,
-                    amountsOut[i],
-                    ""
-                );
-            }
-            unchecked { ++i; }
-        }
-
-        emit LiquidityRemoved(msg.sender, lpTokens);
+        emit UpgradeAuthorized(newImplementation, msg.sender);
     }
 
-
-    /**
-     * @notice Returns complete pool information for a market
-     * @param conditionId The condition ID of the market
-     * @return reserves Array of outcome token reserves
-     * @return prices Array of outcome prices in basis points (e.g., 5500 = 55%)
-     * @return totalLiquidity Total collateral in the pool
-     * @return lpSupply Total LP token supply
-     * @return outcomeLabels Array of outcome labels (e.g., ["Leafs Win", "Bruins Win"])
-     */
-    function getPoolInfo(bytes32 conditionId)
-        external
-        view
-        returns (
-            uint256[] memory reserves,
-            uint256[] memory prices,
-            uint256 totalLiquidity,
-            uint256 lpSupply,
-            string[] memory outcomeLabels
-        )
-    {
-        IMarketFactory.Market memory market = factory.getMarket(conditionId);
-        require(market.fpmm != address(0), "!market");
-
-        IFPMM fpmm = IFPMM(market.fpmm);
-
-        // Reserves
-        reserves = fpmm.getReserves();
-
-        // Total liquidity
-        totalLiquidity = 0;
-        for (uint256 i = 0; i < reserves.length; ) {
-            totalLiquidity += reserves[i];
-            unchecked { ++i; }
-        }
-
-        // Prices in basis points (0-10000) - use FPMM's calculatePrice for correct inverse formula
-        prices = new uint256[](reserves.length);
-        for (uint256 i = 0; i < reserves.length; ) {
-            prices[i] = fpmm.calculatePrice(i);
-            unchecked { ++i; }
-        }
-
-        // LP supply
-        lpSupply = IERC20(market.fpmm).totalSupply();
-
-        // Outcome labels from factory
-        outcomeLabels = new string[](market.outcomeCount);
-        for (uint8 i = 0; i < market.outcomeCount; ) {
-            outcomeLabels[i] = factory.getOutcomeLabel(conditionId, i);
-            unchecked { ++i; }
-        }
-    }
+    uint256[50] private __gap;
 }

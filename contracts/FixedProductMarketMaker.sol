@@ -2,14 +2,17 @@
 pragma solidity ^0.8.19;
 
 import {IERC20, IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
-import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
-import {ReentrancyGuard} from "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import {ERC20Upgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
+import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol";
+import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 
 import {IConditionalTokens} from "./interfaces/IConditionalTokens.sol";
 import {CTHelpers} from "./libraries/CTHelpers.sol";
 import {IMarketFactory} from "./interfaces/IMarketFactory.sol";
 
-contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
+contract FixedProductMarketMaker is Initializable, UUPSUpgradeable, ReentrancyGuardUpgradeable, OwnableUpgradeable, ERC20Upgradeable {
     // Dependencies
     IConditionalTokens public conditionalTokens;
     IERC20 public collateralToken;
@@ -17,20 +20,18 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
     
     // Market identification
     bytes32 public conditionId;
-    uint8 public outcomeCount; // Changed to uint8 to save gas
+    uint8 public outcomeCount;
     uint8 public collateralDecimals;
 
     // Pool state
     uint256[] public reserves;
 
-    // Status - packed into single slot
+    // Status
     bool public tradingActive;
     bool public paused;
-    bool private initialized;
-    
-    // Access control - packed into single slot
+
+    // Access control
     address public router;
-    address public admin;
 
     // Constants
     uint256 private constant MAX_TRADE_PCT = 10;
@@ -43,14 +44,10 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
     event OutcomeSwap(address indexed trader, uint256 indexed fromOutcome, uint256 indexed toOutcome, uint256 amountIn, uint256 amountOut);
     event TradingPaused();
     event TradingResumed();
+    event UpgradeAuthorized(address indexed newImplementation, address indexed admin);
 
     modifier onlyRouter() {
         require(msg.sender == router, "!router");
-        _;
-    }
-
-    modifier onlyAdmin() {
-        require(msg.sender == admin, "!admin");
         _;
     }
 
@@ -59,8 +56,10 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
         _;
     }
 
-    // Use minimal ERC20 constructor
-    constructor() ERC20("FPMM", "FPMM") {}
+    /// @custom:oz-upgrades-unsafe-allow constructor
+    constructor() {
+        _disableInitializers();
+    }
 
     function initialize(
         address _conditionalTokens,
@@ -70,30 +69,34 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
         address _admin,
         address _router,
         address _factory
-    ) external {
-        require(!initialized, "init");
-        require(_outcomeCount >= 2 && _outcomeCount <= 3, "outcomes");  // Limit to 3 for overflow safety
+    ) external initializer {
+        require(_outcomeCount >= 2 && _outcomeCount <= 3, "outcomes");
         require(_conditionalTokens != address(0), "!ct");
         require(_collateralToken != address(0), "!collateral");
         require(_admin != address(0), "!admin");
         require(_router != address(0), "!router");
         require(_factory != address(0), "!factory");
-        
 
-        initialized = true;
+        __UUPSUpgradeable_init();
+        __ReentrancyGuard_init();
+        __ERC20_init("FPMM LP", "FPMM-LP"); // Temporary name/symbol, can be overridden later if needed
+        __Ownable_init();
+
         conditionalTokens = IConditionalTokens(_conditionalTokens);
         collateralToken = IERC20(_collateralToken);
+        factory = IMarketFactory(_factory);
         conditionId = _conditionId;
         outcomeCount = uint8(_outcomeCount);
-        admin = _admin;
+        _transferOwnership(_admin);
         router = _router;
-        factory = IMarketFactory(_factory);
-        
+
         collateralDecimals = IERC20Metadata(_collateralToken).decimals();
         reserves = new uint256[](_outcomeCount);
-        
+
         emit MarketInitialized(_conditionId, _outcomeCount);
     }
+
+    // === All your existing functions below (unchanged logic) ===
 
     function addLiquidity(
         uint256[] calldata amounts, 
@@ -109,12 +112,10 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
             }
         }
 
-        // Check proportions if pool exists
         if (totalSupply() > 0) {
             _checkProportions(amounts);
         }
 
-        // Transfer tokens and update reserves
         unchecked {
             for (uint256 i; i < outcomeCount; ++i) {
                 conditionalTokens.safeTransferFrom(
@@ -128,7 +129,6 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
             }
         }
 
-        // Calculate LP tokens
         if (totalSupply() == 0) {
             lpTokensMinted = _calculateInitialLP(amounts);
             tradingActive = true;
@@ -173,7 +173,6 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
         require(balanceOf(msg.sender) >= lpTokenAmount, "bal");
         require(minAmounts.length == outcomeCount, "len");
 
-        // Check market end time
         IMarketFactory.Market memory market = factory.getMarket(conditionId);
         require(
             block.timestamp < market.endTime || market.resolved,
@@ -215,11 +214,9 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
         require(fromOutcome != toOutcome, "same");
         require(amountIn > 0, "zero");
 
-        // Check max trade size
         uint256 totalLiquidity = reserves[fromOutcome] + reserves[toOutcome];
         require(amountIn <= (totalLiquidity * MAX_TRADE_PCT) / 100, "size");
 
-        // Calculate swap
         uint256 k = reserves[fromOutcome] * reserves[toOutcome];
         uint256 newReserveFrom = reserves[fromOutcome] + amountIn;
         uint256 newReserveTo = k / newReserveFrom;
@@ -227,18 +224,15 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
         
         require(amountOut >= minAmountOut, "slip");
 
-        // Update reserves
         reserves[fromOutcome] = newReserveFrom;
         reserves[toOutcome] = newReserveTo;
 
-        // Transfer tokens
         conditionalTokens.safeTransferFrom(msg.sender, address(this), _positionId(fromOutcome), amountIn, "");
         conditionalTokens.safeTransferFrom(address(this), msg.sender, _positionId(toOutcome), amountOut, "");
 
         emit OutcomeSwap(msg.sender, fromOutcome, toOutcome, amountIn, amountOut);
     }
 
-    // Multi-outcome swap maintaining k = r1 * r2 * ... * rn invariant
     function swapMultiple(
         uint256[] calldata amountsIn,
         uint256 targetOutcome,
@@ -256,14 +250,11 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
         }
         require(totalIn > 0, "zero");
 
-        // Check max trade size
         uint256 totalLiquidity = _getTotalReserves();
         require(totalIn <= (totalLiquidity * MAX_TRADE_PCT) / 100, "size");
 
-        // Calculate current k (product of all reserves)
         uint256 k = _calculateK();
 
-        // Update input reserves and calculate product of non-target reserves
         uint256 productOthers = 1;
         for (uint256 i; i < outcomeCount; ) {
             if (i != targetOutcome) {
@@ -273,16 +264,13 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
             unchecked { ++i; }
         }
 
-        // Solve for new target reserve to maintain k
         uint256 newTargetReserve = k / productOthers;
         amountOut = reserves[targetOutcome] - newTargetReserve;
 
         require(amountOut >= minAmountOut, "slip");
 
-        // Update target reserve
         reserves[targetOutcome] = newTargetReserve;
 
-        // Transfer tokens
         for (uint256 i; i < outcomeCount; ) {
             if (i != targetOutcome && amountsIn[i] > 0) {
                 conditionalTokens.safeTransferFrom(msg.sender, address(this), _positionId(i), amountsIn[i], "");
@@ -296,22 +284,15 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
     function calculatePrice(uint256 outcome) external view returns (uint256) {
         require(outcome < outcomeCount, "outcome");
         
-        // For prediction markets with constant product: price is based on OTHER outcomes' reserves
-        // Binary: price_YES = reserves_NO / (reserves_YES + reserves_NO)
-        // Multi-outcome: price_i = (product of all reserves except i) / (sum of all such products)
-        
         if (outcomeCount == 2) {
-            // Binary market: price is inverse of reserves
             uint256 otherOutcome = outcome == 0 ? 1 : 0;
             uint256 total = reserves[0] + reserves[1];
             return (reserves[otherOutcome] * 10000) / total;
         }
         
-        // Multi-outcome: use product-based formula
         uint256 numerator = 1;
         uint256 denominator = 0;
         
-        // Calculate numerator: product of all reserves except outcome
         for (uint256 i; i < outcomeCount; ) {
             if (i != outcome) {
                 numerator = numerator * reserves[i];
@@ -319,7 +300,6 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
             unchecked { ++i; }
         }
         
-        // Calculate denominator: sum of all such products
         for (uint256 k; k < outcomeCount; ) {
             uint256 product = 1;
             for (uint256 j; j < outcomeCount; ) {
@@ -349,17 +329,16 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
         return reserves;
     }
 
-    function pause() external onlyAdmin {
+    function pause() external onlyOwner {
         paused = true;
         emit TradingPaused();
     }
 
-    function unpause() external onlyAdmin {
+    function unpause() external onlyOwner {
         paused = false;
         emit TradingResumed();
     }
 
-    // Allow factory to update router address for migration
     function setRouter(address newRouter) external {
         require(msg.sender == address(factory), "!factory");
         require(newRouter != address(0), "!router");
@@ -371,7 +350,6 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
         return CTHelpers.positionIdFor(collateralToken, conditionId, outcome);
     }
 
-    // Calculate k = r1 * r2 * ... * rn
     function _calculateK() private view returns (uint256 k) {
         k = reserves[0];
         for (uint256 i = 1; i < outcomeCount; ) {
@@ -380,14 +358,11 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
         }
     }
 
-    // Geometric mean calculation for initial LP
     function _calculateInitialLP(uint256[] calldata amounts) private pure returns (uint256) {
         if (amounts.length == 2) {
             return _sqrt(amounts[0] * amounts[1]);
         }
 
-        // For 3 outcomes, use cube root via Newton's method
-        // GM = (a * b * c)^(1/3)
         uint256 product = amounts[0];
         for (uint256 i = 1; i < amounts.length; ) {
             product = product * amounts[i];
@@ -397,17 +372,14 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
         return _nthRoot(product, amounts.length);
     }
 
-    // Newton's method for nth root
     function _nthRoot(uint256 x, uint256 n) private pure returns (uint256) {
         if (x == 0) return 0;
         if (n == 1) return x;
         if (n == 2) return _sqrt(x);
 
-        // Initial guess
         uint256 z = x / n;
         uint256 y = x;
 
-        // Newton iteration: z_new = ((n-1) * z + x / z^(n-1)) / n
         for (uint256 iter; iter < 20; ) {
             uint256 zPower = _power(z, n - 1);
             if (zPower == 0) break;
@@ -424,7 +396,6 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
         return y;
     }
 
-    // Integer power function
     function _power(uint256 base, uint256 exp) private pure returns (uint256) {
         if (exp == 0) return 1;
 
@@ -447,4 +418,13 @@ contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
         return y;
     }
 
+    // === UUPS Upgrade Authorization ===
+    function _authorizeUpgrade(address newImplementation) internal override onlyOwner {
+        require(newImplementation != address(0), "Invalid implementation");
+        require(newImplementation.code.length > 0, "No code at address");
+
+        emit UpgradeAuthorized(newImplementation, msg.sender);
+    }
+
+    uint256[50] private __gap;
 }

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.19;
 
-import {ReentrancyGuard} from "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol";
+import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+
 import {ISedaCore} from "./interfaces/ISedaCore.sol";
 import {SedaDataTypes} from "./interfaces/SedaDataTypes.sol";
 import {IMarketFactory} from "./interfaces/IMarketFactory.sol";
@@ -11,10 +15,10 @@ import {IMarketFactory} from "./interfaces/IMarketFactory.sol";
  * @notice Provides decentralized oracle resolution for prediction markets using SEDA
  * @dev Manages two-step resolution: request data from SEDA, then fulfill with verified results
  */
-contract SEDAResolutionModule is ReentrancyGuard {
-    // Dependencies
-    ISedaCore public immutable sedaCore;
-    IMarketFactory public immutable marketFactory;
+contract SEDAResolutionModule is Initializable, UUPSUpgradeable, ReentrancyGuardUpgradeable, OwnableUpgradeable {
+    // Dependencies (non-immutable in upgradeable contracts)
+    ISedaCore public sedaCore;
+    IMarketFactory public marketFactory;
     address public admin;
 
     // Oracle Program registry: oracleType => programId
@@ -32,12 +36,11 @@ contract SEDAResolutionModule is ReentrancyGuard {
 
     // SEDA request parameters - TESTNET FRIENDLY
     uint128 public constant GAS_PRICE = 2000;
-    // Base Sepolia appears to have very strict limits - using minimal values
-    uint64 public constant EXEC_GAS_LIMIT = 10000000000;     // 1e10 (very low - Base Sepolia requirement)
-    uint64 public constant TALLY_GAS_LIMIT = 10000000000;    // 1e10
-    uint16 public constant REPLICATION_FACTOR = 1;          // 1 node (plenty for testnet)       // 1 node for testnet
+    uint64 public constant EXEC_GAS_LIMIT = 10000000000;
+    uint64 public constant TALLY_GAS_LIMIT = 10000000000;
+    uint16 public constant REPLICATION_FACTOR = 1;
 
-    // SEDA fees - slightly higher to be safe
+    // SEDA fees
     uint256 public constant REQUEST_FEE = 0.0002 ether;
     uint256 public constant RESULT_FEE  = 0.0003 ether;
     uint256 public constant BATCH_FEE   = 0.0001 ether;
@@ -51,63 +54,55 @@ contract SEDAResolutionModule is ReentrancyGuard {
     event FallbackResolution(bytes32 indexed conditionId, uint256 outcome);
     event DataProgramRegistered(bytes32 indexed oracleType, bytes32 programId);
     event AdminUpdated(address indexed oldAdmin, address indexed newAdmin);
+    event UpgradeAuthorized(address indexed newImplementation, address indexed admin);
 
-    modifier onlyAdmin() {
-        require(msg.sender == admin, "!admin");
-        _;
+    /// @custom:oz-upgrades-unsafe-allow constructor
+    constructor() {
+        _disableInitializers();
     }
 
-    constructor(
-        address _sedaCoreAddress,  // SEDA Prover Contract address
-        address _marketFactory,    // MarketFactory address
+    function initialize(
+        address _sedaCoreAddress,
+        address _marketFactory,
         address _admin
-    ) {
+    ) external initializer {
         require(_sedaCoreAddress != address(0), "!sedaCore");
         require(_marketFactory != address(0), "!factory");
         require(_admin != address(0), "!admin");
 
+        __UUPSUpgradeable_init();
+        __ReentrancyGuard_init();
+        __Ownable_init();
+
         sedaCore = ISedaCore(_sedaCoreAddress);
         marketFactory = IMarketFactory(_marketFactory);
         admin = _admin;
+        _transferOwnership(_admin);
     }
 
-    /**
-     * @notice Registers an Oracle Program for a specific sport/oracle type
-     * @param oracleType Oracle type identifier (e.g., keccak256("hockey"))
-     * @param programId SEDA Oracle Program ID from WASM deployment
-     */
     function registerDataProgram(
         bytes32 oracleType,
         bytes32 programId
-    ) external onlyAdmin {
+    ) external onlyOwner {
         require(programId != bytes32(0), "!programId");
         dataRequestPrograms[oracleType] = programId;
         emit DataProgramRegistered(oracleType, programId);
     }
 
-    /**
-     * @notice Posts a data request to SEDA for market resolution (anyone can call after endTime)
-     * @param conditionId Market condition to resolve
-     * @param oracleType Oracle type (must be registered)
-     * @param oracleDataJSON JSON string with Oracle Program inputs
-     */
     function requestResolution(
         bytes32 conditionId,
         bytes32 oracleType,
         string calldata oracleDataJSON
     ) external payable nonReentrant {
-        // 1. Validate market state
         IMarketFactory.Market memory market = marketFactory.markets(conditionId);
         require(block.timestamp >= market.endTime, "!ended");
         require(!market.resolved, "resolved");
         require(oracleType == market.oracleType, "oracle type mismatch");
         require(resolutionRequests[conditionId].requestId == bytes32(0), "request exists");
 
-        // 2. Look up Oracle Program
         bytes32 programId = dataRequestPrograms[oracleType];
         require(programId != bytes32(0), "!oracle");
 
-        // 3. Build SEDA request
         SedaDataTypes.RequestInputs memory inputs = SedaDataTypes.RequestInputs(
             programId,
             programId,
@@ -121,11 +116,9 @@ contract SEDAResolutionModule is ReentrancyGuard {
             abi.encodePacked(conditionId)
         );
 
-        // 4. Enforce correct fee amount
         uint256 totalFee = REQUEST_FEE + RESULT_FEE + BATCH_FEE;
         require(msg.value >= totalFee, "Insufficient fee");
 
-        // 5. Post request to SEDA Prover with explicit fees
         bytes32 requestId = sedaCore.postRequest{value: msg.value}(
             inputs,
             REQUEST_FEE,
@@ -133,7 +126,6 @@ contract SEDAResolutionModule is ReentrancyGuard {
             BATCH_FEE
         );
 
-        // 6. Store request
         resolutionRequests[conditionId] = ResolutionRequest({
             requestId: requestId,
             requestedAt: block.timestamp,
@@ -144,52 +136,35 @@ contract SEDAResolutionModule is ReentrancyGuard {
         emit ResolutionRequested(conditionId, requestId);
     }
 
-    /**
-     * @notice Pulls verified result from SEDA and resolves the market (anyone can call once ready)
-     * @param conditionId Market condition with pending resolution request
-     */
     function fulfillResolution(bytes32 conditionId) external nonReentrant {
-        // 1. Validate request
         ResolutionRequest storage request = resolutionRequests[conditionId];
         require(request.requestId != bytes32(0), "!request");
         require(!request.fulfilled, "fulfilled");
 
-        // 2. Pull result from SEDA Prover (not a callback!)
         SedaDataTypes.Result memory result = sedaCore.getResult(request.requestId);
-
-        // 3. Verify consensus
         require(result.consensus, "!consensus");
 
-        // 4. Decode result (SEDA returns uint128 in first 16 bytes)
         require(result.result.length >= 16, "invalid result length");
         uint256 outcome = uint256(uint128(bytes16(result.result)));
 
-        // 5. Validate outcome
         IMarketFactory.Market memory market = marketFactory.markets(conditionId);
         require(
             outcome < market.outcomeCount || outcome == type(uint256).max,
             "!outcome"
         );
 
-        // 6. Mark fulfilled
         request.fulfilled = true;
         request.result = outcome;
 
-        // 7. Resolve market via MarketFactory
         marketFactory.resolveMarketInternal(conditionId, outcome);
 
         emit ResolutionFulfilled(conditionId, outcome);
     }
 
-    /**
-     * @notice Admin backup resolution if SEDA times out
-     * @param conditionId Market with timed-out SEDA request
-     * @param outcome Admin-verified outcome
-     */
     function fallbackResolution(
         bytes32 conditionId,
         uint256 outcome
-    ) external onlyAdmin nonReentrant {
+    ) external onlyOwner nonReentrant {
         ResolutionRequest storage request = resolutionRequests[conditionId];
         require(request.requestId != bytes32(0), "!request");
         require(!request.fulfilled, "fulfilled");
@@ -206,22 +181,25 @@ contract SEDAResolutionModule is ReentrancyGuard {
         emit FallbackResolution(conditionId, outcome);
     }
 
-    /**
-     * @notice Returns estimated SEDA fee for resolution
-     * @return Estimated total fee in wei
-     */
     function getResolutionFee() public pure returns (uint256) {
         return REQUEST_FEE + RESULT_FEE + BATCH_FEE;
     }
 
-    /**
-     * @notice Updates admin address
-     * @param newAdmin New admin address
-     */
-    function setAdmin(address newAdmin) external onlyAdmin {
+    function setAdmin(address newAdmin) external onlyOwner {
         require(newAdmin != address(0), "!admin");
         address oldAdmin = admin;
         admin = newAdmin;
+        _transferOwnership(newAdmin);
         emit AdminUpdated(oldAdmin, newAdmin);
     }
+
+    // === UUPS UPGRADE AUTHORIZATION ===
+    function _authorizeUpgrade(address newImplementation) internal override onlyOwner {
+        require(newImplementation != address(0), "Invalid implementation");
+        require(newImplementation.code.length > 0, "No code at address");
+
+        emit UpgradeAuthorized(newImplementation, msg.sender);
+    }
+
+    uint256[50] private __gap;
 }

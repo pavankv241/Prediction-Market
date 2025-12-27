@@ -41,6 +41,8 @@
   "dependencies": {
     "@gnosis.pm/conditional-tokens-contracts": "^1.0.3",
     "@openzeppelin/contracts": "^4.9.6",
+    "@openzeppelin/contracts-upgradeable": "^4.9.6",
+    "@openzeppelin/hardhat-upgrades": "^3.9.1",
     "@prb/math": "^4.1.0",
     "dotenv": "^17.2.3"
   }
