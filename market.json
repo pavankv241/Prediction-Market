@@ -1,0 +1,9 @@
+{
+  "conditionId": "0x647d056cc42abd3e65b97bc0481dba981be5235758e29f02450b7608c1002a7c",
+  "fpmm": "0x9A83d9f6a6C0EDF7b00cbFD464e8A01dE4aD595b",
+  "question": "Will Bitcoin reach $100k by end of 2025?",
+  "outcomes": [
+    "YES",
+    "NO"
+  ]
+}

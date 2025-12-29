@@ -10,42 +10,69 @@ async function main() {
 
   console.log("Checking token balances for:", deployer.address);
   console.log("Condition ID:", marketInfo.conditionId);
+  console.log("Question:", marketInfo.question);
+  console.log();
 
-  // Get position IDs for each outcome
-  const outcomeCount = 2; // Binary market
-  const partition = [];
-  for (let i = 0; i < outcomeCount; i++) {
-    partition.push(1 << i);
-  }
-
-  const collectionId = await ct.getCollectionId(
-    hre.ethers.ZeroHash,
-    marketInfo.conditionId,
-    partition[0] | partition[1] // All outcomes
-  );
-
-  console.log("\nPosition Balances:");
-  for (let i = 0; i < outcomeCount; i++) {
-    const positionId = await ct.getPositionId(addresses.collateral, collectionId);
-    // Actually, we need to get individual position IDs
-    const singleCollectionId = await ct.getCollectionId(
-      hre.ethers.ZeroHash,
-      marketInfo.conditionId,
-      partition[i]
+  // Helper to get position ID (matches CTHelpers.positionIdFor)
+  const getPositionId = (conditionId, outcomeIndex) => {
+    const collateralAddr = addresses.collateral;
+    const indexSet = 1n << BigInt(outcomeIndex);
+    const collectionId = hre.ethers.keccak256(
+      hre.ethers.AbiCoder.defaultAbiCoder().encode(
+        ["bytes32", "bytes32", "uint256"],
+        [hre.ethers.ZeroHash, conditionId, indexSet]
+      )
     );
-    const singlePositionId = await ct.getPositionId(addresses.collateral, singleCollectionId);
-    const balance = await ct.balanceOf(deployer.address, singlePositionId);
-    console.log(`  Outcome ${i} (${marketInfo.outcomes[i]}):`, hre.ethers.formatUnits(balance, 6));
-  }
+    const positionId = hre.ethers.keccak256(
+      hre.ethers.AbiCoder.defaultAbiCoder().encode(
+        ["address", "bytes32"],
+        [collateralAddr, collectionId]
+      )
+    );
+    return BigInt(positionId);
+  };
 
-  // Check market resolution
+  // Get outcome count from market
   const Factory = await hre.ethers.getContractFactory("MarketFactory");
   const factory = Factory.attach(addresses.factory);
-  const market = await factory.markets(marketInfo.conditionId);
+  const market = await factory.getMarket(marketInfo.conditionId);
+  const outcomeCount = Number(market.outcomeCount);
+
+  console.log("Outcome Token Balances:");
+  console.log("=".repeat(60));
   
-  console.log("\nMarket Status:");
+  let totalTokens = 0n;
+  for (let i = 0; i < outcomeCount; i++) {
+    const positionId = getPositionId(marketInfo.conditionId, i);
+    const balance = await ct.balanceOf(deployer.address, positionId);
+    const balanceFormatted = hre.ethers.formatUnits(balance, 6);
+    totalTokens += balance;
+    
+    console.log(`  Outcome ${i} (${marketInfo.outcomes[i]}): ${balanceFormatted} tokens`);
+    console.log(`    Position ID: ${positionId.toString()}`);
+  }
+  
+  console.log("=".repeat(60));
+  console.log(`Total Outcome Tokens: ${hre.ethers.formatUnits(totalTokens, 6)}`);
+  console.log();
+
+  // Check market resolution and USDC balance
+  const USDC = await hre.ethers.getContractFactory("MockERC20");
+  const usdc = USDC.attach(addresses.collateral);
+  const usdcBalance = await usdc.balanceOf(deployer.address);
+  
+  console.log("Market Status:");
+  console.log("=".repeat(60));
   console.log("  Resolved:", market.resolved);
   console.log("  Winning Outcome:", market.winningOutcome.toString());
+  console.log("  End Time:", new Date(Number(market.endTime) * 1000).toISOString());
+  console.log("  Current Time:", new Date().toISOString());
+  console.log();
+  
+  console.log("USDC Balance:");
+  console.log("=".repeat(60));
+  console.log(`  ${hre.ethers.formatUnits(usdcBalance, 6)} USDC`);
+  console.log();
 }
 
 main().catch(console.error);

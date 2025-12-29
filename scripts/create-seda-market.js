@@ -24,7 +24,8 @@ async function main() {
   const outcomes = ["Leafs Win", "Senators Win"];
 
   // 5 minutes from now
-  const endTime = Math.floor(Date.now() / 1000) + 300;
+  // 5‑minute test: use MIN_DURATION + buffer so the require passes
+  const endTime = Math.floor(Date.now() / 1000) + 600; // 10 minutes from now
   console.log("Market ends at:", new Date(endTime * 1000).toLocaleString());
 
   const initialOdds = [6000, 4000]; // 60% Leafs, 40% Senators
@@ -55,16 +56,24 @@ async function main() {
   console.log("Transaction submitted:", tx.hash);
   const receipt = await tx.wait();
 
-  const marketCreatedTopic = factory.interface.getEvent("MarketCreated").topic;
-  const eventLog = receipt.logs.find(log => log.topics[0] === marketCreatedTopic);
+  // Parse the MarketCreated event (robust method)
+  const event = receipt.logs.find(log => {
+    try {
+      const parsed = factory.interface.parseLog(log);
+      return parsed && parsed.name === 'MarketCreated';
+    } catch {
+      return false;
+    }
+  });
 
-  if (!eventLog) {
+  if (!event) {
     console.log("\nMarket created but event not parsed");
     console.log("View tx: https://sepolia.arbiscan.io/tx/" + tx.hash);
+    console.log("Total logs:", receipt.logs.length);
     return;
   }
 
-  const parsed = factory.interface.parseLog(eventLog);
+  const parsed = factory.interface.parseLog(event);
 
   console.log("\n[SUCCESS] New 5-minute market created!");
   console.log("Condition ID:", parsed.args.conditionId);

@@ -1,0 +1,10 @@
+{
+  "_format": "hh-sol-artifact-1",
+  "contractName": "StorageSlot",
+  "sourceName": "@openzeppelin/contracts/utils/StorageSlot.sol",
+  "abi": [],
+  "bytecode": "0x60808060405234601757603a9081601d823930815050f35b600080fdfe600080fdfea264697066735822122038bd1fc806643dce117ed52f7f08b377ab1a842afa301f1183d8e6368cf16acd64736f6c63430008130033",
+  "deployedBytecode": "0x600080fdfea264697066735822122038bd1fc806643dce117ed52f7f08b377ab1a842afa301f1183d8e6368cf16acd64736f6c63430008130033",
+  "linkReferences": {},
+  "deployedLinkReferences": {}
+}

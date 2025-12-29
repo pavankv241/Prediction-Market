@@ -41,8 +41,8 @@ async function main() {
   const sedaModule = SEDAModule.attach(addresses.sedaModule);
 
   // Real Oracle Program IDs from SEDA deployment
-  const HOCKEY_PROGRAM_ID = "0xb7949bb064f80db40fdb5f9ec791a583e671484a6bddfa9b0f35c76867a36692";
-  const FOOTBALL_PROGRAM_ID = "0x792f96d0547a48266c63f6cd554617c4929e438629e5b2e7339588cde96d1e04";
+  const HOCKEY_PROGRAM_ID = "0x1f8c17a68f853e8817b2cb76b5f31639f46f1032ab506b522c9845c7e4fd55ec";
+  const FOOTBALL_PROGRAM_ID = "0x4307ec7d8c569669608762da0f7d34ed1f4672295f42e23b11108b95bfa17d38";
 
   console.log("\n============================================================");
   console.log("Registering Oracle Programs on SEDAResolutionModule");

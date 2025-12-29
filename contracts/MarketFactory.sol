@@ -204,6 +204,61 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
         emit RouterUpdated(newRouter);
     }
 
+    function setResolutionModule(address module, bool enabled) external onlyOwner {
+        require(module != address(0), "!module");
+        resolutionModules[module] = enabled;
+        emit ResolutionModuleUpdated(module, enabled);
+    }
+
+    // === RESOLUTION LOGIC ===
+
+    /**
+     * @notice Admin resolution entrypoint (owner or admin)
+     * @dev Allows manual resolution without going through SEDA module.
+     */
+    function resolveMarket(bytes32 conditionId, uint256 winningOutcome) external {
+        require(msg.sender == admin || msg.sender == owner(), "!auth");
+        _resolveMarket(conditionId, winningOutcome);
+    }
+
+    /**
+     * @notice Internal resolution entrypoint for SEDA modules
+     * @dev Callable by registered resolution modules (e.g. SEDAResolutionModule) or admin/owner.
+     */
+    function resolveMarketInternal(bytes32 conditionId, uint256 winningOutcome) external {
+        require(
+            resolutionModules[msg.sender] || msg.sender == admin || msg.sender == owner(),
+            "!auth"
+        );
+        _resolveMarket(conditionId, winningOutcome);
+    }
+
+    function _resolveMarket(bytes32 conditionId, uint256 winningOutcome) private {
+        Market storage market = markets[conditionId];
+        require(market.fpmm != address(0), "!market");
+        require(!market.resolved, "resolved");
+
+        // winningOutcome == type(uint256).max can represent "invalid / no outcome"
+        require(
+            winningOutcome < market.outcomeCount || winningOutcome == type(uint256).max,
+            "!outcome"
+        );
+
+        market.resolved = true;
+        market.winningOutcome = winningOutcome;
+
+        emit MarketResolved(conditionId, winningOutcome);
+    }
+
+    // View functions
+    function getMarket(bytes32 conditionId) external view returns (Market memory) {
+        return markets[conditionId];
+    }
+
+    function getOracleData(bytes32 conditionId) external view returns (bytes memory) {
+        return oracleData[conditionId];
+    }
+
     // ... keep admin functions, view functions, etc.
 
     // Internal helper
@@ -214,6 +269,84 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
             unchecked { ++i; }
         }
         return partition;
+    }
+
+    // Internal function to set up initial liquidity for a new market
+    function _setupInitialLiquidity(
+        bytes32 conditionId,
+        address fpmm,
+        uint256 outcomeCount,
+        uint256 initialLiquidity,
+        uint256[] calldata initialOdds
+    ) private {
+        // Transfer collateral from creator to factory
+        require(
+            collateralToken.transferFrom(msg.sender, address(this), initialLiquidity),
+            "xfer"
+        );
+
+        // Approve conditional tokens to split
+        collateralToken.approve(address(conditionalTokens), initialLiquidity);
+
+        // Split collateral into outcome tokens
+        uint256[] memory partition = _createPartition(outcomeCount);
+        conditionalTokens.splitPosition(
+            collateralToken,
+            bytes32(0),
+            conditionId,
+            partition,
+            initialLiquidity
+        );
+
+        // Calculate amounts based on initial odds (inverse proportional)
+        // Higher odds = lower probability = more tokens needed for that outcome
+        uint256[] memory amounts = new uint256[](outcomeCount);
+        uint256 totalInverseOdds;
+        
+        // Calculate sum of inverse odds
+        for (uint256 i; i < outcomeCount; ) {
+            // initialOdds[i] is in basis points (e.g., 5000 = 50%)
+            // Inverse: (10000 / initialOdds[i]) = how many times less likely
+            totalInverseOdds += (10000 * 1e18) / initialOdds[i];
+            unchecked { ++i; }
+        }
+
+        // Allocate liquidity proportional to inverse odds
+        uint256 totalAllocated;
+        for (uint256 i; i < outcomeCount; ) {
+            uint256 inverseOdd = (10000 * 1e18) / initialOdds[i];
+            amounts[i] = (initialLiquidity * inverseOdd) / totalInverseOdds;
+            totalAllocated += amounts[i];
+            unchecked { ++i; }
+        }
+
+        // Handle rounding: adjust largest amount to ensure sum = initialLiquidity
+        if (totalAllocated != initialLiquidity) {
+            uint256 maxIndex;
+            uint256 maxAmount = amounts[0];
+            for (uint256 i = 1; i < outcomeCount; ) {
+                if (amounts[i] > maxAmount) {
+                    maxAmount = amounts[i];
+                    maxIndex = i;
+                }
+                unchecked { ++i; }
+            }
+            
+            if (totalAllocated > initialLiquidity) {
+                amounts[maxIndex] -= (totalAllocated - initialLiquidity);
+            } else {
+                amounts[maxIndex] += (initialLiquidity - totalAllocated);
+            }
+        }
+
+        // Approve FPMM to take outcome tokens
+        conditionalTokens.setApprovalForAll(fpmm, true);
+
+        // Add liquidity to FPMM (this is the first liquidity, so LP tokens will be minted)
+        FixedProductMarketMaker(fpmm).addLiquidity(amounts, 0);
+
+        // LP tokens are minted to factory - could transfer to creator if needed
+        // For now, factory holds LP tokens (can be burned or transferred later)
     }
 
     // === UUPS UPGRADE AUTHORIZATION ===

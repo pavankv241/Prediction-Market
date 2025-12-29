@@ -3,13 +3,8 @@ const hre = require("hardhat");
 async function main() {
   const [deployer] = await hre.ethers.getSigners();
   const addresses = require("../addresses.json");
-  // Try seda-market.json first, fallback to market.json
-  let marketInfo;
-  try {
-    marketInfo = require("../seda-market.json");
-  } catch {
-    marketInfo = require("../market.json");
-  }
+  // For admin resolution, use the latest locally created market
+  const marketInfo = require("../market.json");
 
   const Factory = await hre.ethers.getContractFactory("MarketFactory");
   const factory = Factory.attach(addresses.factory);

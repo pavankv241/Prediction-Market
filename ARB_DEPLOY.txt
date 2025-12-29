@@ -1,67 +1,52 @@
-npx hardhat run scripts/deploy.js --network arbitrumSepolia
-[dotenv@17.2.3] injecting env (8) from .env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild
-Compiled 1 Solidity file successfully (evm target: paris).
+Deployed contracts
+Mock USDC: 0xA7fBf6493d7d31785DD30c57336F99A0A79320F2
+Mock ConditionalTokens: 0xAA49deC479086124C004eAeF90d01EC263EEfE49
+FPMM Implementation: 0xE8D228B34F409f6BBA552bbEe5E5aBE1487bB3De
+MarketFactory (UUPS Proxy): 0xEe34408Cd579B410C9bf61A473671477Fdb3C2a2
+PredictionMarketRouter (UUPS Proxy): 0x2A7A9F493d4cF7478c4B485e17a7EBeF33844B62
+SEDA Resolution Module (UUPS Proxy): 0xFfd2F1A74Db5a24c00561aa518C146D246e1F61E
+
+  npx hardhat run scripts/register-oracle-programs.js --network arbitrumSepolia
+[dotenv@17.2.3] injecting env (13) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
 [dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  enable debug logging with { debug: true }
-============================================================
-🚀 HYPERLIQUID TESTNET DEPLOYMENT
-============================================================
-
-Network: arbitrumSepolia
-Chain ID: 421614
-Deployer: 0xa6b5965ed46A3f66776F118138469583662907ef
-Balance: 0.018 ETH
-
-📦 [1/8] Deploying Mock USDC...
-✅ Mock USDC: 0x4729b02eBBcEA895E59Ff61605D24F10b1b0bfB3
-   💰 Minted 1,000,000 USDC to deployer
-
-📦 [2/8] Deploying Mock ConditionalTokens...
-✅ Mock ConditionalTokens: 0x0729D5f604A703cf5423247b3da07678D80301A6
-
-📦 [3/8] Deploying FPMM Implementation...
-✅ FPMM Implementation: 0x925c6892d8F8bB3ab0bD0A61A3444F14eaB5846A
-
-📦 [4/8] Deploying MarketFactory...
-✅ MarketFactory: 0x157749084098fF1C8A22db65bF674d9E03BA9cC9
-
-📦 [5/8] Deploying PredictionMarketRouter...
-✅ PredictionMarketRouter: 0xd9270B0AB2f49E44A7aE3F92363B3A51C3D13f29
-
-🔗 [6/8] Connecting Router to Factory...
-✅ Router connected to Factory
-
-📦 [7/8] Using Real SEDA Prover Contract on arbitrumsepolia...
-✅ SEDA Prover Address: 0x7fEA514E075684DbFa9829B270831F854EfA74B8
-
-📦 [8/8] Deploying SEDA Resolution Module...
-✅ SEDA Resolution Module: 0x46aD6dC1E82A8c36Ed2656d4DfDda64AD7D5Be29
-
-🔗 Registering SEDA Module with Factory...
-✅ SEDA Module registered
 
 ============================================================
-🎉 DEPLOYMENT SUCCESSFUL!
+Registering Oracle Programs on SEDAResolutionModule
 ============================================================
 
-📋 Deployed Contracts:
-   Mock USDC:               0x4729b02eBBcEA895E59Ff61605D24F10b1b0bfB3
-   Mock ConditionalTokens:  0x0729D5f604A703cf5423247b3da07678D80301A6
-   FPMM Implementation:     0x925c6892d8F8bB3ab0bD0A61A3444F14eaB5846A
-   MarketFactory:           0x157749084098fF1C8A22db65bF674d9E03BA9cC9
-   PredictionMarketRouter:  0xd9270B0AB2f49E44A7aE3F92363B3A51C3D13f29
-   Mock SEDA Prover:        0x7fEA514E075684DbFa9829B270831F854EfA74B8
-   SEDA Resolution Module:  0x46aD6dC1E82A8c36Ed2656d4DfDda64AD7D5Be29
+Registering Hockey Oracle...
+  Oracle Type: 0x86a6fb1ec532bba9ea78ebcc659d1497ce62f3b0eaf465c45bc2786549f6a5e3
+  Program ID: 0x1f8c17a68f853e8817b2cb76b5f31639f46f1032ab506b522c9845c7e4fd55ec
+  [OK] Hockey Oracle Program registered
 
-💾 Deployment info saved to deployment-info.json
+Registering Football Oracle...
+  Oracle Type: 0xf5671c7ba2a65968e91b62f9fd74c01d70c68d4155e10616f66654baa62df208
+  Program ID: 0x4307ec7d8c569669608762da0f7d34ed1f4672295f42e23b11108b95bfa17d38
+  [OK] Football Oracle Program registered
 
-📝 Next Steps:
-   1. Run E2E tests: npx hardhat run scripts/test-e2e.js --network hyperliquid
-   2. Create a test market
-   3. Test trading operations
+Verifying registrations...
+  Hockey Program ID: 0x1f8c17a68f853e8817b2cb76b5f31639f46f1032ab506b522c9845c7e4fd55ec
+  Football Program ID: 0x4307ec7d8c569669608762da0f7d34ed1f4672295f42e23b11108b95bfa17d38
 
-npm notice
-npm notice New minor version of npm available! 11.4.2 -> 11.7.0
-npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.7.0
-npm notice To update run: npm install -g npm@11.7.0
-npm notice
+[SUCCESS] All Oracle Programs successfully registered!
+➜  rushrollblockchain git:(main) ✗
+
+n) ✗    npx hardhat run scripts/create-market.js --network arbitrumSepolia
+[dotenv@17.2.3] injecting env (13) from .env -- tip: ⚙️  override existing env vars with { override: true }
+[dotenv@17.2.3] injecting env (0) from .env -- tip: 👥 sync secrets across teammates & machines: https://dotenvx.com/ops
+Approving USDC for factory...
+✓ USDC approved
+
+Creating market...
+Question: Will Bitcoin reach $100k by end of 2025?
+Outcomes: [ 'YES', 'NO' ]
+End Time: 2026-12-29T08:34:19.000Z
+Initial Liquidity: 10000.0 USDC
+Initial Odds: [ '50%', '50%' ]
+
+✓ Market Created!
+Condition ID: 0x5060e1aa877580902bf868f490a93a109205dde6495f946a3022196ab5288ec1
+FPMM Address: 0xF7252fC6433436591E85E0107a1c23E9BD87Cd24
+
+Market info saved to market.json
 ➜  rushrollblockchain git:(main) ✗

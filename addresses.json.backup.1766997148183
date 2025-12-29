@@ -1,0 +1,9 @@
+{
+  "conditionalTokens": "0x788dBaDAb6C33909F4C07cD30085Ae2D847ba323",
+  "collateral": "0xf5e54bC4eD17fd6B75CFB09cCe5bBD9cA3f54dC0",
+  "fpmmImplementation": "0xc80618E557e3DC9F54525fC5Dc1cdFEF853A6a42",
+  "factory": "0x5a05Ba3DA4A415cEF5d8F8F48f3eaD1630603885",
+  "router": "0x31a1883c0d676ee5bc2e1a8f25b2325708fa82c1",
+  "sedaCore": "0xffDB1d9bBE4D56780143428450c4C2058061E6F3",
+  "sedaModule": "0xDaa401013D9f2f215eA3A001D00dDe6a1a21501C"
+}

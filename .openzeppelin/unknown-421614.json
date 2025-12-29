@@ -1,0 +1,1753 @@
+{
+  "manifestVersion": "3.2",
+  "proxies": [
+    {
+      "address": "0x414Dba855c1e39361870c7910FEbd1e8403335E2",
+      "txHash": "0xdf30445d262d100a749a94ba3e7adcff8b8f6e7e14c84cc9eda21190e5a7fa21",
+      "kind": "uups"
+    },
+    {
+      "address": "0xf71FbaacafcEeF6BaDea89911199B95b77DCC751",
+      "txHash": "0x6374a9b0378a4baee79fd5f2736d4cdbb84b6a68e531c5334eb15b3312856d09",
+      "kind": "uups"
+    },
+    {
+      "address": "0x26B76b68F8362e2bD38a567989506af0DddB94Cd",
+      "txHash": "0x468a6bd4efe0ea6694e95707d0f3807986388ef4112b486f545a6c0d389e532d",
+      "kind": "uups"
+    },
+    {
+      "address": "0xEe34408Cd579B410C9bf61A473671477Fdb3C2a2",
+      "txHash": "0xd4f8a357519ca5f74eb3e7972911a203605393f2a2b75b90bec20601751bcc53",
+      "kind": "uups"
+    },
+    {
+      "address": "0x2A7A9F493d4cF7478c4B485e17a7EBeF33844B62",
+      "txHash": "0x0b2d3f9ad876cdfe13a94e8ea962640b066a970756e68ff2b9daaf335a941fb6",
+      "kind": "uups"
+    },
+    {
+      "address": "0xFfd2F1A74Db5a24c00561aa518C146D246e1F61E",
+      "txHash": "0x32c9d1cf96fc70f66cfc3a3a9b319a4e6a1a990e02d43ebb756055e249b0be06",
+      "kind": "uups"
+    }
+  ],
+  "impls": {
+    "a247a95e8a8862d4fd7460f1fcfe13ed59c1795ce5900df50f117fb728eab99c": {
+      "address": "0xde1c0490E5655FBD231a16e35B444790373B69EF",
+      "txHash": "0x7dd7916adb95194939887b632cac0d569a9e48383687252562bdda4e0098a499",
+      "layout": {
+        "solcVersion": "0.8.19",
+        "storage": [
+          {
+            "label": "_initialized",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint8",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+            "retypedFrom": "bool"
+          },
+          {
+            "label": "_initializing",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_bool",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ERC1967UpgradeUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "51",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "UUPSUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+          },
+          {
+            "label": "_status",
+            "offset": 0,
+            "slot": "101",
+            "type": "t_uint256",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:38"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "102",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "151",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ContextUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+          },
+          {
+            "label": "_owner",
+            "offset": 0,
+            "slot": "201",
+            "type": "t_address",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "202",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+          },
+          {
+            "label": "conditionalTokens",
+            "offset": 0,
+            "slot": "251",
+            "type": "t_contract(IConditionalTokens)9367",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:18"
+          },
+          {
+            "label": "collateralToken",
+            "offset": 0,
+            "slot": "252",
+            "type": "t_contract(IERC20)3236",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:19"
+          },
+          {
+            "label": "fpmmImplementation",
+            "offset": 0,
+            "slot": "253",
+            "type": "t_address",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:22"
+          },
+          {
+            "label": "router",
+            "offset": 0,
+            "slot": "254",
+            "type": "t_address",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:25"
+          },
+          {
+            "label": "marketCount",
+            "offset": 0,
+            "slot": "255",
+            "type": "t_uint256",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:28"
+          },
+          {
+            "label": "markets",
+            "offset": 0,
+            "slot": "256",
+            "type": "t_mapping(t_bytes32,t_struct(Market)5438_storage)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:29"
+          },
+          {
+            "label": "conditionIdByIndex",
+            "offset": 0,
+            "slot": "257",
+            "type": "t_mapping(t_uint256,t_bytes32)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:30"
+          },
+          {
+            "label": "marketQuestions",
+            "offset": 0,
+            "slot": "258",
+            "type": "t_mapping(t_bytes32,t_string_storage)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:44"
+          },
+          {
+            "label": "outcomeLabels",
+            "offset": 0,
+            "slot": "259",
+            "type": "t_mapping(t_bytes32,t_mapping(t_uint256,t_string_storage))",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:45"
+          },
+          {
+            "label": "oracleData",
+            "offset": 0,
+            "slot": "260",
+            "type": "t_mapping(t_bytes32,t_bytes_storage)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:46"
+          },
+          {
+            "label": "admin",
+            "offset": 0,
+            "slot": "261",
+            "type": "t_address",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:49"
+          },
+          {
+            "label": "marketCreators",
+            "offset": 0,
+            "slot": "262",
+            "type": "t_mapping(t_address,t_bool)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:50"
+          },
+          {
+            "label": "resolutionModules",
+            "offset": 0,
+            "slot": "263",
+            "type": "t_mapping(t_address,t_bool)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:53"
+          },
+          {
+            "label": "minLiquidity",
+            "offset": 0,
+            "slot": "264",
+            "type": "t_uint256",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:56"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "265",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:305"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_array(t_uint256)49_storage": {
+            "label": "uint256[49]",
+            "numberOfBytes": "1568"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_bytes32": {
+            "label": "bytes32",
+            "numberOfBytes": "32"
+          },
+          "t_bytes_storage": {
+            "label": "bytes",
+            "numberOfBytes": "32"
+          },
+          "t_contract(IConditionalTokens)9367": {
+            "label": "contract IConditionalTokens",
+            "numberOfBytes": "20"
+          },
+          "t_contract(IERC20)3236": {
+            "label": "contract IERC20",
+            "numberOfBytes": "20"
+          },
+          "t_mapping(t_address,t_bool)": {
+            "label": "mapping(address => bool)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_bytes_storage)": {
+            "label": "mapping(bytes32 => bytes)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_mapping(t_uint256,t_string_storage))": {
+            "label": "mapping(bytes32 => mapping(uint256 => string))",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_string_storage)": {
+            "label": "mapping(bytes32 => string)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_struct(Market)5438_storage)": {
+            "label": "mapping(bytes32 => struct MarketFactory.Market)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_bytes32)": {
+            "label": "mapping(uint256 => bytes32)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_string_storage)": {
+            "label": "mapping(uint256 => string)",
+            "numberOfBytes": "32"
+          },
+          "t_string_storage": {
+            "label": "string",
+            "numberOfBytes": "32"
+          },
+          "t_struct(Market)5438_storage": {
+            "label": "struct MarketFactory.Market",
+            "members": [
+              {
+                "label": "fpmm",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "createdAt",
+                "type": "t_uint32",
+                "offset": 20,
+                "slot": "0"
+              },
+              {
+                "label": "endTime",
+                "type": "t_uint32",
+                "offset": 24,
+                "slot": "0"
+              },
+              {
+                "label": "outcomeCount",
+                "type": "t_uint8",
+                "offset": 28,
+                "slot": "0"
+              },
+              {
+                "label": "resolved",
+                "type": "t_bool",
+                "offset": 29,
+                "slot": "0"
+              },
+              {
+                "label": "creator",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "winningOutcome",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "oracleType",
+                "type": "t_bytes32",
+                "offset": 0,
+                "slot": "3"
+              }
+            ],
+            "numberOfBytes": "128"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint32": {
+            "label": "uint32",
+            "numberOfBytes": "4"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        },
+        "namespaces": {}
+      }
+    },
+    "6d4c2ec111de3f463df397e84312cc0880480ae6fdd615dd213ea44978ce1942": {
+      "address": "0x8EB913e9A4e0e6B0D697Cd697656635cb5990167",
+      "txHash": "0xd685805497edccb38637d38b415abb987b347fdbbaef5c2756a41f163b73a579",
+      "layout": {
+        "solcVersion": "0.8.19",
+        "storage": [
+          {
+            "label": "_initialized",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint8",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+            "retypedFrom": "bool"
+          },
+          {
+            "label": "_initializing",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_bool",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ERC1967UpgradeUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "51",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "UUPSUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+          },
+          {
+            "label": "_status",
+            "offset": 0,
+            "slot": "101",
+            "type": "t_uint256",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:38"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "102",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "151",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ContextUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+          },
+          {
+            "label": "_owner",
+            "offset": 0,
+            "slot": "201",
+            "type": "t_address",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "202",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+          },
+          {
+            "label": "conditionalTokens",
+            "offset": 0,
+            "slot": "251",
+            "type": "t_contract(IConditionalTokens)9367",
+            "contract": "PredictionMarketRouter",
+            "src": "contracts/PredictionMarketRouter.sol:43"
+          },
+          {
+            "label": "collateralToken",
+            "offset": 0,
+            "slot": "252",
+            "type": "t_contract(IERC20)3236",
+            "contract": "PredictionMarketRouter",
+            "src": "contracts/PredictionMarketRouter.sol:44"
+          },
+          {
+            "label": "factory",
+            "offset": 0,
+            "slot": "253",
+            "type": "t_contract(IMarketFactory)6367",
+            "contract": "PredictionMarketRouter",
+            "src": "contracts/PredictionMarketRouter.sol:45"
+          },
+          {
+            "label": "protocolTreasury",
+            "offset": 0,
+            "slot": "254",
+            "type": "t_address",
+            "contract": "PredictionMarketRouter",
+            "src": "contracts/PredictionMarketRouter.sol:49"
+          },
+          {
+            "label": "paused",
+            "offset": 20,
+            "slot": "254",
+            "type": "t_bool",
+            "contract": "PredictionMarketRouter",
+            "src": "contracts/PredictionMarketRouter.sol:52"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "255",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "PredictionMarketRouter",
+            "src": "contracts/PredictionMarketRouter.sol:659"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_array(t_uint256)49_storage": {
+            "label": "uint256[49]",
+            "numberOfBytes": "1568"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_contract(IConditionalTokens)9367": {
+            "label": "contract IConditionalTokens",
+            "numberOfBytes": "20"
+          },
+          "t_contract(IERC20)3236": {
+            "label": "contract IERC20",
+            "numberOfBytes": "20"
+          },
+          "t_contract(IMarketFactory)6367": {
+            "label": "contract IMarketFactory",
+            "numberOfBytes": "20"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        },
+        "namespaces": {}
+      }
+    },
+    "88dae16bb8a47d622c312fa669743423e3ae69523965223be16b6ab38a707fb5": {
+      "address": "0x83eC6314aBB51A677A4d32121a8429A4c011f19f",
+      "txHash": "0xf21628f878e69587332f20b6f9175c7a1abeb1f57726f4be3dea75de28e7476e",
+      "layout": {
+        "solcVersion": "0.8.19",
+        "storage": [
+          {
+            "label": "_initialized",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint8",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+            "retypedFrom": "bool"
+          },
+          {
+            "label": "_initializing",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_bool",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ERC1967UpgradeUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "51",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "UUPSUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+          },
+          {
+            "label": "_status",
+            "offset": 0,
+            "slot": "101",
+            "type": "t_uint256",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:38"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "102",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "151",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ContextUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+          },
+          {
+            "label": "_owner",
+            "offset": 0,
+            "slot": "201",
+            "type": "t_address",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "202",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+          },
+          {
+            "label": "sedaCore",
+            "offset": 0,
+            "slot": "251",
+            "type": "t_contract(ISedaCore)9568",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:20"
+          },
+          {
+            "label": "marketFactory",
+            "offset": 0,
+            "slot": "252",
+            "type": "t_contract(IMarketFactory)9538",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:21"
+          },
+          {
+            "label": "admin",
+            "offset": 0,
+            "slot": "253",
+            "type": "t_address",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:22"
+          },
+          {
+            "label": "dataRequestPrograms",
+            "offset": 0,
+            "slot": "254",
+            "type": "t_mapping(t_bytes32,t_bytes32)",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:25"
+          },
+          {
+            "label": "resolutionRequests",
+            "offset": 0,
+            "slot": "255",
+            "type": "t_mapping(t_bytes32,t_struct(ResolutionRequest)8663_storage)",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:28"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "256",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:204"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_array(t_uint256)49_storage": {
+            "label": "uint256[49]",
+            "numberOfBytes": "1568"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_bytes32": {
+            "label": "bytes32",
+            "numberOfBytes": "32"
+          },
+          "t_contract(IMarketFactory)9538": {
+            "label": "contract IMarketFactory",
+            "numberOfBytes": "20"
+          },
+          "t_contract(ISedaCore)9568": {
+            "label": "contract ISedaCore",
+            "numberOfBytes": "20"
+          },
+          "t_mapping(t_bytes32,t_bytes32)": {
+            "label": "mapping(bytes32 => bytes32)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_struct(ResolutionRequest)8663_storage)": {
+            "label": "mapping(bytes32 => struct SEDAResolutionModule.ResolutionRequest)",
+            "numberOfBytes": "32"
+          },
+          "t_struct(ResolutionRequest)8663_storage": {
+            "label": "struct SEDAResolutionModule.ResolutionRequest",
+            "members": [
+              {
+                "label": "requestId",
+                "type": "t_bytes32",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "requestedAt",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "fulfilled",
+                "type": "t_bool",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "result",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "3"
+              }
+            ],
+            "numberOfBytes": "128"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        },
+        "namespaces": {}
+      }
+    },
+    "6e02d92362abaf26510f1f28c158d608f1fefa35de3531a4b43a5c9e6270f5f3": {
+      "address": "0xDfF984E2Ff9D03940B4Abf30574845F8C0B009B2",
+      "txHash": "0x7f52dd5411c8c72f1f093ca4c7a24e2995ed6929e158f114a4d106ca93c30449",
+      "layout": {
+        "solcVersion": "0.8.19",
+        "storage": [
+          {
+            "label": "_initialized",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint8",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+            "retypedFrom": "bool"
+          },
+          {
+            "label": "_initializing",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_bool",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ERC1967UpgradeUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "51",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "UUPSUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+          },
+          {
+            "label": "_status",
+            "offset": 0,
+            "slot": "101",
+            "type": "t_uint256",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:38"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "102",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "151",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ContextUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+          },
+          {
+            "label": "_owner",
+            "offset": 0,
+            "slot": "201",
+            "type": "t_address",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "202",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+          },
+          {
+            "label": "conditionalTokens",
+            "offset": 0,
+            "slot": "251",
+            "type": "t_contract(IConditionalTokens)5830",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:18"
+          },
+          {
+            "label": "collateralToken",
+            "offset": 0,
+            "slot": "252",
+            "type": "t_contract(IERC20)2649",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:19"
+          },
+          {
+            "label": "fpmmImplementation",
+            "offset": 0,
+            "slot": "253",
+            "type": "t_address",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:22"
+          },
+          {
+            "label": "router",
+            "offset": 0,
+            "slot": "254",
+            "type": "t_address",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:25"
+          },
+          {
+            "label": "marketCount",
+            "offset": 0,
+            "slot": "255",
+            "type": "t_uint256",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:28"
+          },
+          {
+            "label": "markets",
+            "offset": 0,
+            "slot": "256",
+            "type": "t_mapping(t_bytes32,t_struct(Market)4821_storage)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:29"
+          },
+          {
+            "label": "conditionIdByIndex",
+            "offset": 0,
+            "slot": "257",
+            "type": "t_mapping(t_uint256,t_bytes32)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:30"
+          },
+          {
+            "label": "marketQuestions",
+            "offset": 0,
+            "slot": "258",
+            "type": "t_mapping(t_bytes32,t_string_storage)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:44"
+          },
+          {
+            "label": "outcomeLabels",
+            "offset": 0,
+            "slot": "259",
+            "type": "t_mapping(t_bytes32,t_mapping(t_uint256,t_string_storage))",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:45"
+          },
+          {
+            "label": "oracleData",
+            "offset": 0,
+            "slot": "260",
+            "type": "t_mapping(t_bytes32,t_bytes_storage)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:46"
+          },
+          {
+            "label": "admin",
+            "offset": 0,
+            "slot": "261",
+            "type": "t_address",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:49"
+          },
+          {
+            "label": "marketCreators",
+            "offset": 0,
+            "slot": "262",
+            "type": "t_mapping(t_address,t_bool)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:50"
+          },
+          {
+            "label": "resolutionModules",
+            "offset": 0,
+            "slot": "263",
+            "type": "t_mapping(t_address,t_bool)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:53"
+          },
+          {
+            "label": "minLiquidity",
+            "offset": 0,
+            "slot": "264",
+            "type": "t_uint256",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:56"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "265",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:311"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_array(t_uint256)49_storage": {
+            "label": "uint256[49]",
+            "numberOfBytes": "1568"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_bytes32": {
+            "label": "bytes32",
+            "numberOfBytes": "32"
+          },
+          "t_bytes_storage": {
+            "label": "bytes",
+            "numberOfBytes": "32"
+          },
+          "t_contract(IConditionalTokens)5830": {
+            "label": "contract IConditionalTokens",
+            "numberOfBytes": "20"
+          },
+          "t_contract(IERC20)2649": {
+            "label": "contract IERC20",
+            "numberOfBytes": "20"
+          },
+          "t_mapping(t_address,t_bool)": {
+            "label": "mapping(address => bool)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_bytes_storage)": {
+            "label": "mapping(bytes32 => bytes)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_mapping(t_uint256,t_string_storage))": {
+            "label": "mapping(bytes32 => mapping(uint256 => string))",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_string_storage)": {
+            "label": "mapping(bytes32 => string)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_struct(Market)4821_storage)": {
+            "label": "mapping(bytes32 => struct MarketFactory.Market)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_bytes32)": {
+            "label": "mapping(uint256 => bytes32)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_string_storage)": {
+            "label": "mapping(uint256 => string)",
+            "numberOfBytes": "32"
+          },
+          "t_string_storage": {
+            "label": "string",
+            "numberOfBytes": "32"
+          },
+          "t_struct(Market)4821_storage": {
+            "label": "struct MarketFactory.Market",
+            "members": [
+              {
+                "label": "fpmm",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "createdAt",
+                "type": "t_uint32",
+                "offset": 20,
+                "slot": "0"
+              },
+              {
+                "label": "endTime",
+                "type": "t_uint32",
+                "offset": 24,
+                "slot": "0"
+              },
+              {
+                "label": "outcomeCount",
+                "type": "t_uint8",
+                "offset": 28,
+                "slot": "0"
+              },
+              {
+                "label": "resolved",
+                "type": "t_bool",
+                "offset": 29,
+                "slot": "0"
+              },
+              {
+                "label": "creator",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "winningOutcome",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "oracleType",
+                "type": "t_bytes32",
+                "offset": 0,
+                "slot": "3"
+              }
+            ],
+            "numberOfBytes": "128"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint32": {
+            "label": "uint32",
+            "numberOfBytes": "4"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        },
+        "namespaces": {}
+      }
+    },
+    "8f8b02cd761ff9d37e9b6abae49bd921a1d7a9672851643d7185660080576926": {
+      "address": "0x0DA3522574Df668D9DC7EbB2D8aD40FC7f8A8E47",
+      "txHash": "0x912ad1bf05c7c3433d1affa044a8f0e712a9f721dc1a09d43215ed957c93caa8",
+      "layout": {
+        "solcVersion": "0.8.19",
+        "storage": [
+          {
+            "label": "_initialized",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint8",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+            "retypedFrom": "bool"
+          },
+          {
+            "label": "_initializing",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_bool",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ERC1967UpgradeUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "51",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "UUPSUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+          },
+          {
+            "label": "_status",
+            "offset": 0,
+            "slot": "101",
+            "type": "t_uint256",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:38"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "102",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "151",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ContextUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+          },
+          {
+            "label": "_owner",
+            "offset": 0,
+            "slot": "201",
+            "type": "t_address",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "202",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+          },
+          {
+            "label": "conditionalTokens",
+            "offset": 0,
+            "slot": "251",
+            "type": "t_contract(IConditionalTokens)5855",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:18"
+          },
+          {
+            "label": "collateralToken",
+            "offset": 0,
+            "slot": "252",
+            "type": "t_contract(IERC20)2649",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:19"
+          },
+          {
+            "label": "fpmmImplementation",
+            "offset": 0,
+            "slot": "253",
+            "type": "t_address",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:22"
+          },
+          {
+            "label": "router",
+            "offset": 0,
+            "slot": "254",
+            "type": "t_address",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:25"
+          },
+          {
+            "label": "marketCount",
+            "offset": 0,
+            "slot": "255",
+            "type": "t_uint256",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:28"
+          },
+          {
+            "label": "markets",
+            "offset": 0,
+            "slot": "256",
+            "type": "t_mapping(t_bytes32,t_struct(Market)4821_storage)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:29"
+          },
+          {
+            "label": "conditionIdByIndex",
+            "offset": 0,
+            "slot": "257",
+            "type": "t_mapping(t_uint256,t_bytes32)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:30"
+          },
+          {
+            "label": "marketQuestions",
+            "offset": 0,
+            "slot": "258",
+            "type": "t_mapping(t_bytes32,t_string_storage)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:44"
+          },
+          {
+            "label": "outcomeLabels",
+            "offset": 0,
+            "slot": "259",
+            "type": "t_mapping(t_bytes32,t_mapping(t_uint256,t_string_storage))",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:45"
+          },
+          {
+            "label": "oracleData",
+            "offset": 0,
+            "slot": "260",
+            "type": "t_mapping(t_bytes32,t_bytes_storage)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:46"
+          },
+          {
+            "label": "admin",
+            "offset": 0,
+            "slot": "261",
+            "type": "t_address",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:49"
+          },
+          {
+            "label": "marketCreators",
+            "offset": 0,
+            "slot": "262",
+            "type": "t_mapping(t_address,t_bool)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:50"
+          },
+          {
+            "label": "resolutionModules",
+            "offset": 0,
+            "slot": "263",
+            "type": "t_mapping(t_address,t_bool)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:53"
+          },
+          {
+            "label": "minLiquidity",
+            "offset": 0,
+            "slot": "264",
+            "type": "t_uint256",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:56"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "265",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:320"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_array(t_uint256)49_storage": {
+            "label": "uint256[49]",
+            "numberOfBytes": "1568"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_bytes32": {
+            "label": "bytes32",
+            "numberOfBytes": "32"
+          },
+          "t_bytes_storage": {
+            "label": "bytes",
+            "numberOfBytes": "32"
+          },
+          "t_contract(IConditionalTokens)5855": {
+            "label": "contract IConditionalTokens",
+            "numberOfBytes": "20"
+          },
+          "t_contract(IERC20)2649": {
+            "label": "contract IERC20",
+            "numberOfBytes": "20"
+          },
+          "t_mapping(t_address,t_bool)": {
+            "label": "mapping(address => bool)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_bytes_storage)": {
+            "label": "mapping(bytes32 => bytes)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_mapping(t_uint256,t_string_storage))": {
+            "label": "mapping(bytes32 => mapping(uint256 => string))",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_string_storage)": {
+            "label": "mapping(bytes32 => string)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_struct(Market)4821_storage)": {
+            "label": "mapping(bytes32 => struct MarketFactory.Market)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_bytes32)": {
+            "label": "mapping(uint256 => bytes32)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_string_storage)": {
+            "label": "mapping(uint256 => string)",
+            "numberOfBytes": "32"
+          },
+          "t_string_storage": {
+            "label": "string",
+            "numberOfBytes": "32"
+          },
+          "t_struct(Market)4821_storage": {
+            "label": "struct MarketFactory.Market",
+            "members": [
+              {
+                "label": "fpmm",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "createdAt",
+                "type": "t_uint32",
+                "offset": 20,
+                "slot": "0"
+              },
+              {
+                "label": "endTime",
+                "type": "t_uint32",
+                "offset": 24,
+                "slot": "0"
+              },
+              {
+                "label": "outcomeCount",
+                "type": "t_uint8",
+                "offset": 28,
+                "slot": "0"
+              },
+              {
+                "label": "resolved",
+                "type": "t_bool",
+                "offset": 29,
+                "slot": "0"
+              },
+              {
+                "label": "creator",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "winningOutcome",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "oracleType",
+                "type": "t_bytes32",
+                "offset": 0,
+                "slot": "3"
+              }
+            ],
+            "numberOfBytes": "128"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint32": {
+            "label": "uint32",
+            "numberOfBytes": "4"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        },
+        "namespaces": {}
+      }
+    },
+    "8ca0b595203a6401d510a870e3de40a01f6b519a78f6cf165c14457eeea1617a": {
+      "address": "0x3B74CC73fb67fC057a7D4B809376C61d1433aF6f",
+      "txHash": "0x3bf1e3ad40ef73e93dd29c657b5214ea998673652619d74ba9651f02f2a0627e",
+      "layout": {
+        "solcVersion": "0.8.19",
+        "storage": [
+          {
+            "label": "_initialized",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint8",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+            "retypedFrom": "bool"
+          },
+          {
+            "label": "_initializing",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_bool",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ERC1967UpgradeUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "51",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "UUPSUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+          },
+          {
+            "label": "_status",
+            "offset": 0,
+            "slot": "101",
+            "type": "t_uint256",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:38"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "102",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "151",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ContextUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+          },
+          {
+            "label": "_owner",
+            "offset": 0,
+            "slot": "201",
+            "type": "t_address",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "202",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+          },
+          {
+            "label": "conditionalTokens",
+            "offset": 0,
+            "slot": "251",
+            "type": "t_contract(IConditionalTokens)5982",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:18"
+          },
+          {
+            "label": "collateralToken",
+            "offset": 0,
+            "slot": "252",
+            "type": "t_contract(IERC20)2649",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:19"
+          },
+          {
+            "label": "fpmmImplementation",
+            "offset": 0,
+            "slot": "253",
+            "type": "t_address",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:22"
+          },
+          {
+            "label": "router",
+            "offset": 0,
+            "slot": "254",
+            "type": "t_address",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:25"
+          },
+          {
+            "label": "marketCount",
+            "offset": 0,
+            "slot": "255",
+            "type": "t_uint256",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:28"
+          },
+          {
+            "label": "markets",
+            "offset": 0,
+            "slot": "256",
+            "type": "t_mapping(t_bytes32,t_struct(Market)4821_storage)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:29"
+          },
+          {
+            "label": "conditionIdByIndex",
+            "offset": 0,
+            "slot": "257",
+            "type": "t_mapping(t_uint256,t_bytes32)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:30"
+          },
+          {
+            "label": "marketQuestions",
+            "offset": 0,
+            "slot": "258",
+            "type": "t_mapping(t_bytes32,t_string_storage)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:44"
+          },
+          {
+            "label": "outcomeLabels",
+            "offset": 0,
+            "slot": "259",
+            "type": "t_mapping(t_bytes32,t_mapping(t_uint256,t_string_storage))",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:45"
+          },
+          {
+            "label": "oracleData",
+            "offset": 0,
+            "slot": "260",
+            "type": "t_mapping(t_bytes32,t_bytes_storage)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:46"
+          },
+          {
+            "label": "admin",
+            "offset": 0,
+            "slot": "261",
+            "type": "t_address",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:49"
+          },
+          {
+            "label": "marketCreators",
+            "offset": 0,
+            "slot": "262",
+            "type": "t_mapping(t_address,t_bool)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:50"
+          },
+          {
+            "label": "resolutionModules",
+            "offset": 0,
+            "slot": "263",
+            "type": "t_mapping(t_address,t_bool)",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:53"
+          },
+          {
+            "label": "minLiquidity",
+            "offset": 0,
+            "slot": "264",
+            "type": "t_uint256",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:56"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "265",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "MarketFactory",
+            "src": "contracts/MarketFactory.sol:360"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_array(t_uint256)49_storage": {
+            "label": "uint256[49]",
+            "numberOfBytes": "1568"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_bytes32": {
+            "label": "bytes32",
+            "numberOfBytes": "32"
+          },
+          "t_bytes_storage": {
+            "label": "bytes",
+            "numberOfBytes": "32"
+          },
+          "t_contract(IConditionalTokens)5982": {
+            "label": "contract IConditionalTokens",
+            "numberOfBytes": "20"
+          },
+          "t_contract(IERC20)2649": {
+            "label": "contract IERC20",
+            "numberOfBytes": "20"
+          },
+          "t_mapping(t_address,t_bool)": {
+            "label": "mapping(address => bool)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_bytes_storage)": {
+            "label": "mapping(bytes32 => bytes)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_mapping(t_uint256,t_string_storage))": {
+            "label": "mapping(bytes32 => mapping(uint256 => string))",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_string_storage)": {
+            "label": "mapping(bytes32 => string)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_struct(Market)4821_storage)": {
+            "label": "mapping(bytes32 => struct MarketFactory.Market)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_bytes32)": {
+            "label": "mapping(uint256 => bytes32)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_uint256,t_string_storage)": {
+            "label": "mapping(uint256 => string)",
+            "numberOfBytes": "32"
+          },
+          "t_string_storage": {
+            "label": "string",
+            "numberOfBytes": "32"
+          },
+          "t_struct(Market)4821_storage": {
+            "label": "struct MarketFactory.Market",
+            "members": [
+              {
+                "label": "fpmm",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "createdAt",
+                "type": "t_uint32",
+                "offset": 20,
+                "slot": "0"
+              },
+              {
+                "label": "endTime",
+                "type": "t_uint32",
+                "offset": 24,
+                "slot": "0"
+              },
+              {
+                "label": "outcomeCount",
+                "type": "t_uint8",
+                "offset": 28,
+                "slot": "0"
+              },
+              {
+                "label": "resolved",
+                "type": "t_bool",
+                "offset": 29,
+                "slot": "0"
+              },
+              {
+                "label": "creator",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "winningOutcome",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "oracleType",
+                "type": "t_bytes32",
+                "offset": 0,
+                "slot": "3"
+              }
+            ],
+            "numberOfBytes": "128"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint32": {
+            "label": "uint32",
+            "numberOfBytes": "4"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        },
+        "namespaces": {}
+      }
+    }
+  }
+}

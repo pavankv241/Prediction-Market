@@ -226,6 +226,9 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
         require(fpmm.tradingActive(), "!active");
         require(!fpmm.paused(), "paused");
 
+        // Only binary markets are supported for collateral exit
+        require(market.outcomeCount == 2, "only binary sell");
+
         // Transfer user's outcome tokens to Router
         uint256 positionId = CTHelpers.positionIdFor(collateralToken, conditionId, outcomeIndex);
         conditionalTokens.safeTransferFrom(
@@ -236,47 +239,83 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
             ""
         );
 
-        // Approve FPMM to pull the tokens
+        // Approve FPMM to pull tokens for the swap leg
         conditionalTokens.setApprovalForAll(market.fpmm, true);
 
-        // Execute swap: selling outcomeIndex → get collateral back
-        uint256 collateralOut;
-        if (market.outcomeCount == 2) {
-            uint8 otherOutcome = outcomeIndex == 0 ? 1 : 0;
-            collateralOut = fpmm.swap(outcomeIndex, otherOutcome, outcomeTokensToSell, 0);
-        } else {
-            uint256[] memory amountsIn = new uint256[](market.outcomeCount);
-            amountsIn[outcomeIndex] = outcomeTokensToSell;
-            collateralOut = fpmm.swapMultiple(amountsIn, type(uint8).max, 0); // no target outcome
+        // Read pool state
+        uint256[] memory reserves = fpmm.getReserves();
+        uint8 otherOutcome = outcomeIndex == 0 ? 1 : 0;
+        uint256 reserveIn = reserves[outcomeIndex];
+        uint256 reserveOut = reserves[otherOutcome];
+
+        // Compute optimal amount of the sold outcome to swap for the opposite outcome
+        uint256 swapAmountIn = _calcOptimalSwapAmount(outcomeTokensToSell, reserveIn, reserveOut);
+
+        // Execute the swap (can be zero if pool is extremely imbalanced)
+        uint256 otherOutcomeReceived = 0;
+        if (swapAmountIn > 0) {
+            otherOutcomeReceived = fpmm.swap(outcomeIndex, otherOutcome, swapAmountIn, 0);
         }
 
-        // Take protocol fee (0.3%) on received collateral
-        uint256 protocolFee = (collateralOut * PROTOCOL_FEE_BPS) / 10000;
-        collateralReceived = collateralOut - protocolFee;
+        // Remaining sold-outcome tokens kept for assembling complete sets
+        uint256 soldOutcomeRemaining = outcomeTokensToSell - swapAmountIn;
 
-        // Slippage check is performed on what the user actually receives
-        require(collateralReceived >= minCollateralOut, "slip");
+        // Complete sets = min(kept sold tokens, opposite tokens acquired)
+        uint256 setsToMerge = _min(soldOutcomeRemaining, otherOutcomeReceived);
+        require(setsToMerge > 0, "no collateral");
 
-        // Send fee to treasury
+        // Form partition for a binary market and redeem complete sets to collateral
+        uint256[] memory partition = _createPartition(2);
+        
+        // Merge complete sets - this transfers collateral back to router
+        // Amount merged equals collateral received (1:1 ratio)
+        conditionalTokens.mergePositions(
+            collateralToken,
+            bytes32(0),
+            conditionId,
+            partition,
+            setsToMerge
+        );
+        
+        // Collateral received equals the number of complete sets merged
+        collateralReceived = setsToMerge;
+
+        // Protocol fee on redeemed collateral
+        uint256 protocolFee = (collateralReceived * PROTOCOL_FEE_BPS) / 10000;
+        uint256 netCollateral = collateralReceived - protocolFee;
+
+        // Slippage check on net collateral delivered to the user
+        require(netCollateral >= minCollateralOut, "slip");
+
+        // Fee and user payout
         if (protocolFee > 0) {
             require(collateralToken.transfer(protocolTreasury, protocolFee), "fee xfer");
         }
+        require(collateralToken.transfer(msg.sender, netCollateral), "user xfer");
 
-        // Send net collateral to user
-        require(collateralToken.transfer(msg.sender, collateralReceived), "user xfer");
+        // Return any dust outcome tokens to the user
+        uint256 soldDust = soldOutcomeRemaining - setsToMerge;
+        uint256 otherDust = otherOutcomeReceived - setsToMerge;
+        if (soldDust > 0) {
+            conditionalTokens.safeTransferFrom(address(this), msg.sender, positionId, soldDust, "");
+        }
+        if (otherDust > 0) {
+            uint256 otherPositionId = CTHelpers.positionIdFor(collateralToken, conditionId, otherOutcome);
+            conditionalTokens.safeTransferFrom(address(this), msg.sender, otherPositionId, otherDust, "");
+        }
 
         emit OutcomeSold(
             msg.sender,
             conditionId,
             outcomeIndex,
-            collateralOut,           // total before fee
+            collateralReceived,      // total before fee
             outcomeTokensToSell
         );
 
-        return collateralReceived;
+        return netCollateral;
     }
 
-    function getExpectedOutput(
+    function getExpectedOutput( // Get output for buy
         bytes32 conditionId,
         uint8 outcomeIndex,
         uint256 collateralAmount
@@ -318,7 +357,7 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
         expectedOutcome = collateralAmount + swapOutput;
     }
 
-    function getExpectedInput(
+    function getExpectedInput( // For sell
         bytes32 conditionId,
         uint8 outcomeIndex,
         uint256 outcomeTokensToSell
@@ -563,6 +602,43 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
     }
 
     // Internal helpers
+    function _min(uint256 a, uint256 b) private pure returns (uint256) {
+        return a < b ? a : b;
+    }
+
+    // Optimal swap amount for binary market to maximize complete sets:
+    // s = (sqrt((L - X)^2 + 4 * X * rIn) - (L - X)) / 2
+    // where L = rIn + rOut, X = amount sold, rIn/rOut are pool reserves.
+    function _calcOptimalSwapAmount(
+        uint256 amountSold,
+        uint256 reserveIn,
+        uint256 reserveOut
+    ) private pure returns (uint256) {
+        if (amountSold == 0) return 0;
+
+        uint256 L = reserveIn + reserveOut;
+        uint256 term = L > amountSold ? L - amountSold : 0;
+
+        uint256 discriminant = term * term + (amountSold * reserveIn << 2);
+        uint256 sqrtDisc = _sqrt(discriminant);
+
+        if (sqrtDisc <= term) return 0;
+        uint256 numerator = sqrtDisc - term;
+        return numerator / 2;
+    }
+
+    // Simple Babylonian sqrt
+    function _sqrt(uint256 x) private pure returns (uint256) {
+        if (x == 0) return 0;
+        uint256 z = (x + 1) / 2;
+        uint256 y = x;
+        while (z < y) {
+            y = z;
+            z = (x / z + z) / 2;
+        }
+        return y;
+    }
+
     function _createPartition(uint256 n) private pure returns (uint256[] memory) {
         uint256[] memory part = new uint256[](n);
         for (uint256 i; i < n; ) {

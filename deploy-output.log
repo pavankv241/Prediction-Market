@@ -1,0 +1,28 @@
+[dotenv@17.2.3] injecting env (13) from .env -- tip: 📡 add observability to secrets: https://dotenvx.com/ops
+[dotenv@17.2.3] injecting env (0) from .env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild
+================================================================================
+DEPLOYING NEW CONTRACTS (Updated Code)
+================================================================================
+
+Network: arbitrumSepolia
+Chain ID: 421614
+Deployer: 0xa6b5965ed46A3f66776F118138469583662907ef
+Balance: 0.115703074896772 ETH
+
+[1/9] Deploying Mock USDC...
+[OK] Mock USDC: 0xAa492B594817D9c332c5032877DE712aAB3431AB
+   Minted 1,000,000 USDC to deployer
+
+[2/9] Deploying Mock ConditionalTokens...
+[OK] Mock ConditionalTokens: 0xc80618E557e3DC9F54525fC5Dc1cdFEF853A6a42
+
+[3/9] Deploying FPMM Implementation...
+[OK] FPMM Implementation: 0x5a05Ba3DA4A415cEF5d8F8F48f3eaD1630603885
+
+[4/9] Deploying MarketFactory (UUPS Proxy)...
+
+DEPLOYMENT FAILED:
+Cannot read properties of undefined (reading 'deployProxy')
+
+Full error: TypeError: Cannot read properties of undefined (reading 'deployProxy')
+    at main (/Users/pavankumarkv/Desktop/Web3 Dev/rushrollblockchain/scripts/deploy-new.js:75:36)

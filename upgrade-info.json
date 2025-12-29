@@ -1,0 +1,15 @@
+{
+  "network": "arbitrumSepolia",
+  "chainId": "421614",
+  "timestamp": "2025-12-29T09:48:33.736Z",
+  "deployer": "0xa6b5965ed46A3f66776F118138469583662907ef",
+  "contracts": {
+    "conditionalTokens": "0xAA49deC479086124C004eAeF90d01EC263EEfE49",
+    "collateral": "0xA7fBf6493d7d31785DD30c57336F99A0A79320F2",
+    "fpmmImplementation": "0xE8D228B34F409f6BBA552bbEe5E5aBE1487bB3De",
+    "factory": "0xEe34408Cd579B410C9bf61A473671477Fdb3C2a2",
+    "router": "0x2A7A9F493d4cF7478c4B485e17a7EBeF33844B62",
+    "sedaCore": "0x7fEA514E075684DbFa9829B270831F854EfA74B8",
+    "sedaModule": "0xFfd2F1A74Db5a24c00561aa518C146D246e1F61E"
+  }
+}

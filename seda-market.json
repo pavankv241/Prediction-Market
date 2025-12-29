@@ -1,12 +1,13 @@
 {
-  "conditionId": "0xfeb5bd264405a1f8d2e342c67406743cb42ecf81f98da3f3338f35367347ddd6",
-  "question": "Toronto Maple Leafs vs Boston Bruins - Quick 10-min test",
+  "conditionId": "0xe68ff450cefded082780846fd4a4c30cbac551f806b4234ae3bea35e88a32479",
+  "fpmm": "0xD242668FD549f55Bc10Ef29e7c7565AA88D99F80",
+  "question": "Toronto Maple Leafs vs Ottawa Senators - Who wins? (5-min test)",
   "outcomes": [
     "Leafs Win",
-    "Bruins Win"
+    "Senators Win"
   ],
-  "endTime": 1766168648,
+  "endTime": 1767002605,
   "oracleType": "hockey",
-  "oracleData": "{\"api_url\":\"https://api-web.nhle.com/v1\",\"game_id\":\"2023020690\"}",
-  "txHash": "0x93c04511ef0ad99b38e8bbb1b300d06ce38078bb1588e6667587e058836e70f1"
+  "oracleData": "{\"api_url\":\"https://api-web.nhle.com/v1\",\"game_id\":\"2022020085\"}",
+  "txHash": "0xbd6e9688c3ac5ed3fd8b2813bff2da276eac62d26b2a28c021c79a34c5ecd7ce"
 }

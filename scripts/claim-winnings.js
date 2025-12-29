@@ -2,7 +2,13 @@ const hre = require("hardhat");
 
 async function main() {
   const addresses = require("../addresses.json");
-  const marketInfo = require("../seda-market.json");
+  // Prefer market.json (admin market); fallback to seda-market.json if present
+  let marketInfo;
+  try {
+    marketInfo = require("../market.json");
+  } catch {
+    marketInfo = require("../seda-market.json");
+  }
 
   const Router = await hre.ethers.getContractFactory("PredictionMarketRouter");
   const router = Router.attach(addresses.router);
