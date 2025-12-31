@@ -4,6 +4,7 @@ pragma solidity ^0.8.19;
 import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol";
+import {PausableUpgradeable} from "@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol";
 import {IERC1155Receiver} from "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol";
 import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
@@ -38,7 +39,7 @@ interface IFPMM {
     function removeLiquidity(uint256 lpTokenAmount, uint256[] calldata minAmounts) external returns (uint256[] memory);
 }
 
-contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGuardUpgradeable, OwnableUpgradeable, IERC1155Receiver {
+contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGuardUpgradeable, OwnableUpgradeable, PausableUpgradeable, IERC1155Receiver {
     // Dependencies (non-immutable in upgradeable contracts)
     IConditionalTokens public conditionalTokens;
     IERC20 public collateralToken;
@@ -47,9 +48,6 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
     // Fee configuration
     uint256 private constant PROTOCOL_FEE_BPS = 30; // 0.3%
     address public protocolTreasury;
-
-    // State
-    bool public paused;
 
     // Events
     event OutcomePurchased(
@@ -89,12 +87,6 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
 
     event UpgradeAuthorized(address indexed newImplementation, address indexed admin);
 
-
-    modifier whenNotPaused() {
-        require(!paused, "paused");
-        _;
-    }
-
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() {
         _disableInitializers();
@@ -116,13 +108,13 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
         __UUPSUpgradeable_init();
         __ReentrancyGuard_init();
         __Ownable_init();
+        __Pausable_init();
 
         conditionalTokens = IConditionalTokens(_conditionalTokens);
         collateralToken = IERC20(_collateralToken);
         factory = IMarketFactory(_factory);
         protocolTreasury = _protocolTreasury;
         _transferOwnership(_admin);
-        paused = false;
     }
 
     // === Your existing functions (buyOutcome, sellOutcome, etc.) ===
@@ -276,7 +268,7 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
             partition,
             setsToMerge
         );
-        
+
         // Collateral received equals the number of complete sets merged
         collateralReceived = setsToMerge;
 
@@ -561,11 +553,11 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
 
     // Admin functions
     function pause() external onlyOwner {
-        paused = true;
+        _pause();
     }
 
     function unpause() external onlyOwner {
-        paused = false;
+        _unpause();
     }
 
     /// @notice Backwards-compatible admin setter (aliases to transferOwnership)

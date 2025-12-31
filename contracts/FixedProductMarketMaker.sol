@@ -4,6 +4,7 @@ pragma solidity ^0.8.19;
 import {IERC20, IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {ERC20Upgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
 import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol";
+import {PausableUpgradeable} from "@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol";
 import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
@@ -12,12 +13,12 @@ import {IConditionalTokens} from "./interfaces/IConditionalTokens.sol";
 import {CTHelpers} from "./libraries/CTHelpers.sol";
 import {IMarketFactory} from "./interfaces/IMarketFactory.sol";
 
-contract FixedProductMarketMaker is Initializable, UUPSUpgradeable, ReentrancyGuardUpgradeable, OwnableUpgradeable, ERC20Upgradeable {
+contract FixedProductMarketMaker is Initializable, UUPSUpgradeable, ReentrancyGuardUpgradeable, OwnableUpgradeable, PausableUpgradeable, ERC20Upgradeable {
     // Dependencies
     IConditionalTokens public conditionalTokens;
     IERC20 public collateralToken;
     IMarketFactory public factory;
-    
+
     // Market identification
     bytes32 public conditionId;
     uint8 public outcomeCount;
@@ -28,7 +29,6 @@ contract FixedProductMarketMaker is Initializable, UUPSUpgradeable, ReentrancyGu
 
     // Status
     bool public tradingActive;
-    bool public paused;
 
     // Access control
     address public router;
@@ -48,11 +48,6 @@ contract FixedProductMarketMaker is Initializable, UUPSUpgradeable, ReentrancyGu
 
     modifier onlyRouter() {
         require(msg.sender == router, "!router");
-        _;
-    }
-
-    modifier whenNotPaused() {
-        require(!paused, "paused");
         _;
     }
 
@@ -81,6 +76,7 @@ contract FixedProductMarketMaker is Initializable, UUPSUpgradeable, ReentrancyGu
         __ReentrancyGuard_init();
         __ERC20_init("FPMM LP", "FPMM-LP"); // Temporary name/symbol, can be overridden later if needed
         __Ownable_init();
+        __Pausable_init();
 
         conditionalTokens = IConditionalTokens(_conditionalTokens);
         collateralToken = IERC20(_collateralToken);
@@ -330,12 +326,12 @@ contract FixedProductMarketMaker is Initializable, UUPSUpgradeable, ReentrancyGu
     }
 
     function pause() external onlyOwner {
-        paused = true;
+        _pause();
         emit TradingPaused();
     }
 
     function unpause() external onlyOwner {
-        paused = false;
+        _unpause();
         emit TradingResumed();
     }
 

@@ -1,4 +1,4 @@
-const { ethers } = require("hardhat");
+const { ethers, upgrades } = require("hardhat");
 
 async function deployMocks() {
   const [deployer, a, b] = await ethers.getSigners();
@@ -38,24 +38,32 @@ async function deployFullSystem() {
   const fpmmImpl = await FPMMImpl.deploy();
   await fpmmImpl.waitForDeployment();
 
-  // Deploy Factory with FPMM implementation
+  // Deploy Factory proxy with FPMM implementation (UUPS upgradeable)
   const Factory = await ethers.getContractFactory("MarketFactory");
-  const factory = await Factory.deploy(
-    await ct.getAddress(),
-    await erc20.getAddress(),
-    admin.address,
-    await fpmmImpl.getAddress()
+  const factory = await upgrades.deployProxy(
+    Factory,
+    [
+      await ct.getAddress(),
+      await erc20.getAddress(),
+      admin.address,
+      await fpmmImpl.getAddress(),
+    ],
+    { kind: "uups" }
   );
   await factory.waitForDeployment();
 
-  // Deploy Router
+  // Deploy Router proxy (UUPS upgradeable)
   const Router = await ethers.getContractFactory("PredictionMarketRouter");
-  const router = await Router.deploy(
-    await ct.getAddress(),
-    await erc20.getAddress(),
-    await factory.getAddress(),
-    treasury.address,
-    admin.address
+  const router = await upgrades.deployProxy(
+    Router,
+    [
+      await ct.getAddress(),
+      await erc20.getAddress(),
+      await factory.getAddress(),
+      treasury.address,
+      admin.address,
+    ],
+    { kind: "uups" }
   );
   await router.waitForDeployment();
 

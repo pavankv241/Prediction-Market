@@ -2,8 +2,8 @@
   "_format": "hh-sol-cache-2",
   "files": {
     "/Users/pavankumarkv/Desktop/Web3 Dev/rushrollblockchain/contracts/FixedProductMarketMaker.sol": {
-      "lastModificationDate": 1766828930356,
-      "contentHash": "a3cf019e8c6de8c7100bee0f1333b36f",
+      "lastModificationDate": 1767084627809,
+      "contentHash": "f9c2670d3203b9b43b7973392d0a9ffe",
       "sourceName": "contracts/FixedProductMarketMaker.sol",
       "solcConfig": {
         "version": "0.8.19",
@@ -34,6 +34,7 @@
         "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol",
         "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol",
         "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol",
+        "@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol",
         "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
         "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol",
         "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol",
@@ -431,7 +432,7 @@
       ]
     },
     "/Users/pavankumarkv/Desktop/Web3 Dev/rushrollblockchain/contracts/MarketFactory.sol": {
-      "lastModificationDate": 1767001620687,
+      "lastModificationDate": 1767001831143,
       "contentHash": "f2493527eb6adabaf600580712528e63",
       "sourceName": "contracts/MarketFactory.sol",
       "solcConfig": {
@@ -591,8 +592,8 @@
       ]
     },
     "/Users/pavankumarkv/Desktop/Web3 Dev/rushrollblockchain/contracts/PredictionMarketRouter.sol": {
-      "lastModificationDate": 1766996716625,
-      "contentHash": "1138946f46f3e19007105e83731b772c",
+      "lastModificationDate": 1767084618351,
+      "contentHash": "0f48f6807ec64308267d8e6d8acea8b5",
       "sourceName": "contracts/PredictionMarketRouter.sol",
       "solcConfig": {
         "version": "0.8.19",
@@ -623,6 +624,7 @@
         "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol",
         "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol",
         "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol",
+        "@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol",
         "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol",
         "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol",
         "@openzeppelin/contracts/token/ERC20/IERC20.sol",
@@ -1644,6 +1646,46 @@
       ],
       "artifacts": [
         "IBeacon"
+      ]
+    },
+    "/Users/pavankumarkv/Desktop/Web3 Dev/rushrollblockchain/node_modules/@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol": {
+      "lastModificationDate": 1766736492332,
+      "contentHash": "6a4b611a83035a19370ecd7eb445d4fc",
+      "sourceName": "@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol",
+      "solcConfig": {
+        "version": "0.8.19",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 1000
+          },
+          "viaIR": true,
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../utils/ContextUpgradeable.sol",
+        "../proxy/utils/Initializable.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "PausableUpgradeable"
       ]
     }
   }
