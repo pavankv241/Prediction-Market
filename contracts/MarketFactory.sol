@@ -267,7 +267,13 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
         return oracleData[conditionId];
     }
 
-    // ... keep admin functions, view functions, etc.
+    function getOutcomeLabel(bytes32 conditionId, uint256 index) external view returns (string memory) {
+        return outcomeLabels[conditionId][index];
+    }
+
+    function getQuestion(bytes32 conditionId) external view returns (string memory) {
+        return marketQuestions[conditionId];
+    }
 
     // Internal helper
     function _createPartition(uint256 outcomeCount) private pure returns (uint256[] memory) {

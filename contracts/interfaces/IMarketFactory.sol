@@ -16,6 +16,8 @@ interface IMarketFactory {
     function markets(bytes32 conditionId) external view returns (Market memory);
     function getMarket(bytes32 conditionId) external view returns (Market memory);
     function getOracleData(bytes32 conditionId) external view returns (bytes memory);
+    function getOutcomeLabel(bytes32 conditionId, uint256 index) external view returns (string memory);
+    function getQuestion(bytes32 conditionId) external view returns (string memory);
     function createMarket(
         string calldata question,
         string[] calldata labels,
