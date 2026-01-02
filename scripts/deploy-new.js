@@ -103,7 +103,7 @@ async function main() {
         deployer.address, // treasury
         deployer.address  // admin
       ],
-      { 
+      {
         kind: 'uups',
         initializer: 'initialize',
         timeout: 0
