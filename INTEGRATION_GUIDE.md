@@ -1,7 +1,7 @@
 # Prediction Market Protocol - Integration Guide
 
-**Version:** 1.0.0  
-**Target Audience:** Frontend & Backend Developers  
+**Version:** 1.0.0 
+**Target Audience:** Frontend & Backend Developers 
 **Chain:** Hyperliquid EVM (or any EVM-compatible chain)
 
 ---
@@ -58,11 +58,11 @@ await router.claimWinnings(conditionId);
 ### Contract System
 ```
 User Interface (Frontend)
-         ↓
+ ↓
 PredictionMarketRouter (Entry Point)
-    ↓              ↓
-MarketFactory   FixedProductMarketMaker (per market)
-    ↓              ↓
+ ↓ ↓
+MarketFactory FixedProductMarketMaker (per market)
+ ↓ ↓
 ConditionalTokens (Gnosis Standard)
 ```
 
@@ -92,10 +92,10 @@ ConditionalTokens (Gnosis Standard)
 ```javascript
 // After deployment, addresses are saved to addresses.json
 const addresses = {
-  conditionalTokens: "0x...",
-  collateral: "0x...",        // USDC or other ERC20
-  factory: "0x...",
-  router: "0x..."
+ conditionalTokens: "0x...",
+ collateral: "0x...", // USDC or other ERC20
+ factory: "0x...",
+ router: "0x..."
 };
 ```
 
@@ -117,219 +117,219 @@ import ERC20ABI from '@openzeppelin/contracts/build/contracts/ERC20.json';
 import { ethers } from 'ethers';
 
 class PredictionMarketClient {
-  constructor(addresses, provider) {
-    this.provider = provider;
-    this.signer = provider.getSigner();
-    
-    // Initialize contracts
-    this.router = new ethers.Contract(addresses.router, RouterABI, this.signer);
-    this.factory = new ethers.Contract(addresses.factory, FactoryABI, provider);
-    this.collateral = new ethers.Contract(addresses.collateral, ERC20ABI, this.signer);
-    
-    this.addresses = addresses;
-  }
+ constructor(addresses, provider) {
+ this.provider = provider;
+ this.signer = provider.getSigner();
+ 
+ // Initialize contracts
+ this.router = new ethers.Contract(addresses.router, RouterABI, this.signer);
+ this.factory = new ethers.Contract(addresses.factory, FactoryABI, provider);
+ this.collateral = new ethers.Contract(addresses.collateral, ERC20ABI, this.signer);
+ 
+ this.addresses = addresses;
+ }
 }
 ```
 
 ### 2. Market Data Fetching
 ```javascript
 async getMarketData(conditionId) {
-  // Get basic market info
-  const market = await this.factory.getMarket(conditionId);
-  
-  // Get FPMM for trading data
-  const fpmm = new ethers.Contract(market.fpmm, FPMMABI, this.provider);
-  
-  // Get current reserves and prices
-  const reserves = await fpmm.getReserves();
-  const prices = [];
-  
-  for (let i = 0; i < market.outcomeCount; i++) {
-    const price = await fpmm.calculatePrice(i);
-    prices.push(price / 10000); // Convert from basis points to decimal
-  }
-  
-  // Check if LP withdrawals are locked
-  const currentTime = Math.floor(Date.now() / 1000);
-  const isLocked = currentTime >= market.endTime && !market.resolved;
-  
-  return {
-    conditionId,
-    question: market.question,
-    outcomes: market.outcomeLabels,
-    endTime: Number(market.endTime),
-    resolved: market.resolved,
-    winningOutcome: market.resolved ? Number(market.winningOutcome) : null,
-    reserves: reserves.map(r => ethers.formatUnits(r, 6)),
-    prices,
-    lpWithdrawalsLocked: isLocked,
-    fpmm: market.fpmm,
-    creator: market.creator
-  };
+ // Get basic market info
+ const market = await this.factory.getMarket(conditionId);
+ 
+ // Get FPMM for trading data
+ const fpmm = new ethers.Contract(market.fpmm, FPMMABI, this.provider);
+ 
+ // Get current reserves and prices
+ const reserves = await fpmm.getReserves();
+ const prices = [];
+ 
+ for (let i = 0; i < market.outcomeCount; i++) {
+ const price = await fpmm.calculatePrice(i);
+ prices.push(price / 10000); // Convert from basis points to decimal
+ }
+ 
+ // Check if LP withdrawals are locked
+ const currentTime = Math.floor(Date.now() / 1000);
+ const isLocked = currentTime >= market.endTime &&!market.resolved;
+ 
+ return {
+ conditionId,
+ question: market.question,
+ outcomes: market.outcomeLabels,
+ endTime: Number(market.endTime),
+ resolved: market.resolved,
+ winningOutcome: market.resolved? Number(market.winningOutcome): null,
+ reserves: reserves.map(r => ethers.formatUnits(r, 6)),
+ prices,
+ lpWithdrawalsLocked: isLocked,
+ fpmm: market.fpmm,
+ creator: market.creator
+ };
 }
 ```
 
 ### 3. Trading Implementation
 ```javascript
 async buyOutcome(conditionId, outcomeIndex, amountUSDC, slippageTolerance = 0.01) {
-  // 1. Get expected output and fee
-  const [expectedOutput, fee] = await this.router.getExpectedOutput(
-    conditionId,
-    outcomeIndex,
-    ethers.parseUnits(amountUSDC, 6)
-  );
-  
-  // 2. Calculate minimum acceptable with slippage
-  const minOutput = expectedOutput * BigInt(Math.floor((1 - slippageTolerance) * 10000)) / 10000n;
-  
-  // 3. Calculate total cost (trade amount + fee)
-  const tradeAmount = ethers.parseUnits(amountUSDC, 6);
-  const totalCost = tradeAmount + fee;
-  
-  // 4. Check and approve if needed
-  const currentAllowance = await this.collateral.allowance(
-    await this.signer.getAddress(),
-    this.addresses.router
-  );
-  
-  if (currentAllowance < totalCost) {
-    const approveTx = await this.collateral.approve(this.addresses.router, totalCost);
-    await approveTx.wait();
-  }
-  
-  // 5. Execute trade
-  const tx = await this.router.buyOutcome(
-    conditionId,
-    outcomeIndex,
-    tradeAmount,
-    minOutput
-  );
-  
-  const receipt = await tx.wait();
-  
-  // 6. Parse results from event
-  const event = receipt.logs.find(log => {
-    try {
-      return this.router.interface.parseLog(log).name === 'OutcomePurchased';
-    } catch { return false; }
-  });
-  
-  if (event) {
-    const parsed = this.router.interface.parseLog(event);
-    return {
-      success: true,
-      tokensReceived: ethers.formatUnits(parsed.args.outcomeTokensReceived, 6),
-      totalPaid: ethers.formatUnits(parsed.args.collateralSpentIncludingFee, 6),
-      protocolFee: ethers.formatUnits(parsed.args.protocolFee, 6),
-      txHash: receipt.hash
-    };
-  }
-  
-  return { success: true, txHash: receipt.hash };
+ // 1. Get expected output and fee
+ const [expectedOutput, fee] = await this.router.getExpectedOutput(
+ conditionId,
+ outcomeIndex,
+ ethers.parseUnits(amountUSDC, 6)
+ );
+ 
+ // 2. Calculate minimum acceptable with slippage
+ const minOutput = expectedOutput * BigInt(Math.floor((1 - slippageTolerance) * 10000)) / 10000n;
+ 
+ // 3. Calculate total cost (trade amount + fee)
+ const tradeAmount = ethers.parseUnits(amountUSDC, 6);
+ const totalCost = tradeAmount + fee;
+ 
+ // 4. Check and approve if needed
+ const currentAllowance = await this.collateral.allowance(
+ await this.signer.getAddress(),
+ this.addresses.router
+ );
+ 
+ if (currentAllowance < totalCost) {
+ const approveTx = await this.collateral.approve(this.addresses.router, totalCost);
+ await approveTx.wait();
+ }
+ 
+ // 5. Execute trade
+ const tx = await this.router.buyOutcome(
+ conditionId,
+ outcomeIndex,
+ tradeAmount,
+ minOutput
+ );
+ 
+ const receipt = await tx.wait();
+ 
+ // 6. Parse results from event
+ const event = receipt.logs.find(log => {
+ try {
+ return this.router.interface.parseLog(log).name === 'OutcomePurchased';
+ } catch { return false; }
+ });
+ 
+ if (event) {
+ const parsed = this.router.interface.parseLog(event);
+ return {
+ success: true,
+ tokensReceived: ethers.formatUnits(parsed.args.outcomeTokensReceived, 6),
+ totalPaid: ethers.formatUnits(parsed.args.collateralSpentIncludingFee, 6),
+ protocolFee: ethers.formatUnits(parsed.args.protocolFee, 6),
+ txHash: receipt.hash
+ };
+ }
+ 
+ return { success: true, txHash: receipt.hash };
 }
 ```
 
 ### 4. Real-time Price Updates
 ```javascript
 subscribeToMarketUpdates(conditionId, callback) {
-  const market = await this.factory.getMarket(conditionId);
-  const fpmm = new ethers.Contract(market.fpmm, FPMMABI, this.provider);
-  
-  // Listen for swap events
-  const swapFilter = fpmm.filters.OutcomeSwap();
-  
-  fpmm.on(swapFilter, async (trader, fromOutcome, toOutcome, amountIn, amountOut, newReserves) => {
-    // Recalculate prices
-    const prices = [];
-    for (let i = 0; i < market.outcomeCount; i++) {
-      const price = await fpmm.calculatePrice(i);
-      prices.push(price / 10000);
-    }
-    
-    callback({
-      type: 'swap',
-      prices,
-      reserves: newReserves.map(r => ethers.formatUnits(r, 6)),
-      lastTrade: {
-        trader,
-        fromOutcome: Number(fromOutcome),
-        toOutcome: Number(toOutcome),
-        amountIn: ethers.formatUnits(amountIn, 6),
-        amountOut: ethers.formatUnits(amountOut, 6)
-      }
-    });
-  });
-  
-  // Listen for resolution
-  const resolutionFilter = this.factory.filters.MarketResolved(conditionId);
-  this.factory.on(resolutionFilter, (conditionId, winningOutcome) => {
-    callback({
-      type: 'resolved',
-      conditionId,
-      winningOutcome: Number(winningOutcome)
-    });
-  });
+ const market = await this.factory.getMarket(conditionId);
+ const fpmm = new ethers.Contract(market.fpmm, FPMMABI, this.provider);
+ 
+ // Listen for swap events
+ const swapFilter = fpmm.filters.OutcomeSwap();
+ 
+ fpmm.on(swapFilter, async (trader, fromOutcome, toOutcome, amountIn, amountOut, newReserves) => {
+ // Recalculate prices
+ const prices = [];
+ for (let i = 0; i < market.outcomeCount; i++) {
+ const price = await fpmm.calculatePrice(i);
+ prices.push(price / 10000);
+ }
+ 
+ callback({
+ type: 'swap',
+ prices,
+ reserves: newReserves.map(r => ethers.formatUnits(r, 6)),
+ lastTrade: {
+ trader,
+ fromOutcome: Number(fromOutcome),
+ toOutcome: Number(toOutcome),
+ amountIn: ethers.formatUnits(amountIn, 6),
+ amountOut: ethers.formatUnits(amountOut, 6)
+ }
+ });
+ });
+ 
+ // Listen for resolution
+ const resolutionFilter = this.factory.filters.MarketResolved(conditionId);
+ this.factory.on(resolutionFilter, (conditionId, winningOutcome) => {
+ callback({
+ type: 'resolved',
+ conditionId,
+ winningOutcome: Number(winningOutcome)
+ });
+ });
 }
 ```
 
 ### 5. User Portfolio Management
 ```javascript
 async getUserPortfolio(userAddress) {
-  const portfolio = {
-    positions: [],
-    totalValue: 0,
-    claimableWinnings: 0
-  };
-  
-  // Get all markets
-  const marketCount = await this.factory.marketCount();
-  
-  for (let i = 0; i < marketCount; i++) {
-    const conditionId = await this.factory.conditionIdByIndex(i);
-    const market = await this.factory.getMarket(conditionId);
-    
-    // Check user's positions in this market
-    const positions = [];
-    for (let outcomeIndex = 0; outcomeIndex < market.outcomeCount; outcomeIndex++) {
-      const positionId = await this.getPositionId(conditionId, outcomeIndex);
-      const balance = await this.conditionalTokens.balanceOf(userAddress, positionId);
-      
-      if (balance > 0) {
-        positions.push({
-          outcomeIndex,
-          outcome: market.outcomeLabels[outcomeIndex],
-          balance: ethers.formatUnits(balance, 6),
-          balanceRaw: balance
-        });
-      }
-    }
-    
-    if (positions.length > 0) {
-      portfolio.positions.push({
-        conditionId,
-        question: market.question,
-        resolved: market.resolved,
-        winningOutcome: market.resolved ? Number(market.winningOutcome) : null,
-        positions
-      });
-    }
-  }
-  
-  return portfolio;
+ const portfolio = {
+ positions: [],
+ totalValue: 0,
+ claimableWinnings: 0
+ };
+ 
+ // Get all markets
+ const marketCount = await this.factory.marketCount();
+ 
+ for (let i = 0; i < marketCount; i++) {
+ const conditionId = await this.factory.conditionIdByIndex(i);
+ const market = await this.factory.getMarket(conditionId);
+ 
+ // Check user's positions in this market
+ const positions = [];
+ for (let outcomeIndex = 0; outcomeIndex < market.outcomeCount; outcomeIndex++) {
+ const positionId = await this.getPositionId(conditionId, outcomeIndex);
+ const balance = await this.conditionalTokens.balanceOf(userAddress, positionId);
+ 
+ if (balance > 0) {
+ positions.push({
+ outcomeIndex,
+ outcome: market.outcomeLabels[outcomeIndex],
+ balance: ethers.formatUnits(balance, 6),
+ balanceRaw: balance
+ });
+ }
+ }
+ 
+ if (positions.length > 0) {
+ portfolio.positions.push({
+ conditionId,
+ question: market.question,
+ resolved: market.resolved,
+ winningOutcome: market.resolved? Number(market.winningOutcome): null,
+ positions
+ });
+ }
+ }
+ 
+ return portfolio;
 }
 
 async getPositionId(conditionId, outcomeIndex) {
-  // Helper to calculate position ID for ERC1155 token
-  const collectionId = await this.conditionalTokens.getCollectionId(
-    ethers.ZeroHash, // parentCollectionId
-    conditionId,
-    1 << outcomeIndex // indexSet (bit position)
-  );
-  
-  return await this.conditionalTokens.getPositionId(
-    this.addresses.collateral,
-    collectionId
-  );
+ // Helper to calculate position ID for ERC1155 token
+ const collectionId = await this.conditionalTokens.getCollectionId(
+ ethers.ZeroHash, // parentCollectionId
+ conditionId,
+ 1 << outcomeIndex // indexSet (bit position)
+ );
+ 
+ return await this.conditionalTokens.getPositionId(
+ this.addresses.collateral,
+ collectionId
+ );
 }
 ```
 
@@ -340,174 +340,174 @@ async getPositionId(conditionId, outcomeIndex) {
 ### 1. Event Indexing System
 ```javascript
 class MarketIndexer {
-  constructor(provider, addresses) {
-    this.provider = provider;
-    this.factory = new ethers.Contract(addresses.factory, FactoryABI, provider);
-    this.router = new ethers.Contract(addresses.router, RouterABI, provider);
-  }
-  
-  async indexAllMarkets() {
-    console.log("Indexing all markets...");
-    
-    // Get all MarketCreated events
-    const filter = this.factory.filters.MarketCreated();
-    const events = await this.factory.queryFilter(filter, 0, 'latest');
-    
-    const markets = [];
-    for (const event of events) {
-      const block = await event.getBlock();
-      
-      markets.push({
-        conditionId: event.args.conditionId,
-        question: event.args.question,
-        outcomes: event.args.outcomeLabels,
-        fpmm: event.args.fpmm,
-        endTime: Number(event.args.endTime),
-        initialOdds: event.args.initialOdds.map(Number),
-        createdAt: block.timestamp,
-        blockNumber: event.blockNumber,
-        txHash: event.transactionHash
-      });
-    }
-    
-    return markets;
-  }
-  
-  async getMarketStats(conditionId) {
-    const market = await this.factory.getMarket(conditionId);
-    const fpmm = new ethers.Contract(market.fpmm, FPMMABI, this.provider);
-    
-    // Get all trades for this market
-    const tradeFilter = this.router.filters.OutcomePurchased(null, conditionId);
-    const tradeEvents = await this.router.queryFilter(tradeFilter, 0, 'latest');
-    
-    let totalVolume = 0n;
-    let totalFees = 0n;
-    let tradeCount = 0;
-    
-    for (const event of tradeEvents) {
-      totalVolume += event.args.collateralSpentIncludingFee;
-      totalFees += event.args.protocolFee;
-      tradeCount++;
-    }
-    
-    // Get current reserves and prices
-    const reserves = await fpmm.getReserves();
-    const prices = [];
-    for (let i = 0; i < market.outcomeCount; i++) {
-      const price = await fpmm.calculatePrice(i);
-      prices.push(price);
-    }
-    
-    return {
-      conditionId,
-      question: market.question,
-      totalVolume: ethers.formatUnits(totalVolume, 6),
-      totalFees: ethers.formatUnits(totalFees, 6),
-      tradeCount,
-      averageTradeSize: tradeCount > 0 ? ethers.formatUnits(totalVolume / BigInt(tradeCount), 6) : "0",
-      currentReserves: reserves.map(r => ethers.formatUnits(r, 6)),
-      currentPrices: prices.map(p => p / 10000),
-      resolved: market.resolved,
-      winningOutcome: market.resolved ? Number(market.winningOutcome) : null
-    };
-  }
+ constructor(provider, addresses) {
+ this.provider = provider;
+ this.factory = new ethers.Contract(addresses.factory, FactoryABI, provider);
+ this.router = new ethers.Contract(addresses.router, RouterABI, provider);
+ }
+ 
+ async indexAllMarkets() {
+ console.log("Indexing all markets...");
+ 
+ // Get all MarketCreated events
+ const filter = this.factory.filters.MarketCreated();
+ const events = await this.factory.queryFilter(filter, 0, 'latest');
+ 
+ const markets = [];
+ for (const event of events) {
+ const block = await event.getBlock();
+ 
+ markets.push({
+ conditionId: event.args.conditionId,
+ question: event.args.question,
+ outcomes: event.args.outcomeLabels,
+ fpmm: event.args.fpmm,
+ endTime: Number(event.args.endTime),
+ initialOdds: event.args.initialOdds.map(Number),
+ createdAt: block.timestamp,
+ blockNumber: event.blockNumber,
+ txHash: event.transactionHash
+ });
+ }
+ 
+ return markets;
+ }
+ 
+ async getMarketStats(conditionId) {
+ const market = await this.factory.getMarket(conditionId);
+ const fpmm = new ethers.Contract(market.fpmm, FPMMABI, this.provider);
+ 
+ // Get all trades for this market
+ const tradeFilter = this.router.filters.OutcomePurchased(null, conditionId);
+ const tradeEvents = await this.router.queryFilter(tradeFilter, 0, 'latest');
+ 
+ let totalVolume = 0n;
+ let totalFees = 0n;
+ let tradeCount = 0;
+ 
+ for (const event of tradeEvents) {
+ totalVolume += event.args.collateralSpentIncludingFee;
+ totalFees += event.args.protocolFee;
+ tradeCount++;
+ }
+ 
+ // Get current reserves and prices
+ const reserves = await fpmm.getReserves();
+ const prices = [];
+ for (let i = 0; i < market.outcomeCount; i++) {
+ const price = await fpmm.calculatePrice(i);
+ prices.push(price);
+ }
+ 
+ return {
+ conditionId,
+ question: market.question,
+ totalVolume: ethers.formatUnits(totalVolume, 6),
+ totalFees: ethers.formatUnits(totalFees, 6),
+ tradeCount,
+ averageTradeSize: tradeCount > 0? ethers.formatUnits(totalVolume / BigInt(tradeCount), 6): "0",
+ currentReserves: reserves.map(r => ethers.formatUnits(r, 6)),
+ currentPrices: prices.map(p => p / 10000),
+ resolved: market.resolved,
+ winningOutcome: market.resolved? Number(market.winningOutcome): null
+ };
+ }
 }
 ```
 
 ### 2. Real-time Event Processing
 ```javascript
 class EventProcessor {
-  constructor(provider, addresses, database) {
-    this.provider = provider;
-    this.db = database;
-    this.factory = new ethers.Contract(addresses.factory, FactoryABI, provider);
-    this.router = new ethers.Contract(addresses.router, RouterABI, provider);
-  }
-  
-  startListening() {
-    // Listen for new markets
-    this.factory.on('MarketCreated', async (conditionId, question, outcomes, fpmm, endTime, initialOdds, event) => {
-      await this.handleNewMarket({
-        conditionId,
-        question,
-        outcomes,
-        fpmm,
-        endTime: Number(endTime),
-        initialOdds: initialOdds.map(Number),
-        blockNumber: event.blockNumber,
-        txHash: event.transactionHash
-      });
-    });
-    
-    // Listen for trades
-    this.router.on('OutcomePurchased', async (buyer, conditionId, outcomeIndex, totalPaid, tokensReceived, fee, event) => {
-      await this.handleTrade({
-        buyer,
-        conditionId,
-        outcomeIndex: Number(outcomeIndex),
-        totalPaid: ethers.formatUnits(totalPaid, 6),
-        tokensReceived: ethers.formatUnits(tokensReceived, 6),
-        protocolFee: ethers.formatUnits(fee, 6),
-        blockNumber: event.blockNumber,
-        txHash: event.transactionHash,
-        timestamp: (await event.getBlock()).timestamp
-      });
-    });
-    
-    // Listen for resolutions
-    this.factory.on('MarketResolved', async (conditionId, winningOutcome, event) => {
-      await this.handleResolution({
-        conditionId,
-        winningOutcome: Number(winningOutcome),
-        blockNumber: event.blockNumber,
-        txHash: event.transactionHash,
-        timestamp: (await event.getBlock()).timestamp
-      });
-    });
-    
-    console.log("Event listeners started");
-  }
-  
-  async handleNewMarket(marketData) {
-    // Store in database
-    await this.db.markets.insert(marketData);
-    
-    // Notify frontend clients via WebSocket
-    this.notifyClients('new_market', marketData);
-    
-    console.log(`New market created: ${marketData.question}`);
-  }
-  
-  async handleTrade(tradeData) {
-    // Store trade
-    await this.db.trades.insert(tradeData);
-    
-    // Update market statistics
-    await this.updateMarketStats(tradeData.conditionId);
-    
-    // Notify clients
-    this.notifyClients('new_trade', tradeData);
-    
-    console.log(`Trade: ${tradeData.buyer} bought outcome ${tradeData.outcomeIndex} for ${tradeData.totalPaid} USDC`);
-  }
-  
-  async handleResolution(resolutionData) {
-    // Update market as resolved
-    await this.db.markets.update(
-      { conditionId: resolutionData.conditionId },
-      { 
-        resolved: true, 
-        winningOutcome: resolutionData.winningOutcome,
-        resolvedAt: resolutionData.timestamp
-      }
-    );
-    
-    // Notify clients
-    this.notifyClients('market_resolved', resolutionData);
-    
-    console.log(`Market resolved: ${resolutionData.conditionId} winner: ${resolutionData.winningOutcome}`);
-  }
+ constructor(provider, addresses, database) {
+ this.provider = provider;
+ this.db = database;
+ this.factory = new ethers.Contract(addresses.factory, FactoryABI, provider);
+ this.router = new ethers.Contract(addresses.router, RouterABI, provider);
+ }
+ 
+ startListening() {
+ // Listen for new markets
+ this.factory.on('MarketCreated', async (conditionId, question, outcomes, fpmm, endTime, initialOdds, event) => {
+ await this.handleNewMarket({
+ conditionId,
+ question,
+ outcomes,
+ fpmm,
+ endTime: Number(endTime),
+ initialOdds: initialOdds.map(Number),
+ blockNumber: event.blockNumber,
+ txHash: event.transactionHash
+ });
+ });
+ 
+ // Listen for trades
+ this.router.on('OutcomePurchased', async (buyer, conditionId, outcomeIndex, totalPaid, tokensReceived, fee, event) => {
+ await this.handleTrade({
+ buyer,
+ conditionId,
+ outcomeIndex: Number(outcomeIndex),
+ totalPaid: ethers.formatUnits(totalPaid, 6),
+ tokensReceived: ethers.formatUnits(tokensReceived, 6),
+ protocolFee: ethers.formatUnits(fee, 6),
+ blockNumber: event.blockNumber,
+ txHash: event.transactionHash,
+ timestamp: (await event.getBlock()).timestamp
+ });
+ });
+ 
+ // Listen for resolutions
+ this.factory.on('MarketResolved', async (conditionId, winningOutcome, event) => {
+ await this.handleResolution({
+ conditionId,
+ winningOutcome: Number(winningOutcome),
+ blockNumber: event.blockNumber,
+ txHash: event.transactionHash,
+ timestamp: (await event.getBlock()).timestamp
+ });
+ });
+ 
+ console.log("Event listeners started");
+ }
+ 
+ async handleNewMarket(marketData) {
+ // Store in database
+ await this.db.markets.insert(marketData);
+ 
+ // Notify frontend clients via WebSocket
+ this.notifyClients('new_market', marketData);
+ 
+ console.log(`New market created: ${marketData.question}`);
+ }
+ 
+ async handleTrade(tradeData) {
+ // Store trade
+ await this.db.trades.insert(tradeData);
+ 
+ // Update market statistics
+ await this.updateMarketStats(tradeData.conditionId);
+ 
+ // Notify clients
+ this.notifyClients('new_trade', tradeData);
+ 
+ console.log(`Trade: ${tradeData.buyer} bought outcome ${tradeData.outcomeIndex} for ${tradeData.totalPaid} USDC`);
+ }
+ 
+ async handleResolution(resolutionData) {
+ // Update market as resolved
+ await this.db.markets.update(
+ { conditionId: resolutionData.conditionId },
+ { 
+ resolved: true, 
+ winningOutcome: resolutionData.winningOutcome,
+ resolvedAt: resolutionData.timestamp
+ }
+ );
+ 
+ // Notify clients
+ this.notifyClients('market_resolved', resolutionData);
+ 
+ console.log(`Market resolved: ${resolutionData.conditionId} winner: ${resolutionData.winningOutcome}`);
+ }
 }
 ```
 
@@ -515,57 +515,57 @@ class EventProcessor {
 ```javascript
 // Express.js API endpoints
 app.get('/api/markets', async (req, res) => {
-  try {
-    const markets = await db.markets.find({}).sort({ createdAt: -1 });
-    res.json(markets);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
+ try {
+ const markets = await db.markets.find({}).sort({ createdAt: -1 });
+ res.json(markets);
+ } catch (error) {
+ res.status(500).json({ error: error.message });
+ }
 });
 
 app.get('/api/markets/:conditionId', async (req, res) => {
-  try {
-    const { conditionId } = req.params;
-    const market = await db.markets.findOne({ conditionId });
-    
-    if (!market) {
-      return res.status(404).json({ error: 'Market not found' });
-    }
-    
-    // Get live stats
-    const stats = await indexer.getMarketStats(conditionId);
-    
-    res.json({ ...market, ...stats });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
+ try {
+ const { conditionId } = req.params;
+ const market = await db.markets.findOne({ conditionId });
+ 
+ if (!market) {
+ return res.status(404).json({ error: 'Market not found' });
+ }
+ 
+ // Get live stats
+ const stats = await indexer.getMarketStats(conditionId);
+ 
+ res.json({...market,...stats });
+ } catch (error) {
+ res.status(500).json({ error: error.message });
+ }
 });
 
 app.get('/api/markets/:conditionId/trades', async (req, res) => {
-  try {
-    const { conditionId } = req.params;
-    const { page = 1, limit = 50 } = req.query;
-    
-    const trades = await db.trades
-      .find({ conditionId })
-      .sort({ timestamp: -1 })
-      .skip((page - 1) * limit)
-      .limit(parseInt(limit));
-    
-    res.json(trades);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
+ try {
+ const { conditionId } = req.params;
+ const { page = 1, limit = 50 } = req.query;
+ 
+ const trades = await db.trades
+.find({ conditionId })
+.sort({ timestamp: -1 })
+.skip((page - 1) * limit)
+.limit(parseInt(limit));
+ 
+ res.json(trades);
+ } catch (error) {
+ res.status(500).json({ error: error.message });
+ }
 });
 
 app.get('/api/users/:address/portfolio', async (req, res) => {
-  try {
-    const { address } = req.params;
-    const portfolio = await client.getUserPortfolio(address);
-    res.json(portfolio);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
+ try {
+ const { address } = req.params;
+ const portfolio = await client.getUserPortfolio(address);
+ res.json(portfolio);
+ } catch (error) {
+ res.status(500).json({ error: error.message });
+ }
 });
 ```
 
@@ -577,18 +577,18 @@ app.get('/api/users/:address/portfolio', async (req, res) => {
 ```javascript
 // ALWAYS account for the 0.3% protocol fee
 async calculateTotalCost(conditionId, outcomeIndex, tradeAmount) {
-  const [expectedOutput, protocolFee] = await router.getExpectedOutput(
-    conditionId,
-    outcomeIndex,
-    ethers.parseUnits(tradeAmount, 6)
-  );
-  
-  return {
-    tradeAmount: tradeAmount,
-    protocolFee: ethers.formatUnits(protocolFee, 6),
-    totalCost: (parseFloat(tradeAmount) + parseFloat(ethers.formatUnits(protocolFee, 6))).toFixed(6),
-    expectedTokens: ethers.formatUnits(expectedOutput, 6)
-  };
+ const [expectedOutput, protocolFee] = await router.getExpectedOutput(
+ conditionId,
+ outcomeIndex,
+ ethers.parseUnits(tradeAmount, 6)
+ );
+ 
+ return {
+ tradeAmount: tradeAmount,
+ protocolFee: ethers.formatUnits(protocolFee, 6),
+ totalCost: (parseFloat(tradeAmount) + parseFloat(ethers.formatUnits(protocolFee, 6))).toFixed(6),
+ expectedTokens: ethers.formatUnits(expectedOutput, 6)
+ };
 }
 
 // Display to user BEFORE transaction
@@ -602,95 +602,95 @@ console.log(`Expected: ${cost.expectedTokens} tokens`);
 ### 2. LP Withdrawal Lock Detection
 ```javascript
 async checkLPWithdrawalStatus(conditionId) {
-  const market = await factory.getMarket(conditionId);
-  const currentTime = Math.floor(Date.now() / 1000);
-  
-  if (currentTime < market.endTime) {
-    return {
-      canWithdraw: true,
-      status: "trading",
-      message: "Market is active. LP withdrawals allowed."
-    };
-  }
-  
-  if (currentTime >= market.endTime && !market.resolved) {
-    return {
-      canWithdraw: false,
-      status: "locked",
-      message: "⚠️ LP withdrawals are LOCKED until market resolution (typically 2-4 hours after market end)."
-    };
-  }
-  
-  return {
-    canWithdraw: true,
-    status: "resolved",
-    message: "Market is resolved. LP withdrawals and winnings claims available."
-  };
+ const market = await factory.getMarket(conditionId);
+ const currentTime = Math.floor(Date.now() / 1000);
+ 
+ if (currentTime < market.endTime) {
+ return {
+ canWithdraw: true,
+ status: "trading",
+ message: "Market is active. LP withdrawals allowed."
+ };
+ }
+ 
+ if (currentTime >= market.endTime &&!market.resolved) {
+ return {
+ canWithdraw: false,
+ status: "locked",
+ message: " LP withdrawals are LOCKED until market resolution (typically 2-4 hours after market end)."
+ };
+ }
+ 
+ return {
+ canWithdraw: true,
+ status: "resolved",
+ message: "Market is resolved. LP withdrawals and winnings claims available."
+ };
 }
 ```
 
 ### 3. Error Handling Patterns
 ```javascript
-async safeContractCall(contractMethod, ...args) {
-  try {
-    const result = await contractMethod(...args);
-    return { success: true, data: result };
-  } catch (error) {
-    // Parse common errors (using short error codes for gas optimization)
-    if (error.message.includes("slip")) {
-      return {
-        success: false,
-        error: "SLIPPAGE_EXCEEDED",
-        message: "Price moved unfavorably. Try increasing slippage tolerance."
-      };
-    }
+async safeContractCall(contractMethod,...args) {
+ try {
+ const result = await contractMethod(...args);
+ return { success: true, data: result };
+ } catch (error) {
+ // Parse common errors (using short error codes for gas optimization)
+ if (error.message.includes("slip")) {
+ return {
+ success: false,
+ error: "SLIPPAGE_EXCEEDED",
+ message: "Price moved unfavorably. Try increasing slippage tolerance."
+ };
+ }
 
-    if (error.message.includes("!router")) {
-      return {
-        success: false,
-        error: "DIRECT_FPMM_ACCESS",
-        message: "Cannot trade directly with FPMM. Use Router contract."
-      };
-    }
+ if (error.message.includes("!router")) {
+ return {
+ success: false,
+ error: "DIRECT_FPMM_ACCESS",
+ message: "Cannot trade directly with FPMM. Use Router contract."
+ };
+ }
 
-    if (error.message.includes("locked")) {
-      return {
-        success: false,
-        error: "LP_LOCKED",
-        message: "LP withdrawals are locked until market resolution."
-      };
-    }
+ if (error.message.includes("locked")) {
+ return {
+ success: false,
+ error: "LP_LOCKED",
+ message: "LP withdrawals are locked until market resolution."
+ };
+ }
 
-    if (error.message.includes("resolved")) {
-      return {
-        success: false,
-        error: "MARKET_RESOLVED",
-        message: "Cannot trade on resolved market. Claim winnings instead."
-      };
-    }
+ if (error.message.includes("resolved")) {
+ return {
+ success: false,
+ error: "MARKET_RESOLVED",
+ message: "Cannot trade on resolved market. Claim winnings instead."
+ };
+ }
 
-    if (error.message.includes("init")) {
-      return {
-        success: false,
-        error: "ALREADY_INITIALIZED",
-        message: "Contract already initialized."
-      };
-    }
+ if (error.message.includes("init")) {
+ return {
+ success: false,
+ error: "ALREADY_INITIALIZED",
+ message: "Contract already initialized."
+ };
+ }
 
-    if (error.message.includes("outcomes")) {
-      return {
-        success: false,
-        error: "INVALID_OUTCOME_COUNT",
-        message: "Invalid outcome count. Must be 2-3 outcomes."
-      };
-    }
+ if (error.message.includes("outcomes")) {
+ return {
+ success: false,
+ error: "INVALID_OUTCOME_COUNT",
+ message: "Invalid outcome count. Must be 2-3 outcomes."
+ };
+ }
 
-    return {
-      success: false,
-      error: "UNKNOWN_ERROR",
-      message: error.message
-    };
-  }
+ return {
+ success: false,
+ error: "UNKNOWN_ERROR",
+ message: error.message
+ };
+ }
 }
 ```
 
@@ -698,39 +698,39 @@ async safeContractCall(contractMethod, ...args) {
 ```javascript
 // Batch multiple operations when possible
 async batchOperations(operations) {
-  const multicall = new ethers.Contract(MULTICALL_ADDRESS, MULTICALL_ABI, signer);
-  
-  const calls = operations.map(op => ({
-    target: op.contract.address,
-    callData: op.contract.interface.encodeFunctionData(op.method, op.args)
-  }));
-  
-  const results = await multicall.aggregate(calls);
-  return results;
+ const multicall = new ethers.Contract(MULTICALL_ADDRESS, MULTICALL_ABI, signer);
+ 
+ const calls = operations.map(op => ({
+ target: op.contract.address,
+ callData: op.contract.interface.encodeFunctionData(op.method, op.args)
+ }));
+ 
+ const results = await multicall.aggregate(calls);
+ return results;
 }
 
 // Use gasLimit estimation
 async estimateGasForTrade(conditionId, outcomeIndex, amount) {
-  try {
-    const gasEstimate = await router.estimateGas.buyOutcome(
-      conditionId,
-      outcomeIndex,
-      ethers.parseUnits(amount, 6),
-      0
-    );
+ try {
+ const gasEstimate = await router.estimateGas.buyOutcome(
+ conditionId,
+ outcomeIndex,
+ ethers.parseUnits(amount, 6),
+ 0
+ );
 
-    // Add 20% buffer
-    return gasEstimate * 120n / 100n;
-  } catch (error) {
-    // Fallback gas limits based on outcome count
-    const market = await factory.getMarket(conditionId);
-    const gasLimits = {
-      2: 200000n,  // Binary
-      3: 280000n   // 3-outcome
-    };
+ // Add 20% buffer
+ return gasEstimate * 120n / 100n;
+ } catch (error) {
+ // Fallback gas limits based on outcome count
+ const market = await factory.getMarket(conditionId);
+ const gasLimits = {
+ 2: 200000n, // Binary
+ 3: 280000n // 3-outcome
+ };
 
-    return gasLimits[Number(market.outcomeCount)] || 250000n;
-  }
+ return gasLimits[Number(market.outcomeCount)] || 250000n;
+ }
 }
 ```
 
@@ -752,8 +752,8 @@ npx hardhat compile
 npx hardhat test
 
 # Deploy locally
-npx hardhat node  # Terminal 1
-npx hardhat run scripts/deploy.js --network localhost  # Terminal 2
+npx hardhat node # Terminal 1
+npx hardhat run scripts/deploy.js --network localhost # Terminal 2
 ```
 
 ### 2. Integration Testing
@@ -762,22 +762,22 @@ npx hardhat run scripts/deploy.js --network localhost  # Terminal 2
 const { ComprehensiveE2ETest } = require('./scripts/comprehensive-e2e-test.js');
 
 async function runIntegrationTests() {
-  const test = new ComprehensiveE2ETest();
-  const results = await test.run();
-  
-  console.log(`Success Rate: ${results.summary.successRate}`);
-  console.log(`Total Gas Used: ${results.summary.totalGasUsed}`);
-  console.log(`Errors: ${results.summary.totalErrors}`);
-  
-  return results;
+ const test = new ComprehensiveE2ETest();
+ const results = await test.run();
+ 
+ console.log(`Success Rate: ${results.summary.successRate}`);
+ console.log(`Total Gas Used: ${results.summary.totalGasUsed}`);
+ console.log(`Errors: ${results.summary.totalErrors}`);
+ 
+ return results;
 }
 ```
 
 ### 3. Testnet Deployment
 ```bash
 # Setup environment
-echo "SEPOLIA_RPC_URL=https://sepolia.infura.io/v3/YOUR_KEY" > .env
-echo "PRIVATE_KEY=your_private_key" >> .env
+echo "SEPOLIA_RPC_URL=https://sepolia.infura.io/v3/YOUR_KEY" >.env
+echo "PRIVATE_KEY=your_private_key" >>.env
 
 # Deploy to Sepolia
 npx hardhat run scripts/deploy-sepolia.js --network sepolia
@@ -811,20 +811,20 @@ const fpmmImpl = await FPMMImpl.deploy();
 // 3. Deploy MarketFactory (with FPMM implementation)
 const Factory = await ethers.getContractFactory("MarketFactory");
 const factory = await Factory.deploy(
-  ct.address,
-  collateralToken.address,
-  admin.address,
-  fpmmImpl.address  // FPMM implementation for cloning
+ ct.address,
+ collateralToken.address,
+ admin.address,
+ fpmmImpl.address // FPMM implementation for cloning
 );
 
 // 4. Deploy PredictionMarketRouter
 const Router = await ethers.getContractFactory("PredictionMarketRouter");
 const router = await Router.deploy(
-  ct.address,
-  collateralToken.address,
-  factory.address,
-  treasury.address,
-  admin.address
+ ct.address,
+ collateralToken.address,
+ factory.address,
+ treasury.address,
+ admin.address
 );
 
 // 5. Configure Factory with Router address
@@ -841,28 +841,28 @@ await factory.addMarketCreator(creator.address);
 ### 3. Post-deployment Verification
 ```javascript
 async function verifyDeployment(addresses) {
-  const router = new ethers.Contract(addresses.router, RouterABI, provider);
-  const factory = new ethers.Contract(addresses.factory, FactoryABI, provider);
-  
-  // Verify configuration
-  const routerInFactory = await factory.router();
-  const protocolFee = await router.PROTOCOL_FEE_BPS();
-  const treasury = await router.protocolTreasury();
-  
-  console.log("Router in Factory:", routerInFactory === addresses.router);
-  console.log("Protocol Fee:", protocolFee, "BPS (should be 30)");
-  console.log("Treasury:", treasury);
-  
-  // Test market creation
-  const testMarket = await factory.createMarket(
-    "Test Market",
-    ["YES", "NO"],
-    Math.floor(Date.now() / 1000) + 86400,
-    ethers.parseUnits("1000", 6),
-    [5000, 5000]
-  );
-  
-  console.log("Test market created:", testMarket.hash);
+ const router = new ethers.Contract(addresses.router, RouterABI, provider);
+ const factory = new ethers.Contract(addresses.factory, FactoryABI, provider);
+ 
+ // Verify configuration
+ const routerInFactory = await factory.router();
+ const protocolFee = await router.PROTOCOL_FEE_BPS();
+ const treasury = await router.protocolTreasury();
+ 
+ console.log("Router in Factory:", routerInFactory === addresses.router);
+ console.log("Protocol Fee:", protocolFee, "BPS (should be 30)");
+ console.log("Treasury:", treasury);
+ 
+ // Test market creation
+ const testMarket = await factory.createMarket(
+ "Test Market",
+ ["YES", "NO"],
+ Math.floor(Date.now() / 1000) + 86400,
+ ethers.parseUnits("1000", 6),
+ [5000, 5000]
+ );
+ 
+ console.log("Test market created:", testMarket.hash);
 }
 ```
 
@@ -872,11 +872,11 @@ async function verifyDeployment(addresses) {
 
 ### 1. Fee Calculation Errors
 ```javascript
-// ❌ WRONG: Forgetting protocol fee
+// WRONG: Forgetting protocol fee
 const tradeAmount = ethers.parseUnits("100", 6);
 await collateral.approve(router.address, tradeAmount); // Will fail!
 
-// ✅ CORRECT: Include protocol fee
+// CORRECT: Include protocol fee
 const tradeAmount = ethers.parseUnits("100", 6);
 const protocolFee = tradeAmount * 30n / 10000n; // 0.3%
 const totalRequired = tradeAmount + protocolFee;
@@ -885,53 +885,53 @@ await collateral.approve(router.address, totalRequired);
 
 ### 2. Direct FPMM Access
 ```javascript
-// ❌ WRONG: Calling FPMM directly
+// WRONG: Calling FPMM directly
 await fpmm.swap(0, 1, amount, 0); // Will revert with "Only router can call swap"
 
-// ✅ CORRECT: Use Router
+// CORRECT: Use Router
 await router.buyOutcome(conditionId, 1, amount, minTokens);
 ```
 
 ### 3. LP Withdrawal Timing
 ```javascript
-// ❌ WRONG: Not checking withdrawal lock
+// WRONG: Not checking withdrawal lock
 await fpmm.removeLiquidity(lpTokens, [0, 0]); // May fail if market ended
 
-// ✅ CORRECT: Check status first
+// CORRECT: Check status first
 const status = await checkLPWithdrawalStatus(conditionId);
 if (!status.canWithdraw) {
-  throw new Error(status.message);
+ throw new Error(status.message);
 }
 await fpmm.removeLiquidity(lpTokens, [0, 0]);
 ```
 
 ### 4. Position ID Calculation
 ```javascript
-// ❌ WRONG: Manual calculation
+// WRONG: Manual calculation
 const positionId = ethers.keccak256(conditionId + outcomeIndex); // Incorrect
 
-// ✅ CORRECT: Use ConditionalTokens methods
+// CORRECT: Use ConditionalTokens methods
 const collectionId = await conditionalTokens.getCollectionId(
-  ethers.ZeroHash,
-  conditionId,
-  1 << outcomeIndex
+ ethers.ZeroHash,
+ conditionId,
+ 1 << outcomeIndex
 );
 const positionId = await conditionalTokens.getPositionId(collateralToken, collectionId);
 ```
 
 ### 5. Event Parsing
 ```javascript
-// ❌ WRONG: Assuming event structure
+// WRONG: Assuming event structure
 const event = receipt.logs[0]; // May not be the right event
 
-// ✅ CORRECT: Parse events properly
+// CORRECT: Parse events properly
 const event = receipt.logs.find(log => {
-  try {
-    const parsed = router.interface.parseLog(log);
-    return parsed.name === 'OutcomePurchased';
-  } catch {
-    return false;
-  }
+ try {
+ const parsed = router.interface.parseLog(log);
+ return parsed.name === 'OutcomePurchased';
+ } catch {
+ return false;
+ }
 });
 ```
 
@@ -1025,12 +1025,12 @@ const event = receipt.logs.find(log => {
 - Claim Winnings: 60k-90k gas
 
 ### Security Features
-- ✅ Router-only FPMM access (prevents fee bypass)
-- ✅ LP withdrawal lock during resolution
-- ✅ Initialization protection
-- ✅ Slippage protection on all trades
-- ✅ Two-level pause mechanism
-- ✅ ReentrancyGuard on all state changes
+- Router-only FPMM access (prevents fee bypass)
+- LP withdrawal lock during resolution
+- Initialization protection
+- Slippage protection on all trades
+- Two-level pause mechanism
+- ReentrancyGuard on all state changes
 
 ---
 

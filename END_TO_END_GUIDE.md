@@ -37,7 +37,7 @@ npx hardhat run scripts/deploy.js --network localhost
 **Expected Output:**
 ```
 ============================================================
-🚀 HYPERLIQUID TESTNET DEPLOYMENT
+ HYPERLIQUID TESTNET DEPLOYMENT
 ============================================================
 
 Network: localhost
@@ -45,26 +45,26 @@ Chain ID: 31337
 Deployer: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
 Balance: 10000.0 ETH
 
-📦 [1/6] Deploying Mock USDC...
-✅ Mock USDC: 0x5FbDB2315678afecb367f032d93F642f64180aa3
-   💰 Minted 1,000,000 USDC to deployer
+ [1/6] Deploying Mock USDC...
+ Mock USDC: 0x5FbDB2315678afecb367f032d93F642f64180aa3
+ Minted 1,000,000 USDC to deployer
 
-📦 [2/6] Deploying Mock ConditionalTokens...
-✅ Mock ConditionalTokens: 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+ [2/6] Deploying Mock ConditionalTokens...
+ Mock ConditionalTokens: 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
 
-📦 [3/6] Deploying FPMM Implementation...
-✅ FPMM Implementation: 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
+ [3/6] Deploying FPMM Implementation...
+ FPMM Implementation: 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
 
-📦 [4/6] Deploying MarketFactory...
-✅ MarketFactory: 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9
+ [4/6] Deploying MarketFactory...
+ MarketFactory: 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9
 
-📦 [5/6] Deploying PredictionMarketRouter...
-✅ PredictionMarketRouter: 0x5FC8d32690cc91D4c39d9d3abcBD16989F875707
+ [5/6] Deploying PredictionMarketRouter...
+ PredictionMarketRouter: 0x5FC8d32690cc91D4c39d9d3abcBD16989F875707
 
-🔗 [6/6] Connecting Router to Factory...
-✅ Router connected to Factory
+ [6/6] Connecting Router to Factory...
+ Router connected to Factory
 
-💾 Deployment info saved to deployment-info.json
+ Deployment info saved to deployment-info.json
 ```
 
 **Note:** The deploy script automatically mints 1,000,000 USDC to the deployer, so you don't need a separate minting step!
@@ -76,11 +76,11 @@ The deploy script creates `deployment-info.json`. Create a simplified `addresses
 ```bash
 cat > addresses.json << 'EOF'
 {
-  "conditionalTokens": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
-  "collateral": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-  "fpmmImplementation": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
-  "factory": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
-  "router": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707"
+ "conditionalTokens": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+ "collateral": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+ "fpmmImplementation": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+ "factory": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+ "router": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707"
 }
 EOF
 ```
@@ -109,7 +109,7 @@ npx hardhat run scripts/add-creator.js --network localhost
 
 **Expected Output:**
 ```
-✅ Added 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 as market creator
+ Added 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 as market creator
 ```
 
 ---
@@ -123,7 +123,7 @@ npx hardhat run scripts/create-market.js --network localhost
 **Expected Output:**
 ```
 Approving USDC for factory...
-✓ USDC approved
+ USDC approved
 
 Creating market...
 Question: Will Bitcoin reach $100k by end of 2025?
@@ -132,7 +132,7 @@ End Time: 2026-11-23T...
 Initial Liquidity: 10000.0 USDC
 Initial Odds: [ '50%', '50%' ]
 
-✓ Market Created!
+ Market Created!
 Condition ID: 0x400b25a6e2c2182bc89ef21f94c57278ab88dbfefeaf7aa5e36d658f9245555d
 FPMM Address: 0xb0279Db6a2F1E01fbC8483FCCef0Be2bC6299cC3
 
@@ -148,13 +148,13 @@ cat market.json
 **Expected:**
 ```json
 {
-  "conditionId": "0x400b25a6e2c2182bc89ef21f94c57278ab88dbfefeaf7aa5e36d658f9245555d",
-  "fpmm": "0xb0279Db6a2F1E01fbC8483FCCef0Be2bC6299cC3",
-  "question": "Will Bitcoin reach $100k by end of 2025?",
-  "outcomes": [
-    "YES",
-    "NO"
-  ]
+ "conditionId": "0x400b25a6e2c2182bc89ef21f94c57278ab88dbfefeaf7aa5e36d658f9245555d",
+ "fpmm": "0xb0279Db6a2F1E01fbC8483FCCef0Be2bC6299cC3",
+ "question": "Will Bitcoin reach $100k by end of 2025?",
+ "outcomes": [
+ "YES",
+ "NO"
+ ]
 }
 ```
 
@@ -170,7 +170,7 @@ Balance Verification
 ============================================================
 Account: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
 
-💵 USDC Balance: 990000.0
+ USDC Balance: 990000.0
 
 ============================================================
 Market Details
@@ -178,15 +178,15 @@ Market Details
 Question: Will Bitcoin reach $100k by end of 2025?
 Resolved: false
 
-🪙 LP Token Balance: 10000.0
+ LP Token Balance: 10000.0
 
-📊 Pool Reserves:
-  YES: 10000.0
-  NO: 10000.0
+ Pool Reserves:
+ YES: 10000.0
+ NO: 10000.0
 
-💰 Current Prices:
-  YES: 50.00%
-  NO: 50.00%
+ Current Prices:
+ YES: 50.00%
+ NO: 50.00%
 
 ============================================================
 ```
@@ -211,11 +211,11 @@ Protocol Fee (0.3%): 3.0 USDC
 Total Cost: 1003.0 USDC
 
 Approving USDC...
-✓ Approved
+ Approved
 
 Executing trade...
 
-✓ Trade Successful!
+ Trade Successful!
 Transaction Hash: 0x...
 ```
 
@@ -229,11 +229,11 @@ npx hardhat run scripts/verify-balances.js --network localhost
 - USDC Balance: **988997.0** (spent 1,003 USDC including fee)
 - LP Token Balance: 10000.0 (unchanged - we didn't add liquidity)
 - Pool Reserves changed:
-  - YES: **8166.666666** (less YES tokens available)
-  - NO: **11000.0** (more NO tokens)
+ - YES: **8166.666666** (less YES tokens available)
+ - NO: **11000.0** (more NO tokens)
 - Prices shifted:
-  - YES: **45.45%** (price went DOWN because supply increased)
-  - NO: **54.55%** (price went UP because supply decreased)
+ - YES: **45.45%** (price went DOWN because supply increased)
+ - NO: **54.55%** (price went UP because supply decreased)
 
 ---
 
@@ -248,7 +248,7 @@ npx hardhat run scripts/time-travel.js --network localhost
 **Expected Output:**
 ```
 Fast forwarding time by 31622400 seconds (~1 year + 1 day)...
-✓ Time traveled successfully!
+ Time traveled successfully!
 Current timestamp: 2026-11-24T...
 ```
 
@@ -266,7 +266,7 @@ Resolving market...
 Question: Will Bitcoin reach $100k by end of 2025?
 Winning Outcome: YES
 
-✓ Market Resolved!
+ Market Resolved!
 Transaction Hash: 0x...
 ```
 
@@ -292,7 +292,7 @@ USDC Balance Before: 988997.0
 
 Claiming winnings...
 
-✓ Winnings Claimed!
+ Winnings Claimed!
 USDC Balance After: 990830.333334
 USDC Received: 1833.333334
 Transaction Hash: 0x...
@@ -333,14 +333,14 @@ npx hardhat run scripts/verify-balances.js --network localhost
 
 All scripts are in the `scripts/` directory and tested:
 
-- **scripts/deploy.js** - Deploy all contracts ✅
-- **scripts/add-creator.js** - Add market creator ✅
-- **scripts/create-market.js** - Create prediction market ✅
-- **scripts/buy-outcome.js** - Buy outcome tokens (place bet) ✅
-- **scripts/time-travel.js** - Fast forward time (testing only) ✅
-- **scripts/resolve-market.js** - Resolve market with winner ✅
-- **scripts/claim-winnings.js** - Claim winning tokens ✅
-- **scripts/verify-balances.js** - Check all balances ✅
+- **scripts/deploy.js** - Deploy all contracts 
+- **scripts/add-creator.js** - Add market creator 
+- **scripts/create-market.js** - Create prediction market 
+- **scripts/buy-outcome.js** - Buy outcome tokens (place bet) 
+- **scripts/time-travel.js** - Fast forward time (testing only) 
+- **scripts/resolve-market.js** - Resolve market with winner 
+- **scripts/claim-winnings.js** - Claim winning tokens 
+- **scripts/verify-balances.js** - Check all balances 
 
 ---
 

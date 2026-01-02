@@ -7,15 +7,15 @@ This guide provides a complete, mathematically verified testing flow for the Pre
 ## Overview
 
 This testing suite includes:
-- ✅ **2 Markets** (Binary and 3-outcome)
-- ✅ **5 Accounts** (Deployer + 4 traders)
-- ✅ **9 Trades** across both markets
-- ✅ **Pool State Verification** after each trade
-- ✅ **K-Constant Verification** (FPMM invariant)
-- ✅ **Price Sum Verification** (must equal 100%)
-- ✅ **Liquidity Removal** after market end
-- ✅ **Market Resolution** with winners
-- ✅ **Winnings Distribution** verification
+- **2 Markets** (Binary and 3-outcome)
+- **5 Accounts** (Deployer + 4 traders)
+- **9 Trades** across both markets
+- **Pool State Verification** after each trade
+- **K-Constant Verification** (FPMM invariant)
+- **Price Sum Verification** (must equal 100%)
+- **Liquidity Removal** after market end
+- **Market Resolution** with winners
+- **Winnings Distribution** verification
 
 ---
 
@@ -41,8 +41,8 @@ This testing suite includes:
 - **Initial Liquidity:** 50,000 USDC
 - **Initial Odds:** 60% / 40%
 - **Initial Reserves:**
-  - YES: ~22,360 tokens
-  - NO: ~33,540 tokens
+ - YES: ~22,360 tokens
+ - NO: ~33,540 tokens
 
 ### Market 2: Three-way Market
 - **Question:** "Who will win the championship?"
@@ -50,9 +50,9 @@ This testing suite includes:
 - **Initial Liquidity:** 60,000 USDC
 - **Initial Odds:** 50% / 30% / 20%
 - **Initial Reserves:**
-  - TEAM_A: ~17,090 tokens
-  - TEAM_B: ~34,180 tokens
-  - TEAM_C: ~51,270 tokens
+ - TEAM_A: ~17,090 tokens
+ - TEAM_B: ~34,180 tokens
+ - TEAM_C: ~51,270 tokens
 
 ---
 
@@ -89,10 +89,10 @@ This testing suite includes:
 
 ### FPMM Invariant (K-Constant)
 
-For a market with reserves `[r1, r2, ..., rn]`:
+For a market with reserves `[r1, r2,..., rn]`:
 
 ```
-K = r1 × r2 × ... × rn
+K = r1 × r2 ×... × rn
 ```
 
 After each trade:
@@ -188,32 +188,32 @@ npx hardhat run comprehensive-testing/multi-account-trading.js --network localho
 ```
 
 **After Each Trade, Verifies:**
-- ✅ Reserves updated correctly
-- ✅ K constant maintained (r1 × r2 × ... × rn)
-- ✅ Prices recalculated correctly
-- ✅ Prices sum to 100%
-- ✅ Price ratios make sense
-- ✅ Expected output matches actual
+- Reserves updated correctly
+- K constant maintained (r1 × r2 ×... × rn)
+- Prices recalculated correctly
+- Prices sum to 100%
+- Price ratios make sense
+- Expected output matches actual
 
 **Output:** `trading-results.json` + detailed console logs
 
 **Example Console Output:**
 ```
-💰 Alice buying outcome 0 with 5000.0 USDC
-  📋 Quote: 9047.619048 tokens for 5000.0 USDC
-  💵 Protocol fee: 15.0 USDC
-  ✅ Trade executed - TX: 0x...
+ Alice buying outcome 0 with 5000.0 USDC
+ Quote: 9047.619048 tokens for 5000.0 USDC
+ Protocol fee: 15.0 USDC
+ Trade executed - TX: 0x...
 
-  🔍 Verifying pool state after Alice's trade:
-    📊 Reserves:
-      Outcome 0: 13312.38
-      Outcome 1: 38540.0
-    💰 Prices:
-      Outcome 0: 55.32%
-      Outcome 1: 44.68%
-    🔢 K constant: 512999999200
-    ✅ Prices sum to 100%: YES
-    📈 Price ratio (0:1): 1.24:1
+ Verifying pool state after Alice's trade:
+ Reserves:
+ Outcome 0: 13312.38
+ Outcome 1: 38540.0
+ Prices:
+ Outcome 0: 55.32%
+ Outcome 1: 44.68%
+ K constant: 512999999200
+ Prices sum to 100%: YES
+ Price ratio (0:1): 1.24:1
 ```
 
 #### Step 4: Time Travel
@@ -240,13 +240,13 @@ npx hardhat run comprehensive-testing/resolve-and-claim.js --network localhost
 
 **Example Console Output:**
 ```
-🎁 Alice claiming winnings for: Will ETH reach $5000 by end of year?
-  ✅ Claimed - TX: 0x...
-  💵 Amount received: 9047.619048 USDC
-  💰 New balance: 94047.619048 USDC
+ Alice claiming winnings for: Will ETH reach $5000 by end of year?
+ Claimed - TX: 0x...
+ Amount received: 9047.619048 USDC
+ New balance: 94047.619048 USDC
 
-🎁 Bob claiming winnings for: Will ETH reach $5000 by end of year?
-  ⚠️  No winnings to claim (likely held losing tokens)
+ Bob claiming winnings for: Will ETH reach $5000 by end of year?
+ No winnings to claim (likely held losing tokens)
 ```
 
 #### Step 6: Remove Liquidity
@@ -406,74 +406,74 @@ After running the full flow, these files are created in `comprehensive-testing/`
 ### addresses.json
 ```json
 {
-  "usdc": "0x...",
-  "conditionalTokens": "0x...",
-  "fpmmImplementation": "0x...",
-  "factory": "0x...",
-  "router": "0x...",
-  "accounts": {
-    "deployer": "0x...",
-    "alice": "0x...",
-    "bob": "0x...",
-    "charlie": "0x...",
-    "dave": "0x..."
-  }
+ "usdc": "0x...",
+ "conditionalTokens": "0x...",
+ "fpmmImplementation": "0x...",
+ "factory": "0x...",
+ "router": "0x...",
+ "accounts": {
+ "deployer": "0x...",
+ "alice": "0x...",
+ "bob": "0x...",
+ "charlie": "0x...",
+ "dave": "0x..."
+ }
 }
 ```
 
 ### markets.json
 ```json
 [
-  {
-    "question": "Will ETH reach $5000 by end of year?",
-    "outcomes": ["YES", "NO"],
-    "conditionId": "0x...",
-    "fpmm": "0x...",
-    "endTime": 1234567890,
-    "outcomeCount": 2
-  },
-  {
-    "question": "Who will win the championship?",
-    "outcomes": ["TEAM_A", "TEAM_B", "TEAM_C"],
-    "conditionId": "0x...",
-    "fpmm": "0x...",
-    "endTime": 1234567890,
-    "outcomeCount": 3
-  }
+ {
+ "question": "Will ETH reach $5000 by end of year?",
+ "outcomes": ["YES", "NO"],
+ "conditionId": "0x...",
+ "fpmm": "0x...",
+ "endTime": 1234567890,
+ "outcomeCount": 2
+ },
+ {
+ "question": "Who will win the championship?",
+ "outcomes": ["TEAM_A", "TEAM_B", "TEAM_C"],
+ "conditionId": "0x...",
+ "fpmm": "0x...",
+ "endTime": 1234567890,
+ "outcomeCount": 3
+ }
 ]
 ```
 
 ### trading-results.json
 ```json
 [
-  {
-    "marketIndex": 0,
-    "question": "Will ETH reach $5000 by end of year?",
-    "trades": [
-      {"trader": "Alice", "outcome": 0, "amount": "5000"},
-      {"trader": "Bob", "outcome": 1, "amount": "3000"},
-      ...
-    ]
-  },
-  ...
+ {
+ "marketIndex": 0,
+ "question": "Will ETH reach $5000 by end of year?",
+ "trades": [
+ {"trader": "Alice", "outcome": 0, "amount": "5000"},
+ {"trader": "Bob", "outcome": 1, "amount": "3000"},
+...
+ ]
+ },
+...
 ]
 ```
 
 ### resolution-results.json
 ```json
 [
-  {
-    "marketIndex": 0,
-    "question": "Will ETH reach $5000 by end of year?",
-    "winningOutcome": 0,
-    "winningOutcomeName": "YES",
-    "claims": {
-      "Alice": {"claimed": "9047619048", "balanceAfter": "94047619048"},
-      "Bob": {"claimed": "0", "balanceAfter": "97000000000"},
-      ...
-    }
-  },
-  ...
+ {
+ "marketIndex": 0,
+ "question": "Will ETH reach $5000 by end of year?",
+ "winningOutcome": 0,
+ "winningOutcomeName": "YES",
+ "claims": {
+ "Alice": {"claimed": "9047619048", "balanceAfter": "94047619048"},
+ "Bob": {"claimed": "0", "balanceAfter": "97000000000"},
+...
+ }
+ },
+...
 ]
 ```
 

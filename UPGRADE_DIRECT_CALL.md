@@ -55,10 +55,10 @@ await factory.upgradeTo(newImplAddress);
 
 ## Important Points
 
-✅ **Use implementation contract's ABI** (MarketFactory.sol)  
-✅ **Call on proxy address** (the address users interact with)  
-✅ **Only owner can upgrade**  
-✅ **Proxy delegates to implementation** - that's why it works!
+ **Use implementation contract's ABI** (MarketFactory.sol) 
+ **Call on proxy address** (the address users interact with) 
+ **Only owner can upgrade** 
+ **Proxy delegates to implementation** - that's why it works!
 
 ## Your Proxy Addresses
 

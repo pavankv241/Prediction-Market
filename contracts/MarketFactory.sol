@@ -38,6 +38,7 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
         address creator;
         uint256 winningOutcome;
         bytes32 oracleType;
+        uint256 resolutionTime; // Timestamp when market was resolved (for challenge window)
     }
 
     // Separate storage for strings and bytes
@@ -164,7 +165,8 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
             resolved: false,
             creator: msg.sender,
             winningOutcome: 0,
-            oracleType: _oracleType
+            oracleType: _oracleType,
+            resolutionTime: 0
         });
 
         marketQuestions[conditionId] = question;
@@ -254,6 +256,7 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
 
         market.resolved = true;
         market.winningOutcome = winningOutcome;
+        market.resolutionTime = block.timestamp;
 
         emit MarketResolved(conditionId, winningOutcome);
     }

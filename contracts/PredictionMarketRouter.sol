@@ -39,11 +39,16 @@ interface IFPMM {
     function removeLiquidity(uint256 lpTokenAmount, uint256[] calldata minAmounts) external returns (uint256[] memory);
 }
 
+interface IChallengeModule {
+    function canClaimWinnings(bytes32 conditionId) external view returns (bool canClaim, string memory reason);
+}
+
 contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGuardUpgradeable, OwnableUpgradeable, PausableUpgradeable, IERC1155Receiver {
     // Dependencies (non-immutable in upgradeable contracts)
     IConditionalTokens public conditionalTokens;
     IERC20 public collateralToken;
     IMarketFactory public factory;
+    IChallengeModule public challengeModule; // Optional challenge module
 
     // Fee configuration
     uint256 private constant PROTOCOL_FEE_BPS = 30; // 0.3%
@@ -739,8 +744,14 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
         IMarketFactory.Market memory market = factory.getMarket(conditionId);
         require(market.resolved, "!resolved");
 
+        // Check challenge window if challenge module is deployed
+        if (address(challengeModule) != address(0)) {
+            (bool canClaim, string memory reason) = challengeModule.canClaimWinnings(conditionId);
+            require(canClaim, reason);
+        }
+
         uint256[] memory indexSets = _createPartition(market.outcomeCount);
-        
+
         for (uint256 i; i < indexSets.length; ) {
             uint256 positionId = CTHelpers.positionIdFor(collateralToken, conditionId, i);
             uint256 userBalance = conditionalTokens.balanceOf(msg.sender, positionId);
@@ -822,6 +833,11 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
     function setAdmin(address newAdmin) external onlyOwner {
         require(newAdmin != address(0), "0addr");
         _transferOwnership(newAdmin);
+    }
+
+    /// @notice Set challenge module address (optional, can be address(0) to disable)
+    function setChallengeModule(address _challengeModule) external onlyOwner {
+        challengeModule = IChallengeModule(_challengeModule);
     }
 
     // IERC1155Receiver implementation

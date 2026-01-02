@@ -39,26 +39,26 @@ The test script performs the following checks:
 ### 1. **Buy Quote Tests**
 - Tests `getBuyQuote()` with multiple amounts (10, 50, 100, 500 USDC)
 - Verifies all returned values:
-  - Current price
-  - After purchase price
-  - Shares received
-  - Average price per share
-  - Max profit
-  - Max payout
-  - Protocol fee
-  - Total cost
+ - Current price
+ - After purchase price
+ - Shares received
+ - Average price per share
+ - Max profit
+ - Max payout
+ - Protocol fee
+ - Total cost
 - Compares results with `getExpectedOutput()` for accuracy
 
 ### 2. **Sell Quote Tests** (Binary markets only)
 - Tests `getSellQuote()` with multiple share amounts
 - Verifies all returned values:
-  - Current price
-  - After sell price
-  - Shares to sell
-  - Average price per share
-  - Collateral received (before fee)
-  - Protocol fee
-  - Net collateral (after fee)
+ - Current price
+ - After sell price
+ - Shares to sell
+ - Average price per share
+ - Collateral received (before fee)
+ - Protocol fee
+ - Net collateral (after fee)
 - Compares results with `getExpectedInput()` for accuracy
 
 ### 3. **Price Impact Analysis**
@@ -90,9 +90,9 @@ const router = Router.attach(addresses.router);
 // Test buy quote
 const collateralAmount = ethers.parseUnits("100", 6); // 100 USDC
 const quote = await router.getBuyQuote(
-  marketInfo.conditionId,
-  0, // outcomeIndex (0 = YES)
-  collateralAmount
+ marketInfo.conditionId,
+ 0, // outcomeIndex (0 = YES)
+ collateralAmount
 );
 
 console.log("Current Price:", quote.currentPrice.toString(), "bps");
@@ -107,9 +107,9 @@ console.log("Total Cost:", ethers.formatUnits(quote.totalCost, 6), "USDC");
 // Test sell quote (for binary markets)
 const sharesToSell = ethers.parseUnits("50", 6);
 const sellQuote = await router.getSellQuote(
-  marketInfo.conditionId,
-  0, // outcomeIndex
-  sharesToSell
+ marketInfo.conditionId,
+ 0, // outcomeIndex
+ sharesToSell
 );
 
 console.log("Current Price:", sellQuote.currentPrice.toString(), "bps");
@@ -122,33 +122,33 @@ console.log("Net Collateral:", ethers.formatUnits(sellQuote.netCollateral, 6), "
 ### Buy Quote Structure
 ```solidity
 struct BuyQuote {
-    uint256 currentPrice;      // Basis points (0-10000, where 10000 = 100%)
-    uint256 afterPurchasePrice; // Basis points
-    uint256 shares;            // Outcome tokens received
-    uint256 avgPrice;          // Basis points (cost per share)
-    uint256 maxProfit;         // USDC (if outcome wins)
-    uint256 maxPayout;         // USDC (if outcome wins)
-    uint256 protocolFee;       // USDC (0.3% of collateral)
-    uint256 totalCost;         // USDC (collateral + fee)
+ uint256 currentPrice; // Basis points (0-10000, where 10000 = 100%)
+ uint256 afterPurchasePrice; // Basis points
+ uint256 shares; // Outcome tokens received
+ uint256 avgPrice; // Basis points (cost per share)
+ uint256 maxProfit; // USDC (if outcome wins)
+ uint256 maxPayout; // USDC (if outcome wins)
+ uint256 protocolFee; // USDC (0.3% of collateral)
+ uint256 totalCost; // USDC (collateral + fee)
 }
 ```
 
 ### Sell Quote Structure
 ```solidity
 struct SellQuote {
-    uint256 currentPrice;      // Basis points
-    uint256 afterSellPrice;    // Basis points
-    uint256 shares;            // Tokens being sold
-    uint256 avgPrice;          // Basis points (collateral per share)
-    uint256 collateralReceived; // USDC (before fee)
-    uint256 protocolFee;       // USDC (0.3% of collateral received)
-    uint256 netCollateral;      // USDC (after fee)
+ uint256 currentPrice; // Basis points
+ uint256 afterSellPrice; // Basis points
+ uint256 shares; // Tokens being sold
+ uint256 avgPrice; // Basis points (collateral per share)
+ uint256 collateralReceived; // USDC (before fee)
+ uint256 protocolFee; // USDC (0.3% of collateral received)
+ uint256 netCollateral; // USDC (after fee)
 }
 ```
 
 ## Verification Checklist
 
-✅ **Buy Quote Verification:**
+ **Buy Quote Verification:**
 - [ ] `shares` matches `getExpectedOutput().expectedOutcome`
 - [ ] `protocolFee` matches `getExpectedOutput().protocolFee`
 - [ ] `totalCost` = `collateralAmount + protocolFee`
@@ -157,7 +157,7 @@ struct SellQuote {
 - [ ] `afterPurchasePrice` > `currentPrice` (when buying increases demand)
 - [ ] `avgPrice` = `(collateralAmount * 10000) / shares`
 
-✅ **Sell Quote Verification:**
+ **Sell Quote Verification:**
 - [ ] `netCollateral` matches `getExpectedInput().expectedCollateral`
 - [ ] `protocolFee` matches `getExpectedInput().protocolFee`
 - [ ] `netCollateral` = `collateralReceived - protocolFee`

@@ -158,10 +158,50 @@ async function main() {
     console.log();
 
     // Step 9: Register SEDAResolutionModule with MarketFactory
-    console.log("[9/9] Registering SEDA Module with Factory...");
+    console.log("[9/11] Registering SEDA Module with Factory...");
     const registerTx = await factory.setResolutionModule(deployedContracts.sedaModule, true, { gasLimit: 100000 });
     await registerTx.wait();
     console.log("[OK] SEDA Module registered");
+    console.log();
+
+    // Step 10: Deploy ChallengeModule (UUPS Upgradeable Proxy)
+    console.log("[10/10] Deploying Challenge Module (UUPS Proxy)...");
+    const ChallengeModule = await hre.ethers.getContractFactory("ChallengeModule");
+    
+    // Default values: 30 minutes window, $100 USDC stake
+    const CHALLENGE_WINDOW = 30 * 60; // 30 minutes in seconds
+    const CHALLENGE_STAKE = 100 * 1e6; // $100 USDC (6 decimals)
+    
+    // Use same treasury as Router for slashed stakes
+    const routerContract = await hre.ethers.getContractAt("PredictionMarketRouter", deployedContracts.router);
+    const protocolTreasury = await routerContract.protocolTreasury();
+    
+    const challengeModule = await upgrades.deployProxy(
+      ChallengeModule,
+      [
+        deployedContracts.factory,
+        deployedContracts.usdc,
+        deployer.address, // admin
+        protocolTreasury,  // treasury (for slashed stakes)
+        CHALLENGE_WINDOW,
+        CHALLENGE_STAKE
+      ],
+      { 
+        kind: 'uups',
+        initializer: 'initialize',
+        timeout: 0
+      }
+    );
+    await challengeModule.waitForDeployment();
+    deployedContracts.challengeModule = await challengeModule.getAddress();
+    console.log("[OK] Challenge Module Proxy:", deployedContracts.challengeModule);
+    console.log();
+
+    // Step 11: Connect ChallengeModule to Router
+    console.log("[11/11] Connecting Challenge Module to Router...");
+    const setChallengeModuleTx = await router.setChallengeModule(deployedContracts.challengeModule, { gasLimit: 100000 });
+    await setChallengeModuleTx.wait();
+    console.log("[OK] Challenge Module connected to Router");
     console.log();
 
     // Summary
@@ -177,6 +217,7 @@ async function main() {
     console.log("  PredictionMarketRouter: ", deployedContracts.router);
     console.log("  SEDA Prover:            ", deployedContracts.sedaCore);
     console.log("  SEDA Resolution Module: ", deployedContracts.sedaModule);
+    console.log("  Challenge Module:       ", deployedContracts.challengeModule);
     console.log();
 
     // Save deployment info
@@ -205,7 +246,8 @@ async function main() {
         factory: deployedContracts.factory,
         router: deployedContracts.router,
         sedaCore: deployedContracts.sedaCore,
-        sedaModule: deployedContracts.sedaModule
+        sedaModule: deployedContracts.sedaModule,
+        challengeModule: deployedContracts.challengeModule
       }, null, 2)
     );
 

@@ -1,29 +1,29 @@
 # **Prediction Market Protocol - Technical Specification**
 
-**Version:** 1.0.0  
-**Status:** Production Ready  
-**Last Updated:** 2025-11-06  
-**Chain:** Hyperliquid EVM  
+**Version:** 1.0.0 
+**Status:** Production Ready 
+**Last Updated:** 2025-11-06 
+**Chain:** Hyperliquid EVM 
 **License:** MIT
 
 ---
 
 ## **Table of Contents**
 
-1. [Introduction](#1-introduction)  
-2. [Architecture Overview](#2-architecture-overview)  
+1. [Introduction](#1-introduction) 
+2. [Architecture Overview](#2-architecture-overview) 
 3. [Contract Specifications](#3-contract-specifications)
-   * 3.1 [ConditionalTokens](#31-conditionaltokens)
-   * 3.2 [FixedProductMarketMaker](#32-fixedproductmarketmaker)
-   * 3.3 [PredictionMarketRouter](#33-predictionmarketrouter)
-   * 3.4 [MarketFactory](#34-marketfactory)
-   * 3.5 [SEDAResolutionModule](#35-sedaresolutionmodule)
-   * 3.6 [SEDA Prover Contract](#36-seda-prover-contract)
-   * 3.7 [Oracle Programs (WASM)](#37-oracle-programs-wasm)  
-4. [Mathematical Specifications](#4-mathematical-specifications)  
-5. [State Transitions](#5-state-transitions)  
-6. [Security Considerations](#6-security-considerations)  
-7. [Integration Guide](#7-integration-guide)  
+ * 3.1 [ConditionalTokens](#31-conditionaltokens)
+ * 3.2 [FixedProductMarketMaker](#32-fixedproductmarketmaker)
+ * 3.3 [PredictionMarketRouter](#33-predictionmarketrouter)
+ * 3.4 [MarketFactory](#34-marketfactory)
+ * 3.5 [SEDAResolutionModule](#35-sedaresolutionmodule)
+ * 3.6 [SEDA Prover Contract](#36-seda-prover-contract)
+ * 3.7 [Oracle Programs (WASM)](#37-oracle-programs-wasm) 
+4. [Mathematical Specifications](#4-mathematical-specifications) 
+5. [State Transitions](#5-state-transitions) 
+6. [Security Considerations](#6-security-considerations) 
+7. [Integration Guide](#7-integration-guide) 
 8. [Appendix](#8-appendix)
 
 ---
@@ -47,16 +47,16 @@ This specification defines a decentralized prediction market protocol that enabl
 
 ### **1.3 Key Features**
 
-* ✅ Automated market making with constant product formula  
-* ✅ Proportional liquidity provision with LP tokens  
-* ✅ Custom initial odds support  
-* ✅ Multi-outcome market support (up to 5 outcomes)  
-* ✅ Invalid market handling with proportional refunds  
-* ✅ Slippage protection on all trades  
-* ✅ Gas-optimized Router for one-click trading  
-* ✅ Protocol and market-level pause controls  
-* ✅ Simple upfront fee collection (0.3% to treasury)  
-* ✅ LP withdrawal lock during resolution window
+* Automated market making with constant product formula 
+* Proportional liquidity provision with LP tokens 
+* Custom initial odds support 
+* Multi-outcome market support (up to 5 outcomes) 
+* Invalid market handling with proportional refunds 
+* Slippage protection on all trades 
+* Gas-optimized Router for one-click trading 
+* Protocol and market-level pause controls 
+* Simple upfront fee collection (0.3% to treasury) 
+* LP withdrawal lock during resolution window
 
 ### **1.4 Fee Structure**
 
@@ -98,72 +98,72 @@ The protocol uses a **simple upfront fee model**:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                         USER LAYER                          │
-│  • Web/Mobile Interface                                     │
-│  • Wallet Connection (MetaMask, etc.)                       │
+│ USER LAYER │
+│ • Web/Mobile Interface │
+│ • Wallet Connection (MetaMask, etc.) │
 └────────────────────────┬────────────────────────────────────┘
-                         │
-                         ▼
+ │
+ ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                  ROUTER CONTRACT (Custom)                   │
-│  • buyOutcome() [Collects 0.3% fee → Treasury]             │
-│  • addLiquiditySimple()                                     │
-│  • claimWinnings()                                          │
-│  • Protocol pause controls                                  │
+│ ROUTER CONTRACT (Custom) │
+│ • buyOutcome() [Collects 0.3% fee → Treasury] │
+│ • addLiquiditySimple() │
+│ • claimWinnings() │
+│ • Protocol pause controls │
 └──────┬────────────────────────────┬─────────────────────────┘
-       │                            │
-       ▼                            ▼
-┌─────────────────────┐      ┌─────────────────────────┐
-│  ConditionalTokens  │      │  MarketFactory          │
-│  (Gnosis Standard)  │◄─────┤  (Custom)               │
-│                     │      │                         │
-│  • Collateral Vault │      │  • Market Creation      │
-│  • Mint/Burn Tokens │      │  • Resolution Modules   │
-│  • Redemptions      │      │  • Admin Resolution     │
-└──────┬──────────────┘      └────┬─────────▲──────────┘
-       │                          │         │
-       │                          │ deploys │ resolves
-       │                          ▼         │
-       │                   ┌──────────────────────┐
-       │                   │  FPMM (per market)   │
-       └──────────────────►│  (Custom)            │
-                           │                      │
-                           │  • Trading Pool      │
-                           │  • Reserves          │
-                           │  • Pricing (CFMM)    │
-                           │  • Router-only swap  │
-                           └──────────────────────┘
+ │ │
+ ▼ ▼
+┌─────────────────────┐ ┌─────────────────────────┐
+│ ConditionalTokens │ │ MarketFactory │
+│ (Gnosis Standard) │◄─────┤ (Custom) │
+│ │ │ │
+│ • Collateral Vault │ │ • Market Creation │
+│ • Mint/Burn Tokens │ │ • Resolution Modules │
+│ • Redemptions │ │ • Admin Resolution │
+└──────┬──────────────┘ └────┬─────────▲──────────┘
+ │ │ │
+ │ │ deploys │ resolves
+ │ ▼ │
+ │ ┌──────────────────────┐
+ │ │ FPMM (per market) │
+ └──────────────────►│ (Custom) │
+ │ │
+ │ • Trading Pool │
+ │ • Reserves │
+ │ • Pricing (CFMM) │
+ │ • Router-only swap │
+ └──────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────┐
-│                      SEDA ORACLE LAYER                      │
+│ SEDA ORACLE LAYER │
 └─────────────────────────────────────────────────────────────┘
-                           │
-      ┌────────────────────┼────────────────────┐
-      │                    │                    │
-      ▼                    ▼                    ▼
-┌──────────────┐  ┌────────────────┐  ┌──────────────────┐
-│SEDA Prover   │  │SEDA Resolution │  │Oracle Programs   │
-│Contract      │◄─┤Module          │  │(WASM/Rust)       │
-│              │  │                │  │                  │
-│• postRequest │  │• Request       │  │• Hockey Oracle   │
-│• getResult   │  │• Fulfill       │  │• Football Oracle │
-│• Store Data  │  │• Fallback      │  │• Basketball...   │
-└──────┬───────┘  └───────▲────────┘  └───────▲──────────┘
-       │                  │                   │
-       │                  │ calls             │ registered
-       │                  │                   │
-       └──────────────────┴───────────────────┘
-                          │
-                          ▼
-              ┌───────────────────────┐
-              │  SEDA Network         │
-              │  (Off-Chain)          │
-              │                       │
-              │  • Overlay Network    │
-              │  • Solver Network     │
-              │  • SEDA Chain         │
-              │  • Validators         │
-              └───────────────────────┘
+ │
+ ┌────────────────────┼────────────────────┐
+ │ │ │
+ ▼ ▼ ▼
+┌──────────────┐ ┌────────────────┐ ┌──────────────────┐
+│SEDA Prover │ │SEDA Resolution │ │Oracle Programs │
+│Contract │◄─┤Module │ │(WASM/Rust) │
+│ │ │ │ │ │
+│• postRequest │ │• Request │ │• Hockey Oracle │
+│• getResult │ │• Fulfill │ │• Football Oracle │
+│• Store Data │ │• Fallback │ │• Basketball... │
+└──────┬───────┘ └───────▲────────┘ └───────▲──────────┘
+ │ │ │
+ │ │ calls │ registered
+ │ │ │
+ └──────────────────┴───────────────────┘
+ │
+ ▼
+ ┌───────────────────────┐
+ │ SEDA Network │
+ │ (Off-Chain) │
+ │ │
+ │ • Overlay Network │
+ │ • Solver Network │
+ │ • SEDA Chain │
+ │ • Validators │
+ └───────────────────────┘
 ```
 
 ### **2.2 Contract Roles**
@@ -185,15 +185,15 @@ The protocol uses a **simple upfront fee model**:
 ```solidity
 // ConditionalTokens generates conditionId
 bytes32 conditionId = keccak256(abi.encodePacked(
-    oracle,        // MarketFactory address
-    questionId,    // Unique question hash
-    outcomeCount   // Number of outcomes
+ oracle, // MarketFactory address
+ questionId, // Unique question hash
+ outcomeCount // Number of outcomes
 ));
 
 // This conditionId is used everywhere:
 // - Factory: markets[conditionId]
 // - FPMM: conditionId state variable
-// - Router: buyOutcome(conditionId, ...)
+// - Router: buyOutcome(conditionId,...)
 // - Frontend: getMarket(conditionId)
 ```
 
@@ -209,19 +209,19 @@ bytes32 conditionId = keccak256(abi.encodePacked(
 
 ```
 User: "Buy 100 USDC worth of YES"
-  ↓
+ ↓
 Router.buyOutcome(conditionId, YES, 100 USDC, minReturn)
-  ↓
+ ↓
 1. Router pulls 100.3 USDC from user (100 + 0.3% fee)
-  ↓
+ ↓
 2. Router sends 0.3 USDC → Protocol Treasury
-  ↓
+ ↓
 3. Router → CT.splitPosition(100 USDC)
-   CT mints: 100 YES + 100 NO to Router
-  ↓
+ CT mints: 100 YES + 100 NO to Router
+ ↓
 4. Router → FPMM.swap(100 NO → YES) [Router-only access]
-   FPMM returns: ~90 YES (pure constant product, no fees)
-  ↓
+ FPMM returns: ~90 YES (pure constant product, no fees)
+ ↓
 5. Router transfers: ~190 YES to user
 ```
 
@@ -231,26 +231,26 @@ Router.buyOutcome(conditionId, YES, 100 USDC, minReturn)
 
 ```
 Market End Time Reached
-  ↓
+ ↓
 STEP 1: Anyone calls SEDAResolutionModule.requestResolution(conditionId)
-  ↓
+ ↓
 SEDAResolutionModule → SEDA Prover.postRequest() [pays ~0.0003 ETH fee]
-  ↓
+ ↓
 SEDA Network processes request (15-60 seconds):
-  • Overlay nodes execute Oracle Program (fetch API data)
-  • Tally phase aggregates results (consensus check)
-  • Solvers relay verified result back to Prover
-  ↓
+ • Overlay nodes execute Oracle Program (fetch API data)
+ • Tally phase aggregates results (consensus check)
+ • Solvers relay verified result back to Prover
+ ↓
 STEP 2: Anyone calls SEDAResolutionModule.fulfillResolution(conditionId)
-  ↓
+ ↓
 SEDAResolutionModule → SEDA Prover.getResult(requestId)
-  ↓
+ ↓
 SEDAResolutionModule → Factory.resolveMarketInternal(conditionId, outcome)
-  ↓
+ ↓
 Factory → CT.reportPayouts(conditionId, payouts[])
-  ↓
+ ↓
 Users/LPs call: Router.claimWinnings(conditionId)
-  ↓
+ ↓
 CT.redeemPositions() → Transfer USDC to winners
 ```
 
@@ -258,13 +258,13 @@ CT.redeemPositions() → Transfer USDC to winners
 
 ```
 Market End Time Reached
-  ↓
+ ↓
 Admin: Factory.resolveMarket(conditionId, winningOutcome)
-  ↓
+ ↓
 Factory → CT.reportPayouts(conditionId, payouts[])
-  ↓
+ ↓
 Users/LPs call: Router.claimWinnings(conditionId)
-  ↓
+ ↓
 CT.redeemPositions() → Transfer USDC to winners
 ```
 
@@ -272,15 +272,15 @@ CT.redeemPositions() → Transfer USDC to winners
 
 ```
 SEDA request submitted but times out (>1 hour)
-  ↓
+ ↓
 Admin: SEDAResolutionModule.fallbackResolution(conditionId, outcome)
-  ↓
+ ↓
 SEDAResolutionModule → Factory.resolveMarketInternal(conditionId, outcome)
-  ↓
+ ↓
 Factory → CT.reportPayouts(conditionId, payouts[])
-  ↓
+ ↓
 Users/LPs call: Router.claimWinnings(conditionId)
-  ↓
+ ↓
 CT.redeemPositions() → Transfer USDC to winners
 ```
 
@@ -302,8 +302,8 @@ CT.redeemPositions() → Transfer USDC to winners
 
 ### **3.1 ConditionalTokens**
 
-**Source:** @gnosis.pm/conditional-tokens-contracts v1.0.0  
-**Type:** Singleton  
+**Source:** @gnosis.pm/conditional-tokens-contracts v1.0.0 
+**Type:** Singleton 
 **Standard:** ERC1155
 
 #### **3.1.1 Purpose**
@@ -314,21 +314,21 @@ Manages collateral deposits, outcome token minting/burning, and winner redemptio
 
 ```solidity
 contract ConditionalTokens is ERC1155 {
-    // Collateral token (USDC or other)
-    IERC20 public collateralToken;
-    
-    // Condition tracking
-    mapping(bytes32 => Condition) public conditions;
-    
-    // Position tracking (ERC1155 standard)
-    mapping(address => mapping(uint256 => uint256)) public balances;
-    
-    struct Condition {
-        address oracle;           // Who can report outcome
-        bytes32 questionId;       // Unique question identifier
-        uint256 outcomeSlotCount; // Number of outcomes
-        uint256[] payoutNumerators; // Payout ratios (empty until resolved)
-    }
+ // Collateral token (USDC or other)
+ IERC20 public collateralToken;
+ 
+ // Condition tracking
+ mapping(bytes32 => Condition) public conditions;
+ 
+ // Position tracking (ERC1155 standard)
+ mapping(address => mapping(uint256 => uint256)) public balances;
+ 
+ struct Condition {
+ address oracle; // Who can report outcome
+ bytes32 questionId; // Unique question identifier
+ uint256 outcomeSlotCount; // Number of outcomes
+ uint256[] payoutNumerators; // Payout ratios (empty until resolved)
+ }
 }
 ```
 
@@ -340,9 +340,9 @@ Registers a new condition (market question).
 
 ```solidity
 function prepareCondition(
-    address oracle,
-    bytes32 questionId,
-    uint256 outcomeSlotCount
+ address oracle,
+ bytes32 questionId,
+ uint256 outcomeSlotCount
 ) external returns (bytes32 conditionId)
 ```
 
@@ -370,11 +370,11 @@ Converts collateral into outcome tokens.
 
 ```solidity
 function splitPosition(
-    IERC20 collateralToken,
-    bytes32 parentCollectionId,
-    bytes32 conditionId,
-    uint256[] calldata partition,
-    uint256 amount
+ IERC20 collateralToken,
+ bytes32 parentCollectionId,
+ bytes32 conditionId,
+ uint256[] calldata partition,
+ uint256 amount
 ) external
 ```
 
@@ -406,11 +406,11 @@ Converts complete sets back to collateral.
 
 ```solidity
 function mergePositions(
-    IERC20 collateralToken,
-    bytes32 parentCollectionId,
-    bytes32 conditionId,
-    uint256[] calldata partition,
-    uint256 amount
+ IERC20 collateralToken,
+ bytes32 parentCollectionId,
+ bytes32 conditionId,
+ uint256[] calldata partition,
+ uint256 amount
 ) external
 ```
 
@@ -436,8 +436,8 @@ Oracle reports winning outcome(s) after resolution.
 
 ```solidity
 function reportPayouts(
-    bytes32 questionId,
-    uint256[] calldata payouts
+ bytes32 questionId,
+ uint256[] calldata payouts
 ) external
 ```
 
@@ -471,10 +471,10 @@ Converts winning outcome tokens to collateral after resolution.
 
 ```solidity
 function redeemPositions(
-    IERC20 collateralToken,
-    bytes32 parentCollectionId,
-    bytes32 conditionId,
-    uint256[] calldata indexSets
+ IERC20 collateralToken,
+ bytes32 parentCollectionId,
+ bytes32 conditionId,
+ uint256[] calldata indexSets
 ) external returns (uint256 payout)
 ```
 
@@ -509,8 +509,8 @@ Calculates the ERC1155 token ID for a specific outcome position.
 
 ```solidity
 function getPositionId(
-    IERC20 collateral,
-    bytes32 collectionId
+ IERC20 collateral,
+ bytes32 collectionId
 ) public pure returns (uint256)
 ```
 
@@ -525,9 +525,9 @@ Calculates the collection ID for a condition outcome.
 
 ```solidity
 function getCollectionId(
-    bytes32 parentCollectionId,
-    bytes32 conditionId,
-    uint256 indexSet
+ bytes32 parentCollectionId,
+ bytes32 conditionId,
+ uint256 indexSet
 ) public pure returns (bytes32)
 ```
 
@@ -549,38 +549,38 @@ return keccak256(abi.encodePacked(parentCollectionId, conditionId, indexSet));
 
 ```solidity
 event ConditionPreparation(
-    bytes32 indexed conditionId,
-    address indexed oracle,
-    bytes32 indexed questionId,
-    uint256 outcomeSlotCount
+ bytes32 indexed conditionId,
+ address indexed oracle,
+ bytes32 indexed questionId,
+ uint256 outcomeSlotCount
 );
 
 event PositionSplit(
-    address indexed stakeholder,
-    IERC20 indexed collateralToken,
-    bytes32 indexed conditionId,
-    uint256 amount
+ address indexed stakeholder,
+ IERC20 indexed collateralToken,
+ bytes32 indexed conditionId,
+ uint256 amount
 );
 
 event PositionsMerged(
-    address indexed stakeholder,
-    IERC20 indexed collateralToken,
-    bytes32 indexed conditionId,
-    uint256 amount
+ address indexed stakeholder,
+ IERC20 indexed collateralToken,
+ bytes32 indexed conditionId,
+ uint256 amount
 );
 
 event ConditionResolution(
-    bytes32 indexed conditionId,
-    address indexed oracle,
-    bytes32 indexed questionId,
-    uint256[] payoutNumerators
+ bytes32 indexed conditionId,
+ address indexed oracle,
+ bytes32 indexed questionId,
+ uint256[] payoutNumerators
 );
 
 event PayoutRedemption(
-    address indexed redeemer,
-    IERC20 indexed collateralToken,
-    bytes32 indexed conditionId,
-    uint256 payout
+ address indexed redeemer,
+ IERC20 indexed collateralToken,
+ bytes32 indexed conditionId,
+ uint256 payout
 );
 ```
 
@@ -588,7 +588,7 @@ event PayoutRedemption(
 
 ### **3.2 FixedProductMarketMaker**
 
-**Type:** Per-Market Instance  
+**Type:** Per-Market Instance 
 **Standard:** Custom (ERC20 for LP tokens)
 
 #### **3.2.1 Purpose**
@@ -601,50 +601,50 @@ Provides automated market making for a specific prediction market using pure con
 
 ```solidity
 contract FixedProductMarketMaker is ERC20, ReentrancyGuard {
-    // Dependencies (NOT immutable - set in initialize)
-    ConditionalTokens public conditionalTokens;
-    IERC20 public collateralToken;
-    MarketFactory public factory;
-    uint8 public collateralDecimals;
-    
-    // Market identification
-    bytes32 public conditionId;
-    uint256 public outcomeCount;
-    
-    // Pool state
-    uint256[] public reserves;         // Per-outcome reserves
-    
-    // Status
-    bool public tradingActive;
-    bool public paused;
-    bool private initialized;
-    
-    // Access control - CRITICAL for fee enforcement (NOT immutable)
-    address public router;
-    
-    // Maximum trade size (percentage of total liquidity)
-    uint256 public constant MAX_TRADE_PCT = 10; // 10% of pool
-    
-    // Admin
-    address public admin;
-    
-    // LP token name/symbol storage
-    string private _lpName;
-    string private _lpSymbol;
-    
-    constructor() ERC20("", "") {
-        // Empty constructor - name/symbol set in initialize()
-        // All initialization happens in initialize()
-    }
-    
-    // Override ERC20 name/symbol
-    function name() public view virtual override returns (string memory) {
-        return _lpName;
-    }
-    
-    function symbol() public view virtual override returns (string memory) {
-        return _lpSymbol;
-    }
+ // Dependencies (NOT immutable - set in initialize)
+ ConditionalTokens public conditionalTokens;
+ IERC20 public collateralToken;
+ MarketFactory public factory;
+ uint8 public collateralDecimals;
+ 
+ // Market identification
+ bytes32 public conditionId;
+ uint256 public outcomeCount;
+ 
+ // Pool state
+ uint256[] public reserves; // Per-outcome reserves
+ 
+ // Status
+ bool public tradingActive;
+ bool public paused;
+ bool private initialized;
+ 
+ // Access control - CRITICAL for fee enforcement (NOT immutable)
+ address public router;
+ 
+ // Maximum trade size (percentage of total liquidity)
+ uint256 public constant MAX_TRADE_PCT = 10; // 10% of pool
+ 
+ // Admin
+ address public admin;
+ 
+ // LP token name/symbol storage
+ string private _lpName;
+ string private _lpSymbol;
+ 
+ constructor() ERC20("", "") {
+ // Empty constructor - name/symbol set in initialize()
+ // All initialization happens in initialize()
+ }
+ 
+ // Override ERC20 name/symbol
+ function name() public view virtual override returns (string memory) {
+ return _lpName;
+ }
+ 
+ function symbol() public view virtual override returns (string memory) {
+ return _lpSymbol;
+ }
 }
 ```
 
@@ -658,13 +658,13 @@ Sets up the FPMM pool for a new market.
 
 ```solidity
 function initialize(
-    address _conditionalTokens,
-    address _collateralToken,
-    bytes32 _conditionId,
-    uint256 _outcomeCount,
-    address _admin,
-    address _router,
-    address _factory
+ address _conditionalTokens,
+ address _collateralToken,
+ bytes32 _conditionId,
+ uint256 _outcomeCount,
+ address _admin,
+ address _router,
+ address _factory
 ) external
 ```
 
@@ -698,62 +698,62 @@ function initialize(
 
 ```solidity
 function initialize(
-    address _conditionalTokens,
-    address _collateralToken,
-    bytes32 _conditionId,
-    uint256 _outcomeCount,
-    address _admin,
-    address _router,
-    address _factory
+ address _conditionalTokens,
+ address _collateralToken,
+ bytes32 _conditionId,
+ uint256 _outcomeCount,
+ address _admin,
+ address _router,
+ address _factory
 ) external {
-    require(!initialized, "Already initialized");
-    require(_outcomeCount >= 2 && _outcomeCount <= 5, "Invalid outcome count");
-    require(_conditionalTokens != address(0), "Invalid CT address");
-    require(_collateralToken != address(0), "Invalid collateral");
-    require(_admin != address(0), "Invalid admin");
-    require(_router != address(0), "Invalid router");
-    require(_factory != address(0), "Invalid factory");
-    
-    initialized = true;
-    
-    // Set dependencies (no longer immutable)
-    conditionalTokens = ConditionalTokens(_conditionalTokens);
-    collateralToken = IERC20(_collateralToken);
-    conditionId = _conditionId;
-    outcomeCount = _outcomeCount;
-    admin = _admin;
-    router = _router;
-    factory = MarketFactory(_factory);
-    
-    // Fetch collateral decimals
-    collateralDecimals = IERC20Metadata(_collateralToken).decimals();
-    
-    // Initialize reserves array
-    reserves = new uint256[](_outcomeCount);
-    
-    // Generate unique LP token name and symbol
-    _lpName = string(abi.encodePacked("FPMM LP - ", _toShortHex(_conditionId)));
-    _lpSymbol = string(abi.encodePacked("FPMM-", _toShortHex(_conditionId)));
-    
-    tradingActive = false;
-    paused = false;
-    
-    emit MarketInitialized(_conditionId, _outcomeCount, _admin, _router, _factory);
+ require(!initialized, "Already initialized");
+ require(_outcomeCount >= 2 && _outcomeCount <= 5, "Invalid outcome count");
+ require(_conditionalTokens!= address(0), "Invalid CT address");
+ require(_collateralToken!= address(0), "Invalid collateral");
+ require(_admin!= address(0), "Invalid admin");
+ require(_router!= address(0), "Invalid router");
+ require(_factory!= address(0), "Invalid factory");
+ 
+ initialized = true;
+ 
+ // Set dependencies (no longer immutable)
+ conditionalTokens = ConditionalTokens(_conditionalTokens);
+ collateralToken = IERC20(_collateralToken);
+ conditionId = _conditionId;
+ outcomeCount = _outcomeCount;
+ admin = _admin;
+ router = _router;
+ factory = MarketFactory(_factory);
+ 
+ // Fetch collateral decimals
+ collateralDecimals = IERC20Metadata(_collateralToken).decimals();
+ 
+ // Initialize reserves array
+ reserves = new uint256[](_outcomeCount);
+ 
+ // Generate unique LP token name and symbol
+ _lpName = string(abi.encodePacked("FPMM LP - ", _toShortHex(_conditionId)));
+ _lpSymbol = string(abi.encodePacked("FPMM-", _toShortHex(_conditionId)));
+ 
+ tradingActive = false;
+ paused = false;
+ 
+ emit MarketInitialized(_conditionId, _outcomeCount, _admin, _router, _factory);
 }
 
 // Helper function to create short hex string from conditionId
 function _toShortHex(bytes32 value) internal pure returns (string memory) {
-    bytes memory result = new bytes(8);
-    for (uint i = 0; i < 4; i++) {
-        bytes1 b = value[i];
-        result[i*2] = _toHexChar(uint8(b) / 16);
-        result[i*2+1] = _toHexChar(uint8(b) % 16);
-    }
-    return string(result);
+ bytes memory result = new bytes(8);
+ for (uint i = 0; i < 4; i++) {
+ bytes1 b = value[i];
+ result[i*2] = _toHexChar(uint8(b) / 16);
+ result[i*2+1] = _toHexChar(uint8(b) % 16);
+ }
+ return string(result);
 }
 
 function _toHexChar(uint8 d) internal pure returns (bytes1) {
-    return (d < 10) ? bytes1(uint8(48 + d)) : bytes1(uint8(87 + d));
+ return (d < 10)? bytes1(uint8(48 + d)): bytes1(uint8(87 + d));
 }
 ```
 
@@ -765,8 +765,8 @@ Adds liquidity to the pool proportionally.
 
 ```solidity
 function addLiquidity(
-    uint256[] calldata amounts,
-    uint256 minLPTokens
+ uint256[] calldata amounts,
+ uint256 minLPTokens
 ) external nonReentrant whenNotPaused returns (uint256 lpTokensMinted)
 ```
 
@@ -783,13 +783,13 @@ function addLiquidity(
 **Proportionality Check (for non-empty pools):**
 ```solidity
 if (totalSupply() > 0) {
-    uint256 ratio = (amounts[0] * 1e18) / reserves[0];
-    for (uint i = 1; i < outcomeCount; i++) {
-        require(
-            (amounts[i] * 1e18) / reserves[i] == ratio,
-            "Not proportional"
-        );
-    }
+ uint256 ratio = (amounts[0] * 1e18) / reserves[0];
+ for (uint i = 1; i < outcomeCount; i++) {
+ require(
+ (amounts[i] * 1e18) / reserves[i] == ratio,
+ "Not proportional"
+ );
+ }
 }
 ```
 
@@ -811,16 +811,16 @@ lpTokensMinted = sqrt(amounts[0] * amounts[1])
 
 Uses PRBMath library for geometric mean calculation:
 ```solidity
-// Geometric mean: (r_1 * r_2 * ... * r_n)^(1/n)
+// Geometric mean: (r_1 * r_2 *... * r_n)^(1/n)
 // Computed via logarithms to avoid overflow:
-// exp((ln(r_1) + ln(r_2) + ... + ln(r_n)) / n)
+// exp((ln(r_1) + ln(r_2) +... + ln(r_n)) / n)
 
 import {UD60x18, ud} from "@prb/math/src/UD60x18.sol";
 
 UD60x18 logSum = ud(0);
 for (uint i = 0; i < outcomeCount; i++) {
-    UD60x18 reserve = ud(amounts[i]);
-    logSum = logSum.add(reserve.ln());
+ UD60x18 reserve = ud(amounts[i]);
+ logSum = logSum.add(reserve.ln());
 }
 
 UD60x18 avgLog = logSum.div(ud(outcomeCount * 1e18));
@@ -832,8 +832,8 @@ lpTokensMinted = avgLog.exp().unwrap();
 lpTokensMinted = (totalAmount * totalSupply()) / totalReserves
 
 where:
-  totalAmount = sum(amounts)
-  totalReserves = sum(reserves)
+ totalAmount = sum(amounts)
+ totalReserves = sum(reserves)
 ```
 
 ---
@@ -844,8 +844,8 @@ Removes liquidity from the pool.
 
 ```solidity
 function removeLiquidity(
-    uint256 lpTokenAmount,
-    uint256[] calldata minAmounts
+ uint256 lpTokenAmount,
+ uint256[] calldata minAmounts
 ) external nonReentrant returns (uint256[] memory amounts)
 ```
 
@@ -865,8 +865,8 @@ function removeLiquidity(
 Market memory market = factory.getMarket(conditionId);
 
 // Check if in resolution window
-if (block.timestamp >= market.endTime && !market.resolved) {
-    revert("LP withdrawals locked until market resolution");
+if (block.timestamp >= market.endTime &&!market.resolved) {
+ revert("LP withdrawals locked until market resolution");
 }
 
 // If market is resolved or still trading, allow withdrawal
@@ -883,8 +883,8 @@ if (block.timestamp >= market.endTime && !market.resolved) {
 uint256 shareOfPool = (lpTokenAmount * 1e18) / totalSupply();
 
 for (uint i = 0; i < outcomeCount; i++) {
-    amounts[i] = (reserves[i] * shareOfPool) / 1e18;
-    require(amounts[i] >= minAmounts[i], "Slippage exceeded");
+ amounts[i] = (reserves[i] * shareOfPool) / 1e18;
+ require(amounts[i] >= minAmounts[i], "Slippage exceeded");
 }
 ```
 
@@ -896,18 +896,18 @@ Swaps outcome tokens using pure constant product formula. **ROUTER-ONLY ACCESS.*
 
 ```solidity
 function swap(
-    uint256 fromOutcome,
-    uint256 toOutcome,
-    uint256 amountIn,
-    uint256 minAmountOut
+ uint256 fromOutcome,
+ uint256 toOutcome,
+ uint256 amountIn,
+ uint256 minAmountOut
 ) external nonReentrant whenNotPaused onlyRouter returns (uint256 amountOut)
 ```
 
 **Access Control:**
 ```solidity
 modifier onlyRouter() {
-    require(msg.sender == router, "Only router can call swap");
-    _;
+ require(msg.sender == router, "Only router can call swap");
+ _;
 }
 ```
 
@@ -920,7 +920,7 @@ modifier onlyRouter() {
 **Preconditions:**
 * **msg.sender == router** (CRITICAL for fee collection)
 * tradingActive == true
-* fromOutcome != toOutcome
+* fromOutcome!= toOutcome
 * Both outcomes < outcomeCount
 * amountIn > 0
 * amountIn <= maxTradeSize (calculated dynamically)
@@ -956,28 +956,28 @@ reserves[toOutcome] = newReserveTo;
 
 // 8. Perform transfers (checks-effects-interactions pattern)
 conditionalTokens.safeTransferFrom(
-    msg.sender,
-    address(this),
-    getPositionId(conditionId, fromOutcome),
-    amountIn,
-    ""
+ msg.sender,
+ address(this),
+ getPositionId(conditionId, fromOutcome),
+ amountIn,
+ ""
 );
 
 conditionalTokens.safeTransferFrom(
-    address(this),
-    msg.sender,
-    getPositionId(conditionId, toOutcome),
-    amountOut,
-    ""
+ address(this),
+ msg.sender,
+ getPositionId(conditionId, toOutcome),
+ amountOut,
+ ""
 );
 
 emit OutcomeSwap(
-    msg.sender,
-    fromOutcome,
-    toOutcome,
-    amountIn,
-    amountOut,
-    reserves
+ msg.sender,
+ fromOutcome,
+ toOutcome,
+ amountIn,
+ amountOut,
+ reserves
 );
 ```
 
@@ -1021,9 +1021,9 @@ Swaps multiple outcome tokens for one target outcome. **ROUTER-ONLY ACCESS.**
 
 ```solidity
 function swapMultiple(
-    uint256[] calldata amountsIn,
-    uint256 targetOutcome,
-    uint256 minAmountOut
+ uint256[] calldata amountsIn,
+ uint256 targetOutcome,
+ uint256 minAmountOut
 ) external nonReentrant whenNotPaused onlyRouter returns (uint256 amountOut)
 ```
 
@@ -1036,7 +1036,7 @@ function swapMultiple(
 * **msg.sender == router** (CRITICAL for fee collection)
 * amountsIn.length == outcomeCount
 * amountsIn[targetOutcome] == 0
-* At least one amountsIn[i] > 0 for i != targetOutcome
+* At least one amountsIn[i] > 0 for i!= targetOutcome
 * Router has approved all input tokens
 * sum(amountsIn) <= maxTradeSize
 
@@ -1046,37 +1046,37 @@ function swapMultiple(
 // 1. Calculate max trade size
 uint256 totalLiquidity = 0;
 for (uint i = 0; i < outcomeCount; i++) {
-    totalLiquidity += reserves[i];
+ totalLiquidity += reserves[i];
 }
 uint256 totalAmountIn = 0;
 for (uint i = 0; i < outcomeCount; i++) {
-    totalAmountIn += amountsIn[i];
+ totalAmountIn += amountsIn[i];
 }
 require(totalAmountIn <= (totalLiquidity * MAX_TRADE_PCT) / 100, "Trade too large");
 
 // 2. Calculate current k
 uint256 k = 1;
 for (uint i = 0; i < outcomeCount; i++) {
-    k *= reserves[i];
+ k *= reserves[i];
 }
 
 // 3. Calculate new reserves for input outcomes
 uint256[] memory newReserves = new uint256[](outcomeCount);
 for (uint i = 0; i < outcomeCount; i++) {
-    if (i == targetOutcome) {
-        newReserves[i] = reserves[i]; // Temporary, will update later
-    } else {
-        newReserves[i] = reserves[i] + amountsIn[i];
-    }
+ if (i == targetOutcome) {
+ newReserves[i] = reserves[i]; // Temporary, will update later
+ } else {
+ newReserves[i] = reserves[i] + amountsIn[i];
+ }
 }
 
 // 4. Solve for new target reserve
-// k = newReserves[0] * newReserves[1] * ... * newReserves[n]
+// k = newReserves[0] * newReserves[1] *... * newReserves[n]
 uint256 productWithoutTarget = 1;
 for (uint i = 0; i < outcomeCount; i++) {
-    if (i != targetOutcome) {
-        productWithoutTarget *= newReserves[i];
-    }
+ if (i!= targetOutcome) {
+ productWithoutTarget *= newReserves[i];
+ }
 }
 newReserves[targetOutcome] = k / productWithoutTarget;
 
@@ -1091,23 +1091,23 @@ reserves = newReserves;
 
 // 8. Perform transfers (checks-effects-interactions)
 for (uint i = 0; i < outcomeCount; i++) {
-    if (amountsIn[i] > 0) {
-        conditionalTokens.safeTransferFrom(
-            msg.sender,
-            address(this),
-            getPositionId(conditionId, i),
-            amountsIn[i],
-            ""
-        );
-    }
+ if (amountsIn[i] > 0) {
+ conditionalTokens.safeTransferFrom(
+ msg.sender,
+ address(this),
+ getPositionId(conditionId, i),
+ amountsIn[i],
+ ""
+ );
+ }
 }
 
 conditionalTokens.safeTransferFrom(
-    address(this),
-    msg.sender,
-    getPositionId(conditionId, targetOutcome),
-    amountOut,
-    ""
+ address(this),
+ msg.sender,
+ getPositionId(conditionId, targetOutcome),
+ amountOut,
+ ""
 );
 
 emit MultiOutcomeSwap(msg.sender, amountsIn, targetOutcome, amountOut);
@@ -1121,9 +1121,9 @@ Returns current market prices for all outcomes.
 
 ```solidity
 function calculatePrice(uint256 outcome) 
-    external 
-    view 
-    returns (uint256 price)
+ external 
+ view 
+ returns (uint256 price)
 ```
 
 **Parameters:**
@@ -1149,30 +1149,30 @@ price_i = (numerator * 10000) / denominator
 **Implementation:**
 ```solidity
 function calculatePrice(uint256 outcome) public view returns (uint256) {
-    require(outcome < outcomeCount, "Invalid outcome");
-    
-    uint256 numerator = 1;
-    uint256 denominator = 0;
-    
-    // Calculate numerator: product of all reserves except outcome
-    for (uint256 i = 0; i < outcomeCount; i++) {
-        if (i != outcome) {
-            numerator = numerator * reserves[i];
-        }
-    }
-    
-    // Calculate denominator: sum of all such products
-    for (uint256 k = 0; k < outcomeCount; k++) {
-        uint256 product = 1;
-        for (uint256 j = 0; j < outcomeCount; j++) {
-            if (j != k) {
-                product = product * reserves[j];
-            }
-        }
-        denominator += product;
-    }
-    
-    return (numerator * 10000) / denominator;
+ require(outcome < outcomeCount, "Invalid outcome");
+ 
+ uint256 numerator = 1;
+ uint256 denominator = 0;
+ 
+ // Calculate numerator: product of all reserves except outcome
+ for (uint256 i = 0; i < outcomeCount; i++) {
+ if (i!= outcome) {
+ numerator = numerator * reserves[i];
+ }
+ }
+ 
+ // Calculate denominator: sum of all such products
+ for (uint256 k = 0; k < outcomeCount; k++) {
+ uint256 product = 1;
+ for (uint256 j = 0; j < outcomeCount; j++) {
+ if (j!= k) {
+ product = product * reserves[j];
+ }
+ }
+ denominator += product;
+ }
+ 
+ return (numerator * 10000) / denominator;
 }
 ```
 
@@ -1184,9 +1184,9 @@ Calculates expected output for a swap (view function).
 
 ```solidity
 function calculateSwapOutput(
-    uint256 fromOutcome,
-    uint256 toOutcome,
-    uint256 amountIn
+ uint256 fromOutcome,
+ uint256 toOutcome,
+ uint256 amountIn
 ) external view returns (uint256 amountOut)
 ```
 
@@ -1250,41 +1250,41 @@ function unpause() external onlyAdmin
 
 ```solidity
 event MarketInitialized(
-    bytes32 indexed conditionId,
-    uint256 outcomeCount,
-    address admin,
-    address indexed router,
-    address indexed factory
+ bytes32 indexed conditionId,
+ uint256 outcomeCount,
+ address admin,
+ address indexed router,
+ address indexed factory
 );
 
 event LiquidityAdded(
-    address indexed provider,
-    uint256[] amounts,
-    uint256 lpTokensMinted,
-    uint256[] newReserves
+ address indexed provider,
+ uint256[] amounts,
+ uint256 lpTokensMinted,
+ uint256[] newReserves
 );
 
 event LiquidityRemoved(
-    address indexed provider,
-    uint256 lpTokensBurned,
-    uint256[] amounts,
-    uint256[] newReserves
+ address indexed provider,
+ uint256 lpTokensBurned,
+ uint256[] amounts,
+ uint256[] newReserves
 );
 
 event OutcomeSwap(
-    address indexed trader,
-    uint256 indexed fromOutcome,
-    uint256 indexed toOutcome,
-    uint256 amountIn,
-    uint256 amountOut,
-    uint256[] newReserves
+ address indexed trader,
+ uint256 indexed fromOutcome,
+ uint256 indexed toOutcome,
+ uint256 amountIn,
+ uint256 amountOut,
+ uint256[] newReserves
 );
 
 event MultiOutcomeSwap(
-    address indexed trader,
-    uint256[] amountsIn,
-    uint256 indexed targetOutcome,
-    uint256 amountOut
+ address indexed trader,
+ uint256[] amountsIn,
+ uint256 indexed targetOutcome,
+ uint256 amountOut
 );
 
 event TradingPaused(address indexed caller);
@@ -1295,7 +1295,7 @@ event TradingResumed(address indexed caller);
 
 ### **3.3 PredictionMarketRouter**
 
-**Type:** Singleton  
+**Type:** Singleton 
 **Standard:** Custom (implements IERC1155Receiver)
 
 #### **3.3.1 Purpose**
@@ -1306,18 +1306,18 @@ Provides seamless UX by combining multiple operations into single transactions. 
 
 ```solidity
 contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
-    // Dependencies
-    ConditionalTokens public immutable conditionalTokens;
-    IERC20 public immutable collateralToken;
-    MarketFactory public immutable factory;
-    
-    // Fee configuration
-    uint256 public constant PROTOCOL_FEE_BPS = 30;  // 0.3%
-    address public immutable protocolTreasury;
-    
-    // Emergency controls
-    bool public paused;
-    address public admin;
+ // Dependencies
+ ConditionalTokens public immutable conditionalTokens;
+ IERC20 public immutable collateralToken;
+ MarketFactory public immutable factory;
+ 
+ // Fee configuration
+ uint256 public constant PROTOCOL_FEE_BPS = 30; // 0.3%
+ address public immutable protocolTreasury;
+ 
+ // Emergency controls
+ bool public paused;
+ address public admin;
 }
 ```
 
@@ -1325,18 +1325,18 @@ contract PredictionMarketRouter is IERC1155Receiver, ReentrancyGuard {
 
 ```solidity
 constructor(
-    address _conditionalTokens,
-    address _collateralToken,
-    address _factory,
-    address _protocolTreasury,
-    address _admin
+ address _conditionalTokens,
+ address _collateralToken,
+ address _factory,
+ address _protocolTreasury,
+ address _admin
 ) {
-    conditionalTokens = ConditionalTokens(_conditionalTokens);
-    collateralToken = IERC20(_collateralToken);
-    factory = MarketFactory(_factory);
-    protocolTreasury = _protocolTreasury;
-    admin = _admin;
-    paused = false;
+ conditionalTokens = ConditionalTokens(_conditionalTokens);
+ collateralToken = IERC20(_collateralToken);
+ factory = MarketFactory(_factory);
+ protocolTreasury = _protocolTreasury;
+ admin = _admin;
+ paused = false;
 }
 ```
 
@@ -1344,35 +1344,35 @@ constructor(
 
 ```solidity
 function onERC1155Received(
-    address operator,
-    address from,
-    uint256 id,
-    uint256 value,
-    bytes calldata data
+ address operator,
+ address from,
+ uint256 id,
+ uint256 value,
+ bytes calldata data
 ) external override returns (bytes4) {
-    require(msg.sender == address(conditionalTokens), "Invalid sender");
-    return this.onERC1155Received.selector;
+ require(msg.sender == address(conditionalTokens), "Invalid sender");
+ return this.onERC1155Received.selector;
 }
 
 function onERC1155BatchReceived(
-    address operator,
-    address from,
-    uint256[] calldata ids,
-    uint256[] calldata values,
-    bytes calldata data
+ address operator,
+ address from,
+ uint256[] calldata ids,
+ uint256[] calldata values,
+ bytes calldata data
 ) external override returns (bytes4) {
-    require(msg.sender == address(conditionalTokens), "Invalid sender");
-    return this.onERC1155BatchReceived.selector;
+ require(msg.sender == address(conditionalTokens), "Invalid sender");
+ return this.onERC1155BatchReceived.selector;
 }
 
 function supportsInterface(bytes4 interfaceId) 
-    external 
-    pure 
-    override 
-    returns (bool) 
+ external 
+ pure 
+ override 
+ returns (bool) 
 {
-    return interfaceId == type(IERC1155Receiver).interfaceId ||
-           interfaceId == type(IERC165).interfaceId;
+ return interfaceId == type(IERC1155Receiver).interfaceId ||
+ interfaceId == type(IERC165).interfaceId;
 }
 ```
 
@@ -1384,10 +1384,10 @@ One-click purchase of a specific outcome token with upfront fee collection.
 
 ```solidity
 function buyOutcome(
-    bytes32 conditionId,
-    uint8 outcomeIndex,
-    uint256 collateralAmount,
-    uint256 minOutcomeTokens
+ bytes32 conditionId,
+ uint8 outcomeIndex,
+ uint256 collateralAmount,
+ uint256 minOutcomeTokens
 ) external nonReentrant whenNotPaused returns (uint256 outcomeTokensReceived)
 ```
 
@@ -1398,7 +1398,7 @@ function buyOutcome(
 * minOutcomeTokens: Minimum outcome tokens expected (slippage protection)
 
 **Preconditions:**
-* !paused
+*!paused
 * Market exists and trading is active
 * collateralAmount > 0
 * User has approved (collateralAmount + fee) collateral to Router
@@ -1408,12 +1408,12 @@ function buyOutcome(
 
 ```solidity
 // 1. Calculate fee and total
-uint256 protocolFee = (collateralAmount * PROTOCOL_FEE_BPS) / 10000;  // 0.3%
+uint256 protocolFee = (collateralAmount * PROTOCOL_FEE_BPS) / 10000; // 0.3%
 uint256 totalRequired = collateralAmount + protocolFee;
 
 // 2. Verify market and get FPMM
 Market memory market = factory.getMarket(conditionId);
-require(market.fpmm != address(0), "Market not found");
+require(market.fpmm!= address(0), "Market not found");
 require(!market.resolved, "Market resolved");
 require(block.timestamp < market.endTime, "Market ended");
 
@@ -1432,11 +1432,11 @@ collateralToken.approve(address(conditionalTokens), collateralAmount);
 
 // 6. Split position to get outcome tokens
 conditionalTokens.splitPosition(
-    collateralToken,
-    bytes32(0),
-    conditionId,
-    getPartition(market.outcomeCount),
-    collateralAmount
+ collateralToken,
+ bytes32(0),
+ conditionId,
+ getPartition(market.outcomeCount),
+ collateralAmount
 );
 // Router now has collateralAmount of each outcome token
 
@@ -1447,30 +1447,30 @@ conditionalTokens.setApprovalForAll(address(fpmm), true);
 uint256 additionalTokens;
 
 if (market.outcomeCount == 2) {
-    // Binary: simple swap
-    uint8 otherOutcome = outcomeIndex == 0 ? 1 : 0;
-    additionalTokens = fpmm.swap(
-        otherOutcome,
-        outcomeIndex,
-        collateralAmount,
-        0
-    );
+ // Binary: simple swap
+ uint8 otherOutcome = outcomeIndex == 0? 1: 0;
+ additionalTokens = fpmm.swap(
+ otherOutcome,
+ outcomeIndex,
+ collateralAmount,
+ 0
+ );
 } else {
-    // Multi-outcome: swap multiple
-    uint256[] memory amountsIn = new uint256[](market.outcomeCount);
-    for (uint8 i = 0; i < market.outcomeCount; i++) {
-        if (i == outcomeIndex) {
-            amountsIn[i] = 0; // Keep target outcome
-        } else {
-            amountsIn[i] = collateralAmount; // Swap others
-        }
-    }
-    
-    additionalTokens = fpmm.swapMultiple(
-        amountsIn,
-        outcomeIndex,
-        0
-    );
+ // Multi-outcome: swap multiple
+ uint256[] memory amountsIn = new uint256[](market.outcomeCount);
+ for (uint8 i = 0; i < market.outcomeCount; i++) {
+ if (i == outcomeIndex) {
+ amountsIn[i] = 0; // Keep target outcome
+ } else {
+ amountsIn[i] = collateralAmount; // Swap others
+ }
+ }
+ 
+ additionalTokens = fpmm.swapMultiple(
+ amountsIn,
+ outcomeIndex,
+ 0
+ );
 }
 
 // 9. Calculate total outcome tokens
@@ -1481,20 +1481,20 @@ require(outcomeTokensReceived >= minOutcomeTokens, "Slippage exceeded");
 
 // 11. Transfer outcome tokens to user
 conditionalTokens.safeTransferFrom(
-    address(this),
-    msg.sender,
-    getPositionId(conditionId, outcomeIndex),
-    outcomeTokensReceived,
-    ""
+ address(this),
+ msg.sender,
+ getPositionId(conditionId, outcomeIndex),
+ outcomeTokensReceived,
+ ""
 );
 
 emit OutcomePurchased(
-    msg.sender,
-    conditionId,
-    outcomeIndex,
-    totalRequired,
-    outcomeTokensReceived,
-    protocolFee
+ msg.sender,
+ conditionId,
+ outcomeIndex,
+ totalRequired,
+ outcomeTokensReceived,
+ protocolFee
 );
 ```
 
@@ -1511,9 +1511,9 @@ View function to calculate expected outcome from purchase.
 
 ```solidity
 function getExpectedOutput(
-    bytes32 conditionId,
-    uint8 outcomeIndex,
-    uint256 collateralAmount
+ bytes32 conditionId,
+ uint8 outcomeIndex,
+ uint256 collateralAmount
 ) external view returns (uint256 expectedOutcome, uint256 protocolFee)
 ```
 
@@ -1527,7 +1527,7 @@ protocolFee = (collateralAmount * PROTOCOL_FEE_BPS) / 10000;
 
 // 2. Get market and FPMM
 Market memory market = factory.getMarket(conditionId);
-require(market.fpmm != address(0), "Market not found");
+require(market.fpmm!= address(0), "Market not found");
 
 FixedProductMarketMaker fpmm = FixedProductMarketMaker(market.fpmm);
 require(fpmm.tradingActive(), "Trading not active");
@@ -1536,38 +1536,38 @@ require(fpmm.tradingActive(), "Trading not active");
 uint256 swapOutput;
 
 if (market.outcomeCount == 2) {
-    // Binary: calculate single swap
-    uint8 otherOutcome = outcomeIndex == 0 ? 1 : 0;
-    swapOutput = fpmm.calculateSwapOutput(
-        otherOutcome,
-        outcomeIndex,
-        collateralAmount
-    );
+ // Binary: calculate single swap
+ uint8 otherOutcome = outcomeIndex == 0? 1: 0;
+ swapOutput = fpmm.calculateSwapOutput(
+ otherOutcome,
+ outcomeIndex,
+ collateralAmount
+ );
 } else {
-    // Multi-outcome: simulate swapping all non-target outcomes
-    // This matches the actual buyOutcome logic
+ // Multi-outcome: simulate swapping all non-target outcomes
+ // This matches the actual buyOutcome logic
 
-    uint256[] memory reserves = fpmm.getReserves();
+ uint256[] memory reserves = fpmm.getReserves();
 
-    // Calculate current k
-    uint256 k = reserves[0];
-    for (uint256 i = 1; i < market.outcomeCount; i++) {
-        k = k * reserves[i];
-    }
+ // Calculate current k
+ uint256 k = reserves[0];
+ for (uint256 i = 1; i < market.outcomeCount; i++) {
+ k = k * reserves[i];
+ }
 
-    // Simulate adding collateralAmount to all non-target reserves
-    uint256 productOthers = 1;
-    for (uint256 i = 0; i < market.outcomeCount; i++) {
-        if (i == outcomeIndex) {
-            productOthers = productOthers * reserves[i];
-        } else {
-            productOthers = productOthers * (reserves[i] + collateralAmount);
-        }
-    }
+ // Simulate adding collateralAmount to all non-target reserves
+ uint256 productOthers = 1;
+ for (uint256 i = 0; i < market.outcomeCount; i++) {
+ if (i == outcomeIndex) {
+ productOthers = productOthers * reserves[i];
+ } else {
+ productOthers = productOthers * (reserves[i] + collateralAmount);
+ }
+ }
 
-    // Calculate expected new target reserve
-    uint256 newTargetReserve = k / productOthers;
-    swapOutput = reserves[outcomeIndex] - newTargetReserve;
+ // Calculate expected new target reserve
+ uint256 newTargetReserve = k / productOthers;
+ swapOutput = reserves[outcomeIndex] - newTargetReserve;
 }
 
 // 4. Total expected = initial split + swap gain
@@ -1600,9 +1600,9 @@ Simplified liquidity provision in one transaction.
 
 ```solidity
 function addLiquiditySimple(
-    bytes32 conditionId,
-    uint256 collateralAmount,
-    uint256 minLPTokens
+ bytes32 conditionId,
+ uint256 collateralAmount,
+ uint256 minLPTokens
 ) external nonReentrant whenNotPaused returns (uint256 lpTokensMinted)
 ```
 
@@ -1628,11 +1628,11 @@ collateralToken.transferFrom(msg.sender, address(this), collateralAmount);
 // 3. Split position
 collateralToken.approve(address(conditionalTokens), collateralAmount);
 conditionalTokens.splitPosition(
-    collateralToken,
-    bytes32(0),
-    conditionId,
-    getPartition(market.outcomeCount),
-    collateralAmount
+ collateralToken,
+ bytes32(0),
+ conditionId,
+ getPartition(market.outcomeCount),
+ collateralAmount
 );
 // Router has collateralAmount of each token
 
@@ -1640,13 +1640,13 @@ conditionalTokens.splitPosition(
 uint256[] memory reserves = fpmm.getReserves();
 uint256 totalReserves = 0;
 for (uint i = 0; i < reserves.length; i++) {
-    totalReserves += reserves[i];
+ totalReserves += reserves[i];
 }
 
 // 5. Calculate proportional amounts
 uint256[] memory amountsToAdd = new uint256[](market.outcomeCount);
 for (uint8 i = 0; i < market.outcomeCount; i++) {
-    amountsToAdd[i] = (collateralAmount * reserves[i]) / totalReserves;
+ amountsToAdd[i] = (collateralAmount * reserves[i]) / totalReserves;
 }
 
 // 6. Approve FPMM
@@ -1661,42 +1661,42 @@ IERC20(address(fpmm)).transfer(msg.sender, lpTokensMinted);
 // 9. Calculate and handle remaining tokens
 uint256[] memory remaining = new uint256[](market.outcomeCount);
 for (uint8 i = 0; i < market.outcomeCount; i++) {
-    remaining[i] = collateralAmount - amountsToAdd[i];
+ remaining[i] = collateralAmount - amountsToAdd[i];
 }
 
 // 10. Merge remaining complete sets
 uint256 toMerge = min(remaining);
 if (toMerge > 0) {
-    conditionalTokens.mergePositions(
-        collateralToken,
-        bytes32(0),
-        conditionId,
-        getPartition(market.outcomeCount),
-        toMerge
-    );
-    collateralToken.transfer(msg.sender, toMerge);
+ conditionalTokens.mergePositions(
+ collateralToken,
+ bytes32(0),
+ conditionId,
+ getPartition(market.outcomeCount),
+ toMerge
+ );
+ collateralToken.transfer(msg.sender, toMerge);
 }
 
 // 11. Return any leftover tokens to user
 for (uint8 i = 0; i < market.outcomeCount; i++) {
-    uint256 leftover = remaining[i] - toMerge;
-    if (leftover > 0) {
-        conditionalTokens.safeTransferFrom(
-            address(this),
-            msg.sender,
-            getPositionId(conditionId, i),
-            leftover,
-            ""
-        );
-    }
+ uint256 leftover = remaining[i] - toMerge;
+ if (leftover > 0) {
+ conditionalTokens.safeTransferFrom(
+ address(this),
+ msg.sender,
+ getPositionId(conditionId, i),
+ leftover,
+ ""
+ );
+ }
 }
 
 emit LiquidityProvidedSimple(
-    msg.sender,
-    conditionId,
-    collateralAmount,
-    lpTokensMinted,
-    toMerge
+ msg.sender,
+ conditionId,
+ collateralAmount,
+ lpTokensMinted,
+ toMerge
 );
 ```
 
@@ -1708,9 +1708,9 @@ Redeems winning outcome tokens after market resolution.
 
 ```solidity
 function claimWinnings(bytes32 conditionId) 
-    external 
-    nonReentrant
-    returns (uint256 collateralReceived)
+ external 
+ nonReentrant
+ returns (uint256 collateralReceived)
 ```
 
 **Parameters:**
@@ -1730,10 +1730,10 @@ require(market.resolved, "Market not resolved");
 // 2. Get user's token balances
 uint256[] memory balances = new uint256[](market.outcomeCount);
 for (uint8 i = 0; i < market.outcomeCount; i++) {
-    balances[i] = conditionalTokens.balanceOf(
-        msg.sender,
-        getPositionId(conditionId, i)
-    );
+ balances[i] = conditionalTokens.balanceOf(
+ msg.sender,
+ getPositionId(conditionId, i)
+ );
 }
 
 // 3. Create index sets for redemption
@@ -1741,10 +1741,10 @@ uint256[] memory indexSets = createIndexSets(market.outcomeCount);
 
 // 4. Redeem all outcomes (CT handles payout ratios)
 collateralReceived = conditionalTokens.redeemPositions(
-    collateralToken,
-    bytes32(0),
-    conditionId,
-    indexSets
+ collateralToken,
+ bytes32(0),
+ conditionId,
+ indexSets
 );
 
 emit WinningsClaimed(msg.sender, conditionId, collateralReceived);
@@ -1812,54 +1812,54 @@ function unpause() external onlyAdmin
 
 ```solidity
 function getPartition(uint256 outcomeCount) 
-    internal 
-    pure 
-    returns (uint256[] memory)
+ internal 
+ pure 
+ returns (uint256[] memory)
 {
-    uint256[] memory partition = new uint256[](outcomeCount);
-    for (uint256 i = 0; i < outcomeCount; i++) {
-        partition[i] = 1 << i; // Bit position for each outcome
-    }
-    return partition;
+ uint256[] memory partition = new uint256[](outcomeCount);
+ for (uint256 i = 0; i < outcomeCount; i++) {
+ partition[i] = 1 << i; // Bit position for each outcome
+ }
+ return partition;
 }
 
 function getPositionId(bytes32 conditionId, uint256 outcome) 
-    internal 
-    view 
-    returns (uint256)
+ internal 
+ view 
+ returns (uint256)
 {
-    bytes32 collectionId = conditionalTokens.getCollectionId(
-        bytes32(0),
-        conditionId,
-        1 << outcome
-    );
-    return conditionalTokens.getPositionId(collateralToken, collectionId);
+ bytes32 collectionId = conditionalTokens.getCollectionId(
+ bytes32(0),
+ conditionId,
+ 1 << outcome
+ );
+ return conditionalTokens.getPositionId(collateralToken, collectionId);
 }
 
 function createIndexSets(uint256 outcomeCount) 
-    internal 
-    pure 
-    returns (uint256[] memory)
+ internal 
+ pure 
+ returns (uint256[] memory)
 {
-    uint256[] memory indexSets = new uint256[](outcomeCount);
-    for (uint256 i = 0; i < outcomeCount; i++) {
-        indexSets[i] = 1 << i;
-    }
-    return indexSets;
+ uint256[] memory indexSets = new uint256[](outcomeCount);
+ for (uint256 i = 0; i < outcomeCount; i++) {
+ indexSets[i] = 1 << i;
+ }
+ return indexSets;
 }
 
 function min(uint256[] memory amounts) 
-    internal 
-    pure 
-    returns (uint256)
+ internal 
+ pure 
+ returns (uint256)
 {
-    uint256 minimum = amounts[0];
-    for (uint256 i = 1; i < amounts.length; i++) {
-        if (amounts[i] < minimum) {
-            minimum = amounts[i];
-        }
-    }
-    return minimum;
+ uint256 minimum = amounts[0];
+ for (uint256 i = 1; i < amounts.length; i++) {
+ if (amounts[i] < minimum) {
+ minimum = amounts[i];
+ }
+ }
+ return minimum;
 }
 ```
 
@@ -1869,26 +1869,26 @@ function min(uint256[] memory amounts)
 
 ```solidity
 event OutcomePurchased(
-    address indexed buyer,
-    bytes32 indexed conditionId,
-    uint8 outcomeIndex,
-    uint256 totalPaid,           // collateralAmount + fee
-    uint256 outcomeTokensReceived,
-    uint256 protocolFee
+ address indexed buyer,
+ bytes32 indexed conditionId,
+ uint8 outcomeIndex,
+ uint256 totalPaid, // collateralAmount + fee
+ uint256 outcomeTokensReceived,
+ uint256 protocolFee
 );
 
 event LiquidityProvidedSimple(
-    address indexed provider,
-    bytes32 indexed conditionId,
-    uint256 collateralAmount,
-    uint256 lpTokensMinted,
-    uint256 excessReturned
+ address indexed provider,
+ bytes32 indexed conditionId,
+ uint256 collateralAmount,
+ uint256 lpTokensMinted,
+ uint256 excessReturned
 );
 
 event WinningsClaimed(
-    address indexed claimer,
-    bytes32 indexed conditionId,
-    uint256 collateralReceived
+ address indexed claimer,
+ bytes32 indexed conditionId,
+ uint256 collateralReceived
 );
 
 event RouterPaused(address indexed admin);
@@ -1899,7 +1899,7 @@ event RouterUnpaused(address indexed admin);
 
 ### **3.4 MarketFactory**
 
-**Type:** Singleton  
+**Type:** Singleton 
 **Standard:** Custom
 
 #### **3.4.1 Purpose**
@@ -1910,45 +1910,45 @@ Orchestrates market lifecycle: creation, FPMM deployment, oracle integration (SE
 
 ```solidity
 contract MarketFactory is ReentrancyGuard {
-    // Dependencies
-    ConditionalTokens public immutable conditionalTokens;
-    IERC20 public immutable collateralToken;
-    uint8 public immutable collateralDecimals;
-    address public router;
-    
-    // UMA Oracle (managed by protocol owner)
-    address public umaOracle; // OptimisticOracleV3
-    
-    // Market tracking - conditionId is the key
-    uint256 public marketCount;
-    mapping(bytes32 => Market) public markets;
-    mapping(uint256 => bytes32) public conditionIdByIndex;
-    
-    struct Market {
-        bytes32 conditionId;
-        string question;
-        uint256 outcomeCount;
-        string[] outcomeLabels;
-        address fpmm;
-        uint256 createdAt;
-        uint256 endTime;
-        bool resolved;
-        uint256 winningOutcome; // or INVALID flag (type(uint256).max)
-        address creator;
-        bytes32 oracleType;     // Oracle type identifier (e.g., keccak256("hockey"), keccak256("football"))
-        bytes oracleData;       // Encoded oracle parameters (e.g., API URL, game ID)
-    }
-    
-    // Access control
-    address public admin;
-    mapping(address => bool) public marketCreators;
+ // Dependencies
+ ConditionalTokens public immutable conditionalTokens;
+ IERC20 public immutable collateralToken;
+ uint8 public immutable collateralDecimals;
+ address public router;
+ 
+ // UMA Oracle (managed by protocol owner)
+ address public umaOracle; // OptimisticOracleV3
+ 
+ // Market tracking - conditionId is the key
+ uint256 public marketCount;
+ mapping(bytes32 => Market) public markets;
+ mapping(uint256 => bytes32) public conditionIdByIndex;
+ 
+ struct Market {
+ bytes32 conditionId;
+ string question;
+ uint256 outcomeCount;
+ string[] outcomeLabels;
+ address fpmm;
+ uint256 createdAt;
+ uint256 endTime;
+ bool resolved;
+ uint256 winningOutcome; // or INVALID flag (type(uint256).max)
+ address creator;
+ bytes32 oracleType; // Oracle type identifier (e.g., keccak256("hockey"), keccak256("football"))
+ bytes oracleData; // Encoded oracle parameters (e.g., API URL, game ID)
+ }
+ 
+ // Access control
+ address public admin;
+ mapping(address => bool) public marketCreators;
 
-    // Resolution module support (SEDA integration)
-    mapping(address => bool) public resolutionModules;
+ // Resolution module support (SEDA integration)
+ mapping(address => bool) public resolutionModules;
 
-    // Minimum requirements
-    uint256 public minLiquidity;
-    uint256 public constant MIN_DURATION = 3600; // 1 hour
+ // Minimum requirements
+ uint256 public minLiquidity;
+ uint256 public constant MIN_DURATION = 3600; // 1 hour
 }
 ```
 
@@ -1956,20 +1956,20 @@ contract MarketFactory is ReentrancyGuard {
 
 ```solidity
 constructor(
-    address _conditionalTokens,
-    address _collateralToken,
-    address _admin
+ address _conditionalTokens,
+ address _collateralToken,
+ address _admin
 ) {
-    conditionalTokens = ConditionalTokens(_conditionalTokens);
-    collateralToken = IERC20(_collateralToken);
-    collateralDecimals = IERC20Metadata(_collateralToken).decimals();
-    admin = _admin;
-    
-    // Set minimum liquidity based on collateral decimals
-    minLiquidity = 100 * (10 ** collateralDecimals); // 100 units
-    
-    // Admin is initial market creator
-    marketCreators[_admin] = true;
+ conditionalTokens = ConditionalTokens(_conditionalTokens);
+ collateralToken = IERC20(_collateralToken);
+ collateralDecimals = IERC20Metadata(_collateralToken).decimals();
+ admin = _admin;
+ 
+ // Set minimum liquidity based on collateral decimals
+ minLiquidity = 100 * (10 ** collateralDecimals); // 100 units
+ 
+ // Admin is initial market creator
+ marketCreators[_admin] = true;
 }
 ```
 
@@ -1981,13 +1981,13 @@ Creates a new prediction market with custom initial odds.
 
 ```solidity
 function createMarket(
-    string calldata question,
-    string[] calldata outcomeLabels,
-    uint256 endTime,
-    uint256 initialLiquidity,
-    uint256[] calldata initialOdds,
-    bytes32 oracleType,        // NEW: Oracle type identifier
-    bytes calldata oracleData  // NEW: Oracle-specific parameters
+ string calldata question,
+ string[] calldata outcomeLabels,
+ uint256 endTime,
+ uint256 initialLiquidity,
+ uint256[] calldata initialOdds,
+ bytes32 oracleType, // NEW: Oracle type identifier
+ bytes calldata oracleData // NEW: Oracle-specific parameters
 ) external nonReentrant returns (bytes32 conditionId)
 ```
 
@@ -2024,14 +2024,14 @@ require(bytes(question).length > 0 && bytes(question).length <= 500, "Invalid qu
 // 3. Validate outcome labels
 require(outcomeLabels.length >= 2 && outcomeLabels.length <= 5, "Invalid outcome count");
 for (uint i = 0; i < outcomeLabels.length; i++) {
-    require(bytes(outcomeLabels[i]).length > 0 && bytes(outcomeLabels[i]).length <= 50, "Invalid label");
-    // Check for duplicates
-    for (uint j = i + 1; j < outcomeLabels.length; j++) {
-        require(
-            keccak256(bytes(outcomeLabels[i])) != keccak256(bytes(outcomeLabels[j])),
-            "Duplicate labels"
-        );
-    }
+ require(bytes(outcomeLabels[i]).length > 0 && bytes(outcomeLabels[i]).length <= 50, "Invalid label");
+ // Check for duplicates
+ for (uint j = i + 1; j < outcomeLabels.length; j++) {
+ require(
+ keccak256(bytes(outcomeLabels[i]))!= keccak256(bytes(outcomeLabels[j])),
+ "Duplicate labels"
+ );
+ }
 }
 
 // 4. Validate timing
@@ -2044,8 +2044,8 @@ require(initialLiquidity >= minLiquidity, "Insufficient liquidity");
 require(initialOdds.length == outcomeLabels.length, "Odds length mismatch");
 uint256 oddsSum = 0;
 for (uint i = 0; i < initialOdds.length; i++) {
-    require(initialOdds[i] > 0, "Zero probability not allowed");
-    oddsSum += initialOdds[i];
+ require(initialOdds[i] > 0, "Zero probability not allowed");
+ oddsSum += initialOdds[i];
 }
 require(oddsSum == 10000, "Odds must sum to 10000");
 
@@ -2054,9 +2054,9 @@ bytes32 questionId = keccak256(abi.encode(question, block.timestamp, marketCount
 
 // 8. Prepare condition in ConditionalTokens
 conditionId = conditionalTokens.prepareCondition(
-    address(this), // Factory is the oracle
-    questionId,
-    outcomeLabels.length
+ address(this), // Factory is the oracle
+ questionId,
+ outcomeLabels.length
 );
 
 // Check for duplicate (conditionId should be unique)
@@ -2065,29 +2065,29 @@ require(markets[conditionId].fpmm == address(0), "Condition already exists");
 // 9. Deploy new FPMM
 FixedProductMarketMaker fpmm = new FixedProductMarketMaker();
 fpmm.initialize(
-    address(conditionalTokens),
-    address(collateralToken),
-    conditionId,
-    outcomeLabels.length,
-    admin,
-    router,
-    address(this)  // factory address
+ address(conditionalTokens),
+ address(collateralToken),
+ conditionId,
+ outcomeLabels.length,
+ admin,
+ router,
+ address(this) // factory address
 );
 
 // 10. Store market using conditionId as key
 markets[conditionId] = Market({
-    conditionId: conditionId,
-    question: question,
-    outcomeCount: outcomeLabels.length,
-    outcomeLabels: outcomeLabels,
-    fpmm: address(fpmm),
-    createdAt: block.timestamp,
-    endTime: endTime,
-    resolved: false,
-    winningOutcome: 0,
-    creator: msg.sender,
-    oracleType: oracleType,      // Store oracle type
-    oracleData: oracleData        // Store oracle parameters
+ conditionId: conditionId,
+ question: question,
+ outcomeCount: outcomeLabels.length,
+ outcomeLabels: outcomeLabels,
+ fpmm: address(fpmm),
+ createdAt: block.timestamp,
+ endTime: endTime,
+ resolved: false,
+ winningOutcome: 0,
+ creator: msg.sender,
+ oracleType: oracleType, // Store oracle type
+ oracleData: oracleData // Store oracle parameters
 });
 
 conditionIdByIndex[marketCount] = conditionId;
@@ -2095,7 +2095,7 @@ marketCount++;
 
 // 11. Calculate reserve amounts based on initial odds
 // For constant product: reserves inversely proportional to probabilities
-// If P(A) = 0.7 and P(B) = 0.3, then r_A : r_B = 0.3 : 0.7
+// If P(A) = 0.7 and P(B) = 0.3, then r_A: r_B = 0.3: 0.7
 uint256[] memory amounts = new uint256[](outcomeLabels.length);
 
 // Use higher precision to minimize rounding errors
@@ -2104,39 +2104,39 @@ uint256 totalInverseOdds = 0;
 
 // Calculate sum of inverse odds with high precision
 for (uint i = 0; i < outcomeLabels.length; i++) {
-    totalInverseOdds += (10000 * PRECISION) / initialOdds[i];
+ totalInverseOdds += (10000 * PRECISION) / initialOdds[i];
 }
 
 // Allocate liquidity proportional to inverse odds
 uint256 totalAllocated = 0;
 for (uint i = 0; i < outcomeLabels.length; i++) {
-    uint256 inverseOdd = (10000 * PRECISION) / initialOdds[i];
-    amounts[i] = (initialLiquidity * inverseOdd) / totalInverseOdds;
-    totalAllocated += amounts[i];
+ uint256 inverseOdd = (10000 * PRECISION) / initialOdds[i];
+ amounts[i] = (initialLiquidity * inverseOdd) / totalInverseOdds;
+ totalAllocated += amounts[i];
 }
 
 // Handle rounding dust: adjust largest amount to ensure sum = initialLiquidity
-if (totalAllocated != initialLiquidity) {
-    uint256 maxIndex = 0;
-    uint256 maxAmount = amounts[0];
-    for (uint i = 1; i < outcomeLabels.length; i++) {
-        if (amounts[i] > maxAmount) {
-            maxAmount = amounts[i];
-            maxIndex = i;
-        }
-    }
+if (totalAllocated!= initialLiquidity) {
+ uint256 maxIndex = 0;
+ uint256 maxAmount = amounts[0];
+ for (uint i = 1; i < outcomeLabels.length; i++) {
+ if (amounts[i] > maxAmount) {
+ maxAmount = amounts[i];
+ maxIndex = i;
+ }
+ }
 
-    // Adjust to absorb rounding error
-    if (totalAllocated > initialLiquidity) {
-        amounts[maxIndex] -= (totalAllocated - initialLiquidity);
-    } else {
-        amounts[maxIndex] += (initialLiquidity - totalAllocated);
-    }
+ // Adjust to absorb rounding error
+ if (totalAllocated > initialLiquidity) {
+ amounts[maxIndex] -= (totalAllocated - initialLiquidity);
+ } else {
+ amounts[maxIndex] += (initialLiquidity - totalAllocated);
+ }
 }
 
 // Validate no zero amounts
 for (uint i = 0; i < outcomeLabels.length; i++) {
-    require(amounts[i] > 0, "Amount too small");
+ require(amounts[i] > 0, "Amount too small");
 }
 
 // 12. Transfer collateral and split position
@@ -2144,11 +2144,11 @@ collateralToken.transferFrom(msg.sender, address(this), initialLiquidity);
 collateralToken.approve(address(conditionalTokens), initialLiquidity);
 
 conditionalTokens.splitPosition(
-    collateralToken,
-    bytes32(0),
-    conditionId,
-    createPartition(outcomeLabels.length),
-    initialLiquidity
+ collateralToken,
+ bytes32(0),
+ conditionId,
+ createPartition(outcomeLabels.length),
+ initialLiquidity
 );
 
 // 13. Add liquidity to FPMM with custom distribution
@@ -2168,11 +2168,11 @@ return conditionId;
 ```solidity
 // Create 70/30 binary market
 bytes32 conditionId = createMarket(
-    "Will BTC reach 100k?",
-    ["YES", "NO"],
-    block.timestamp + 7 days,
-    1000e6, // 1000 USDC
-    [7000, 3000] // 70% YES, 30% NO
+ "Will BTC reach 100k?",
+ ["YES", "NO"],
+ block.timestamp + 7 days,
+ 1000e6, // 1000 USDC
+ [7000, 3000] // 70% YES, 30% NO
 )
 
 // Results in reserves: [~300, ~700] to give 70/30 pricing
@@ -2187,8 +2187,8 @@ Resolves a market with the winning outcome (admin only, legacy function).
 
 ```solidity
 function resolveMarket(
-    bytes32 conditionId,
-    uint256 winningOutcome
+ bytes32 conditionId,
+ uint256 winningOutcome
 ) external nonReentrant onlyAdmin
 ```
 
@@ -2216,8 +2216,8 @@ Internal resolution function callable by admin or authorized resolution modules 
 
 ```solidity
 function resolveMarketInternal(
-    bytes32 conditionId,
-    uint256 winningOutcome
+ bytes32 conditionId,
+ uint256 winningOutcome
 ) public nonReentrant
 ```
 
@@ -2235,21 +2235,21 @@ function resolveMarketInternal(
 
 ```solidity
 require(
-    msg.sender == admin || resolutionModules[msg.sender],
-    "Unauthorized resolver"
+ msg.sender == admin || resolutionModules[msg.sender],
+ "Unauthorized resolver"
 );
 
 Market storage market = markets[conditionId];
-require(market.fpmm != address(0), "Market not found");
+require(market.fpmm!= address(0), "Market not found");
 require(!market.resolved, "Already resolved");
 require(block.timestamp >= market.endTime, "Market not ended");
 
 if (winningOutcome == type(uint256).max) {
-    // Invalid market
-    _resolveAsInvalid(conditionId);
+ // Invalid market
+ _resolveAsInvalid(conditionId);
 } else {
-    require(winningOutcome < market.outcomeCount, "Invalid outcome");
-    _resolveMarket(conditionId, winningOutcome);
+ require(winningOutcome < market.outcomeCount, "Invalid outcome");
+ _resolveMarket(conditionId, winningOutcome);
 }
 ```
 
@@ -2271,17 +2271,17 @@ Market storage market = markets[conditionId];
 // Create payout array
 uint256[] memory payouts = new uint256[](market.outcomeCount);
 for (uint8 i = 0; i < market.outcomeCount; i++) {
-    if (i == winningOutcome) {
-        payouts[i] = market.outcomeCount; // Winner gets everything
-    } else {
-        payouts[i] = 0; // Losers get nothing
-    }
+ if (i == winningOutcome) {
+ payouts[i] = market.outcomeCount; // Winner gets everything
+ } else {
+ payouts[i] = 0; // Losers get nothing
+ }
 }
 
 // Report to ConditionalTokens
 conditionalTokens.reportPayouts(
-    getQuestionId(conditionId),
-    payouts
+ getQuestionId(conditionId),
+ payouts
 );
 
 // Update market state
@@ -2314,12 +2314,12 @@ Market storage market = markets[conditionId];
 // Equal payout for all outcomes
 uint256[] memory payouts = new uint256[](market.outcomeCount);
 for (uint8 i = 0; i < market.outcomeCount; i++) {
-    payouts[i] = 1; // Each outcome gets 1/N
+ payouts[i] = 1; // Each outcome gets 1/N
 }
 
 conditionalTokens.reportPayouts(
-    getQuestionId(conditionId),
-    payouts
+ getQuestionId(conditionId),
+ payouts
 );
 
 market.resolved = true;
@@ -2338,35 +2338,35 @@ emit MarketInvalidated(conditionId, payouts);
 
 ```solidity
 function setAdmin(address newAdmin) external onlyAdmin {
-    require(newAdmin != address(0), "Zero address");
-    admin = newAdmin;
-    emit AdminTransferred(admin, newAdmin);
+ require(newAdmin!= address(0), "Zero address");
+ admin = newAdmin;
+ emit AdminTransferred(admin, newAdmin);
 }
 
 function addMarketCreator(address creator) external onlyAdmin {
-    marketCreators[creator] = true;
-    emit MarketCreatorAdded(creator);
+ marketCreators[creator] = true;
+ emit MarketCreatorAdded(creator);
 }
 
 function removeMarketCreator(address creator) external onlyAdmin {
-    marketCreators[creator] = false;
-    emit MarketCreatorRemoved(creator);
+ marketCreators[creator] = false;
+ emit MarketCreatorRemoved(creator);
 }
 
 function setRouter(address newRouter) external onlyAdmin {
-    router = newRouter;
-    emit RouterUpdated(newRouter);
+ router = newRouter;
+ emit RouterUpdated(newRouter);
 }
 
 function setUMAOracle(address newOracle) external onlyAdmin {
-    umaOracle = newOracle;
-    emit UMAOracleUpdated(newOracle);
+ umaOracle = newOracle;
+ emit UMAOracleUpdated(newOracle);
 }
 
 function setResolutionModule(address module, bool enabled) external onlyAdmin {
-    require(module != address(0), "Zero address");
-    resolutionModules[module] = enabled;
-    emit ResolutionModuleUpdated(module, enabled);
+ require(module!= address(0), "Zero address");
+ resolutionModules[module] = enabled;
+ emit ResolutionModuleUpdated(module, enabled);
 }
 ```
 
@@ -2374,24 +2374,24 @@ function setResolutionModule(address module, bool enabled) external onlyAdmin {
 
 ```solidity
 function getMarket(bytes32 conditionId) external view returns (Market memory) {
-    return markets[conditionId];
+ return markets[conditionId];
 }
 
 function getQuestionId(bytes32 conditionId) public view returns (bytes32) {
-    Market memory market = markets[conditionId];
-    return keccak256(abi.encode(market.question, market.createdAt, conditionId));
+ Market memory market = markets[conditionId];
+ return keccak256(abi.encode(market.question, market.createdAt, conditionId));
 }
 
 function createPartition(uint256 outcomeCount) 
-    internal 
-    pure 
-    returns (uint256[] memory)
+ internal 
+ pure 
+ returns (uint256[] memory)
 {
-    uint256[] memory partition = new uint256[](outcomeCount);
-    for (uint256 i = 0; i < outcomeCount; i++) {
-        partition[i] = 1 << i;
-    }
-    return partition;
+ uint256[] memory partition = new uint256[](outcomeCount);
+ for (uint256 i = 0; i < outcomeCount; i++) {
+ partition[i] = 1 << i;
+ }
+ return partition;
 }
 ```
 
@@ -2401,23 +2401,23 @@ function createPartition(uint256 outcomeCount)
 
 ```solidity
 event MarketCreated(
-    bytes32 indexed conditionId,
-    string question,
-    string[] outcomeLabels,
-    address indexed fpmm,
-    uint256 endTime,
-    uint256[] initialOdds
+ bytes32 indexed conditionId,
+ string question,
+ string[] outcomeLabels,
+ address indexed fpmm,
+ uint256 endTime,
+ uint256[] initialOdds
 );
 
 event MarketResolved(
-    bytes32 indexed conditionId,
-    uint256 winningOutcome,
-    uint256[] payouts
+ bytes32 indexed conditionId,
+ uint256 winningOutcome,
+ uint256[] payouts
 );
 
 event MarketInvalidated(
-    bytes32 indexed conditionId,
-    uint256[] payouts
+ bytes32 indexed conditionId,
+ uint256[] payouts
 );
 
 event MarketCreatorAdded(address indexed creator);
@@ -2443,32 +2443,32 @@ Provides decentralized oracle resolution for prediction markets using SEDA's pul
 
 ```solidity
 contract SEDAResolutionModule {
-    // Dependencies
-    ISedaCore public sedaCore;                    // SEDA Prover Contract
-    IMarketFactory public marketFactory;          // MarketFactory reference
-    address public admin;
+ // Dependencies
+ ISedaCore public sedaCore; // SEDA Prover Contract
+ IMarketFactory public marketFactory; // MarketFactory reference
+ address public admin;
 
-    // Oracle Program registry: oracleType => programId
-    mapping(bytes32 => bytes32) public dataRequestPrograms;
+ // Oracle Program registry: oracleType => programId
+ mapping(bytes32 => bytes32) public dataRequestPrograms;
 
-    // Resolution tracking: conditionId => ResolutionRequest
-    mapping(bytes32 => ResolutionRequest) public resolutionRequests;
+ // Resolution tracking: conditionId => ResolutionRequest
+ mapping(bytes32 => ResolutionRequest) public resolutionRequests;
 
-    struct ResolutionRequest {
-        bytes32 requestId;       // SEDA request identifier
-        uint256 requestedAt;     // Request timestamp
-        bool fulfilled;          // Resolution status
-        uint256 result;          // Final outcome
-    }
+ struct ResolutionRequest {
+ bytes32 requestId; // SEDA request identifier
+ uint256 requestedAt; // Request timestamp
+ bool fulfilled; // Resolution status
+ uint256 result; // Final outcome
+ }
 
-    // SEDA request parameters (configurable)
-    uint256 public constant GAS_PRICE = 2000;              // aSEDA per gas unit
-    uint64 public constant EXEC_GAS_LIMIT = 10000000000000;
-    uint64 public constant TALLY_GAS_LIMIT = 10000000000000;
-    uint16 public constant REPLICATION_FACTOR = 3;         // Number of overlay nodes
+ // SEDA request parameters (configurable)
+ uint256 public constant GAS_PRICE = 2000; // aSEDA per gas unit
+ uint64 public constant EXEC_GAS_LIMIT = 10000000000000;
+ uint64 public constant TALLY_GAS_LIMIT = 10000000000000;
+ uint16 public constant REPLICATION_FACTOR = 3; // Number of overlay nodes
 
-    // Timeouts
-    uint256 public constant SEDA_TIMEOUT = 1 hours;        // Fallback timeout
+ // Timeouts
+ uint256 public constant SEDA_TIMEOUT = 1 hours; // Fallback timeout
 }
 ```
 
@@ -2476,13 +2476,13 @@ contract SEDAResolutionModule {
 
 ```solidity
 constructor(
-    address _sedaCoreAddress,  // SEDA Prover Contract address
-    address _marketFactory,    // MarketFactory address
-    address _admin
+ address _sedaCoreAddress, // SEDA Prover Contract address
+ address _marketFactory, // MarketFactory address
+ address _admin
 ) {
-    sedaCore = ISedaCore(_sedaCoreAddress);
-    marketFactory = IMarketFactory(_marketFactory);
-    admin = _admin;
+ sedaCore = ISedaCore(_sedaCoreAddress);
+ marketFactory = IMarketFactory(_marketFactory);
+ admin = _admin;
 }
 ```
 
@@ -2494,8 +2494,8 @@ Registers an Oracle Program for a specific sport/oracle type.
 
 ```solidity
 function registerDataProgram(
-    bytes32 oracleType,
-    bytes32 programId
+ bytes32 oracleType,
+ bytes32 programId
 ) external onlyAdmin
 ```
 
@@ -2505,14 +2505,14 @@ function registerDataProgram(
 
 **Preconditions:**
 * msg.sender == admin
-* programId != bytes32(0)
+* programId!= bytes32(0)
 
 **Example:**
 ```solidity
 // Register hockey Oracle Program
 sedaModule.registerDataProgram(
-    keccak256("hockey"),
-    "0x1234..."  // Program ID from SEDA deployment
+ keccak256("hockey"),
+ "0x1234..." // Program ID from SEDA deployment
 );
 ```
 
@@ -2524,9 +2524,9 @@ Posts a data request to SEDA for market resolution (anyone can call after endTim
 
 ```solidity
 function requestResolution(
-    bytes32 conditionId,
-    bytes32 oracleType,
-    string calldata oracleDataJSON
+ bytes32 conditionId,
+ bytes32 oracleType,
+ string calldata oracleDataJSON
 ) external payable
 ```
 
@@ -2553,20 +2553,20 @@ require(resolutionRequests[conditionId].requestId == bytes32(0), "Request exists
 
 // 2. Look up Oracle Program
 bytes32 programId = dataRequestPrograms[oracleType];
-require(programId != bytes32(0), "Unknown oracle type");
+require(programId!= bytes32(0), "Unknown oracle type");
 
 // 3. Build SEDA request
 SedaDataTypes.RequestInputs memory inputs = SedaDataTypes.RequestInputs(
-    programId,                          // execProgramId
-    programId,                          // tallyProgramId (usually same)
-    GAS_PRICE,                          // gasPrice
-    EXEC_GAS_LIMIT,                     // execGasLimit
-    TALLY_GAS_LIMIT,                    // tallyGasLimit
-    REPLICATION_FACTOR,                 // replicationFactor
-    bytes(oracleDataJSON),              // execInputs (JSON as bytes)
-    hex"00",                            // tallyInputs (empty)
-    hex"00",                            // consensusFilter (None)
-    abi.encodePacked(conditionId)       // memo
+ programId, // execProgramId
+ programId, // tallyProgramId (usually same)
+ GAS_PRICE, // gasPrice
+ EXEC_GAS_LIMIT, // execGasLimit
+ TALLY_GAS_LIMIT, // tallyGasLimit
+ REPLICATION_FACTOR, // replicationFactor
+ bytes(oracleDataJSON), // execInputs (JSON as bytes)
+ hex"00", // tallyInputs (empty)
+ hex"00", // consensusFilter (None)
+ abi.encodePacked(conditionId) // memo
 );
 
 // 4. Post request to SEDA Prover
@@ -2574,10 +2574,10 @@ bytes32 requestId = sedaCore.postRequest{value: msg.value}(inputs);
 
 // 5. Store request
 resolutionRequests[conditionId] = ResolutionRequest({
-    requestId: requestId,
-    requestedAt: block.timestamp,
-    fulfilled: false,
-    result: type(uint256).max
+ requestId: requestId,
+ requestedAt: block.timestamp,
+ fulfilled: false,
+ result: type(uint256).max
 });
 
 emit ResolutionRequested(conditionId, requestId);
@@ -2596,10 +2596,10 @@ const fee = await sedaModule.getResolutionFee();
 
 // Submit request
 await sedaModule.requestResolution(
-    conditionId,
-    market.oracleType,
-    oracleDataJSON,
-    { value: fee }
+ conditionId,
+ market.oracleType,
+ oracleDataJSON,
+ { value: fee }
 );
 ```
 
@@ -2626,7 +2626,7 @@ function fulfillResolution(bytes32 conditionId) external
 ```solidity
 // 1. Validate request
 ResolutionRequest storage request = resolutionRequests[conditionId];
-require(request.requestId != bytes32(0), "No request");
+require(request.requestId!= bytes32(0), "No request");
 require(!request.fulfilled, "Already fulfilled");
 
 // 2. Pull result from SEDA Prover (not a callback!)
@@ -2641,8 +2641,8 @@ uint256 outcome = uint256(uint128(bytes16(result.result)));
 // 5. Validate outcome
 IMarketFactory.Market memory market = marketFactory.markets(conditionId);
 require(
-    outcome < market.outcomeCount || outcome == type(uint256).max,
-    "Invalid outcome"
+ outcome < market.outcomeCount || outcome == type(uint256).max,
+ "Invalid outcome"
 );
 
 // 6. Mark fulfilled
@@ -2664,17 +2664,17 @@ emit ResolutionFulfilled(conditionId, outcome);
 ```javascript
 // Wait for SEDA to process (poll every 10s)
 while (true) {
-    try {
-        await sedaModule.fulfillResolution(conditionId);
-        console.log("Market resolved!");
-        break;
-    } catch (error) {
-        if (error.message.includes("No consensus")) {
-            await sleep(10000); // Wait 10s
-            continue;
-        }
-        throw error;
-    }
+ try {
+ await sedaModule.fulfillResolution(conditionId);
+ console.log("Market resolved!");
+ break;
+ } catch (error) {
+ if (error.message.includes("No consensus")) {
+ await sleep(10000); // Wait 10s
+ continue;
+ }
+ throw error;
+ }
 }
 ```
 
@@ -2686,8 +2686,8 @@ Admin backup resolution if SEDA times out.
 
 ```solidity
 function fallbackResolution(
-    bytes32 conditionId,
-    uint256 outcome
+ bytes32 conditionId,
+ uint256 outcome
 ) external onlyAdmin
 ```
 
@@ -2707,11 +2707,11 @@ function fallbackResolution(
 require(msg.sender == admin, "!admin");
 
 ResolutionRequest storage request = resolutionRequests[conditionId];
-require(request.requestId != bytes32(0), "No request");
+require(request.requestId!= bytes32(0), "No request");
 require(!request.fulfilled, "Already fulfilled");
 require(
-    block.timestamp >= request.requestedAt + SEDA_TIMEOUT,
-    "Too early"
+ block.timestamp >= request.requestedAt + SEDA_TIMEOUT,
+ "Too early"
 );
 
 request.fulfilled = true;
@@ -2735,13 +2735,13 @@ Returns estimated SEDA fee for resolution.
 
 ```solidity
 function getResolutionFee() public pure returns (uint256) {
-    // Typical SEDA fee: ~0.0003 ETH
-    // Actual fee varies based on:
-    // - Oracle Program complexity
-    // - Gas limits
-    // - Replication factor
-    // - Network demand
-    return 0.0003 ether;
+ // Typical SEDA fee: ~0.0003 ETH
+ // Actual fee varies based on:
+ // - Oracle Program complexity
+ // - Gas limits
+ // - Replication factor
+ // - Network demand
+ return 0.0003 ether;
 }
 ```
 
@@ -2751,23 +2751,23 @@ function getResolutionFee() public pure returns (uint256) {
 
 ```solidity
 event ResolutionRequested(
-    bytes32 indexed conditionId,
-    bytes32 indexed requestId
+ bytes32 indexed conditionId,
+ bytes32 indexed requestId
 );
 
 event ResolutionFulfilled(
-    bytes32 indexed conditionId,
-    uint256 outcome
+ bytes32 indexed conditionId,
+ uint256 outcome
 );
 
 event FallbackResolution(
-    bytes32 indexed conditionId,
-    uint256 outcome
+ bytes32 indexed conditionId,
+ uint256 outcome
 );
 
 event DataProgramRegistered(
-    bytes32 indexed oracleType,
-    bytes32 programId
+ bytes32 indexed oracleType,
+ bytes32 programId
 );
 ```
 
@@ -2787,23 +2787,23 @@ Acts as bridge between EVM chains and SEDA network. Stores data requests and ver
 
 ```solidity
 interface ISedaCore {
-    /**
-     * @notice Posts a data request to SEDA network
-     * @param inputs Request parameters (program ID, gas limits, inputs, etc.)
-     * @return requestId Unique identifier for this request
-     */
-    function postRequest(
-        SedaDataTypes.RequestInputs memory inputs
-    ) external payable returns (bytes32 requestId);
+ /**
+ * @notice Posts a data request to SEDA network
+ * @param inputs Request parameters (program ID, gas limits, inputs, etc.)
+ * @return requestId Unique identifier for this request
+ */
+ function postRequest(
+ SedaDataTypes.RequestInputs memory inputs
+ ) external payable returns (bytes32 requestId);
 
-    /**
-     * @notice Retrieves verified result for a request
-     * @param requestId Request identifier from postRequest()
-     * @return result Verified result with consensus flag
-     */
-    function getResult(
-        bytes32 requestId
-    ) external view returns (SedaDataTypes.Result memory result);
+ /**
+ * @notice Retrieves verified result for a request
+ * @param requestId Request identifier from postRequest()
+ * @return result Verified result with consensus flag
+ */
+ function getResult(
+ bytes32 requestId
+ ) external view returns (SedaDataTypes.Result memory result);
 }
 ```
 
@@ -2811,25 +2811,25 @@ interface ISedaCore {
 
 ```solidity
 library SedaDataTypes {
-    struct RequestInputs {
-        bytes32 execProgramId;      // Oracle Program to execute
-        bytes32 tallyProgramId;     // Tally Program (usually same)
-        uint256 gasPrice;           // aSEDA tokens per gas unit
-        uint64 execGasLimit;        // Gas limit for execution
-        uint64 tallyGasLimit;       // Gas limit for tally
-        uint16 replicationFactor;   // Number of overlay nodes
-        bytes execInputs;           // JSON inputs for Oracle Program
-        bytes tallyInputs;          // Tally inputs (usually empty)
-        bytes consensusFilter;      // Consensus algorithm (hex"00" = None)
-        bytes memo;                 // Optional metadata
-    }
+ struct RequestInputs {
+ bytes32 execProgramId; // Oracle Program to execute
+ bytes32 tallyProgramId; // Tally Program (usually same)
+ uint256 gasPrice; // aSEDA tokens per gas unit
+ uint64 execGasLimit; // Gas limit for execution
+ uint64 tallyGasLimit; // Gas limit for tally
+ uint16 replicationFactor; // Number of overlay nodes
+ bytes execInputs; // JSON inputs for Oracle Program
+ bytes tallyInputs; // Tally inputs (usually empty)
+ bytes consensusFilter; // Consensus algorithm (hex"00" = None)
+ bytes memo; // Optional metadata
+ }
 
-    struct Result {
-        bytes result;               // Encoded result data
-        bool consensus;             // Whether consensus was reached
-        uint256 blockHeight;        // SEDA Chain block height
-        bytes32 exitCode;           // Execution status
-    }
+ struct Result {
+ bytes result; // Encoded result data
+ bool consensus; // Whether consensus was reached
+ uint256 blockHeight; // SEDA Chain block height
+ bytes32 exitCode; // Execution status
+ }
 }
 ```
 
@@ -2849,8 +2849,8 @@ git clone git@github.com:sedaprotocol/seda-starter-kit.git
 cd seda-starter-kit/integrations/evm-hardhat
 bun install
 
-# Configure .env
-cp .env.example .env
+# Configure.env
+cp.env.example.env
 # Edit: HYPERLIQUID_RPC_URL, DEPLOYER_PRIVATE_KEY
 
 # Deploy
@@ -2888,99 +2888,99 @@ use serde_json;
 
 #[derive(Deserialize)]
 struct OracleInput {
-    api_url: String,
-    game_id: String,
+ api_url: String,
+ game_id: String,
 }
 
 #[derive(Deserialize)]
 struct GameData {
-    #[serde(rename = "gameState")]
-    game_state: String,
-    #[serde(rename = "homeTeam")]
-    home_team: TeamData,
-    #[serde(rename = "awayTeam")]
-    away_team: TeamData,
+ #[serde(rename = "gameState")]
+ game_state: String,
+ #[serde(rename = "homeTeam")]
+ home_team: TeamData,
+ #[serde(rename = "awayTeam")]
+ away_team: TeamData,
 }
 
 #[derive(Deserialize)]
 struct TeamData {
-    score: u32,
+ score: u32,
 }
 
 // Execution phase: Fetch game data and determine outcome
 #[no_mangle]
 pub extern "C" fn execute() {
-    // 1. Parse inputs
-    let inputs = Process::get_inputs();
-    let input_str = String::from_utf8(inputs).expect("Invalid UTF-8");
-    let params: OracleInput = serde_json::from_str(&input_str)
-        .expect("Failed to parse JSON");
+ // 1. Parse inputs
+ let inputs = Process::get_inputs();
+ let input_str = String::from_utf8(inputs).expect("Invalid UTF-8");
+ let params: OracleInput = serde_json::from_str(&input_str)
+.expect("Failed to parse JSON");
 
-    // 2. Fetch data from NHL API
-    let url = format!("{}/gamecenter/{}/landing", params.api_url, params.game_id);
-    let response = http_fetch(&url).expect("HTTP fetch failed");
+ // 2. Fetch data from NHL API
+ let url = format!("{}/gamecenter/{}/landing", params.api_url, params.game_id);
+ let response = http_fetch(&url).expect("HTTP fetch failed");
 
-    // 3. Parse response
-    let game_data: GameData = serde_json::from_slice(&response)
-        .expect("Failed to parse game data");
+ // 3. Parse response
+ let game_data: GameData = serde_json::from_slice(&response)
+.expect("Failed to parse game data");
 
-    // 4. Verify game is final
-    if game_data.game_state != "OFF" && game_data.game_state != "FINAL" {
-        Process::error("Game not finished".to_string());
-        return;
-    }
+ // 4. Verify game is final
+ if game_data.game_state!= "OFF" && game_data.game_state!= "FINAL" {
+ Process::error("Game not finished".to_string());
+ return;
+ }
 
-    // 5. Determine winner
-    let outcome = if game_data.home_team.score > game_data.away_team.score {
-        0  // Home wins
-    } else {
-        1  // Away wins
-    };
+ // 5. Determine winner
+ let outcome = if game_data.home_team.score > game_data.away_team.score {
+ 0 // Home wins
+ } else {
+ 1 // Away wins
+ };
 
-    // 6. Return result for tally phase
-    let result_json = serde_json::to_string(&outcome)
-        .expect("Serialization failed");
-    Process::success(result_json.into_bytes());
+ // 6. Return result for tally phase
+ let result_json = serde_json::to_string(&outcome)
+.expect("Serialization failed");
+ Process::success(result_json.into_bytes());
 }
 
 // Tally phase: Aggregate results from multiple nodes
 #[no_mangle]
 pub extern "C" fn tally() {
-    let reveals = get_reveals();
+ let reveals = get_reveals();
 
-    // Count votes for each outcome
-    let mut vote_counts = std::collections::HashMap::new();
-    for reveal in reveals {
-        let reveal_str = String::from_utf8(reveal).expect("Invalid UTF-8");
-        let outcome: u32 = serde_json::from_str(&reveal_str)
-            .expect("Failed to parse reveal");
-        *vote_counts.entry(outcome).or_insert(0) += 1;
-    }
+ // Count votes for each outcome
+ let mut vote_counts = std::collections::HashMap::new();
+ for reveal in reveals {
+ let reveal_str = String::from_utf8(reveal).expect("Invalid UTF-8");
+ let outcome: u32 = serde_json::from_str(&reveal_str)
+.expect("Failed to parse reveal");
+ *vote_counts.entry(outcome).or_insert(0) += 1;
+ }
 
-    // Find majority (>50% consensus required)
-    let total_votes: u32 = vote_counts.values().sum();
-    let consensus_threshold = (total_votes / 2) + 1;
+ // Find majority (>50% consensus required)
+ let total_votes: u32 = vote_counts.values().sum();
+ let consensus_threshold = (total_votes / 2) + 1;
 
-    let mut majority_outcome = 0u32;
-    let mut max_votes = 0u32;
+ let mut majority_outcome = 0u32;
+ let mut max_votes = 0u32;
 
-    for (outcome, count) in vote_counts.iter() {
-        if *count > max_votes {
-            max_votes = *count;
-            majority_outcome = *outcome;
-        }
-    }
+ for (outcome, count) in vote_counts.iter() {
+ if *count > max_votes {
+ max_votes = *count;
+ majority_outcome = *outcome;
+ }
+ }
 
-    if max_votes < consensus_threshold {
-        Process::error("No consensus reached".to_string());
-        return;
-    }
+ if max_votes < consensus_threshold {
+ Process::error("No consensus reached".to_string());
+ return;
+ }
 
-    // Return result as uint128 (16 bytes)
-    let mut result_bytes = vec![0u8; 16];
-    result_bytes[15] = majority_outcome as u8;
+ // Return result as uint128 (16 bytes)
+ let mut result_bytes = vec![0u8; 16];
+ result_bytes[15] = majority_outcome as u8;
 
-    Process::success(result_bytes);
+ Process::success(result_bytes);
 }
 ```
 
@@ -3036,8 +3036,8 @@ cargo xtask deploy hockey-oracle --network testnet
 
 # Register with SEDAResolutionModule
 await sedaModule.registerDataProgram(
-    ethers.utils.id("hockey"),
-    "0x1234..."
+ ethers.utils.id("hockey"),
+ "0x1234..."
 );
 ```
 
@@ -3061,7 +3061,7 @@ Where:
 **N-Outcome Markets:**
 
 ```
-k = r_1 × r_2 × r_3 × ... × r_n
+k = r_1 × r_2 × r_3 ×... × r_n
 ```
 
 **Invariant Property:**
@@ -3129,13 +3129,13 @@ reserves_B = r'_B
 ```
 Initial: r_A = 1000, r_B = 1000, k = 1,000,000
 Sell 100 A:
-    
-  r'_A = 1100
-  r'_B = 1,000,000 / 1100 = 909.09
-  Δ_B = 90.91
-    
-  Final reserves: [1100, 909.09]
-  k = 1100 × 909.09 ≈ 1,000,000 (preserved with rounding)
+ 
+ r'_A = 1100
+ r'_B = 1,000,000 / 1100 = 909.09
+ Δ_B = 90.91
+ 
+ Final reserves: [1100, 909.09]
+ k = 1100 × 909.09 ≈ 1,000,000 (preserved with rounding)
 ```
 
 ### **4.4 Liquidity Token Calculation**
@@ -3150,14 +3150,14 @@ LP_tokens = √(r_YES × r_NO)
 
 ```solidity
 function sqrt(uint256 x) internal pure returns (uint256) {
-    if (x == 0) return 0;
-    uint256 z = (x + 1) / 2;
-    uint256 y = x;
-    while (z < y) {
-        y = z;
-        z = (x / z + z) / 2;
-    }
-    return y;
+ if (x == 0) return 0;
+ uint256 z = (x + 1) / 2;
+ uint256 y = x;
+ while (z < y) {
+ y = z;
+ z = (x / z + z) / 2;
+ }
+ return y;
 }
 
 lpTokensMinted = sqrt(amounts[0] * amounts[1]);
@@ -3166,7 +3166,7 @@ lpTokensMinted = sqrt(amounts[0] * amounts[1]);
 **First Liquidity (Multi-outcome):**
 
 ```
-LP_tokens = (r_1 × r_2 × ... × r_n)^(1/n)
+LP_tokens = (r_1 × r_2 ×... × r_n)^(1/n)
 ```
 
 **Implementation using PRBMath:**
@@ -3175,34 +3175,34 @@ LP_tokens = (r_1 × r_2 × ... × r_n)^(1/n)
 import {UD60x18, ud} from "@prb/math/src/UD60x18.sol";
 
 function calculateGeometricMean(uint256[] memory values)
-    internal
-    pure
-    returns (uint256)
+ internal
+ pure
+ returns (uint256)
 {
-    uint256 n = values.length;
+ uint256 n = values.length;
 
-    // For binary, use simple sqrt
-    if (n == 2) {
-        return sqrt(values[0] * values[1]);
-    }
+ // For binary, use simple sqrt
+ if (n == 2) {
+ return sqrt(values[0] * values[1]);
+ }
 
-    // For multi-outcome, use logarithmic approach
-    // GM = exp((ln(v1) + ln(v2) + ... + ln(vn)) / n)
+ // For multi-outcome, use logarithmic approach
+ // GM = exp((ln(v1) + ln(v2) +... + ln(vn)) / n)
 
-    UD60x18 logSum = ud(0);
-    for (uint i = 0; i < n; i++) {
-        require(values[i] > 0, "Value must be positive");
-        // IMPORTANT: Scale to UD60x18 format (values[i] * 1e18)
-        // UD60x18 expects input already scaled by 1e18
-        UD60x18 value = ud(values[i] * 1e18);
-        logSum = logSum.add(value.ln());
-    }
+ UD60x18 logSum = ud(0);
+ for (uint i = 0; i < n; i++) {
+ require(values[i] > 0, "Value must be positive");
+ // IMPORTANT: Scale to UD60x18 format (values[i] * 1e18)
+ // UD60x18 expects input already scaled by 1e18
+ UD60x18 value = ud(values[i] * 1e18);
+ logSum = logSum.add(value.ln());
+ }
 
-    UD60x18 avgLog = logSum.div(ud(n * 1e18));
-    UD60x18 result = avgLog.exp();
+ UD60x18 avgLog = logSum.div(ud(n * 1e18));
+ UD60x18 result = avgLog.exp();
 
-    // Unscale back to token units
-    return result.unwrap() / 1e18;
+ // Unscale back to token units
+ return result.unwrap() / 1e18;
 }
 ```
 
@@ -3212,8 +3212,8 @@ function calculateGeometricMean(uint256[] memory values)
 LP_new = (liquidity_added / total_liquidity) × LP_supply
 
 where:
-  liquidity_added = ∑ amounts_i
-  total_liquidity = ∑ reserves_i
+ liquidity_added = ∑ amounts_i
+ total_liquidity = ∑ reserves_i
 ```
 
 ### **4.5 Impermanent Loss Formula**
@@ -3246,9 +3246,9 @@ To set custom initial odds, reserves must be inversely proportional to desired p
 r_i = L × (1/P_i) / Σ(1/P_j)
 
 where:
-  L = total liquidity
-  P_i = desired probability for outcome i
-  r_i = reserve amount for outcome i
+ L = total liquidity
+ P_i = desired probability for outcome i
+ r_i = reserve amount for outcome i
 ```
 
 **Example (70/30 binary market):**
@@ -3258,17 +3258,17 @@ Desired: P(YES) = 0.7, P(NO) = 0.3
 Liquidity: L = 1000
 
 Calculate inverse odds:
-  1/P(YES) = 1/0.7 = 1.43
-  1/P(NO) = 1/0.3 = 3.33
-  Sum = 4.76
+ 1/P(YES) = 1/0.7 = 1.43
+ 1/P(NO) = 1/0.3 = 3.33
+ Sum = 4.76
 
 Reserve allocation:
-  r_YES = 1000 × 1.43 / 4.76 = 300
-  r_NO = 1000 × 3.33 / 4.76 = 700
+ r_YES = 1000 × 1.43 / 4.76 = 300
+ r_NO = 1000 × 3.33 / 4.76 = 700
 
 Verify pricing:
-  P(YES) = 700 / (300 + 700) = 0.7 ✓
-  P(NO) = 300 / (300 + 700) = 0.3 ✓
+ P(YES) = 700 / (300 + 700) = 0.7 
+ P(NO) = 300 / (300 + 700) = 0.3 
 ```
 
 ### **4.7 Fee Economics**
@@ -3309,22 +3309,22 @@ Loss: 1000 - 420 = 580 collateral (58% impermanent loss at extreme odds)
 
 ```
 ┌─────────────┐
-│   CREATED   │  Market exists, FPMM deployed
+│ CREATED │ Market exists, FPMM deployed
 └──────┬──────┘
-       │ Initial liquidity added
-       ▼
+ │ Initial liquidity added
+ ▼
 ┌─────────────┐
-│   ACTIVE    │  Trading enabled
+│ ACTIVE │ Trading enabled
 └──────┬──────┘
-       │ block.timestamp >= endTime
-       ▼
+ │ block.timestamp >= endTime
+ ▼
 ┌─────────────┐
-│    ENDED    │  Trading disabled, LP withdrawals locked
+│ ENDED │ Trading disabled, LP withdrawals locked
 └──────┬──────┘
-       │ admin calls resolveMarket()
-       ▼
+ │ admin calls resolveMarket()
+ ▼
 ┌─────────────┐
-│  RESOLVED   │  Winners can redeem, LPs can withdraw
+│ RESOLVED │ Winners can redeem, LPs can withdraw
 └─────────────┘
 ```
 
@@ -3346,11 +3346,11 @@ Loss: 1000 - 420 = 580 collateral (58% impermanent loss at extreme odds)
 
 ```
 1. IDLE
-   ↓ Router.buyOutcome() [pays 100.3 for 100 trade]
+ ↓ Router.buyOutcome() [pays 100.3 for 100 trade]
 2. HOLDING OUTCOME TOKENS
-   ↓ Market resolves
+ ↓ Market resolves
 3. READY TO CLAIM
-   ↓ Router.claimWinnings()
+ ↓ Router.claimWinnings()
 4. REDEEMED
 ```
 
@@ -3358,15 +3358,15 @@ Loss: 1000 - 420 = 580 collateral (58% impermanent loss at extreme odds)
 
 ```
 1. IDLE
-   ↓ Router.addLiquiditySimple()
+ ↓ Router.addLiquiditySimple()
 2. HOLDING LP TOKENS
-   ↓ Market ends (LP withdrawals LOCKED)
+ ↓ Market ends (LP withdrawals LOCKED)
 3. WAITING FOR RESOLUTION
-   ↓ Market resolves
+ ↓ Market resolves
 4. HOLDING LP TOKENS (can now withdraw)
-   ↓ FPMM.removeLiquidity()
+ ↓ FPMM.removeLiquidity()
 5. HOLDING OUTCOME TOKENS
-   ↓ Router.claimWinnings()
+ ↓ Router.claimWinnings()
 6. REDEEMED
 ```
 
@@ -3384,17 +3384,17 @@ All state-changing functions use ReentrancyGuard and checks-effects-interactions
 
 ```solidity
 function swap(...) external nonReentrant returns (...) {
-    // 1. CHECKS
-    require(tradingActive, "Trading not active");
-    require(amountIn > 0, "Zero input");
-    
-    // 2. EFFECTS (update state BEFORE external calls)
-    reserves[fromOutcome] = newReserveFrom;
-    reserves[toOutcome] = newReserveTo;
-    
-    // 3. INTERACTIONS (external calls LAST)
-    conditionalTokens.safeTransferFrom(...);
-    conditionalTokens.safeTransferFrom(...);
+ // 1. CHECKS
+ require(tradingActive, "Trading not active");
+ require(amountIn > 0, "Zero input");
+ 
+ // 2. EFFECTS (update state BEFORE external calls)
+ reserves[fromOutcome] = newReserveFrom;
+ reserves[toOutcome] = newReserveTo;
+ 
+ // 3. INTERACTIONS (external calls LAST)
+ conditionalTokens.safeTransferFrom(...);
+ conditionalTokens.safeTransferFrom(...);
 }
 ```
 
@@ -3417,7 +3417,7 @@ function swap(...) external nonReentrant returns (...) {
 
 **Multi-Outcome Overflow Considerations:**
 
-For 4-5 outcome markets with large reserves, constant product k = r_1 × r_2 × ... × r_n may overflow.
+For 4-5 outcome markets with large reserves, constant product k = r_1 × r_2 ×... × r_n may overflow.
 
 **Mitigation strategies:**
 1. Impose reserve caps (e.g., max 10^12 per reserve for 5-outcome markets)
@@ -3432,8 +3432,8 @@ Every user-facing function includes minimum output parameter:
 
 ```solidity
 function buyOutcome(
-    ...,
-    uint256 minOutcomeTokens  // ← Slippage protection
+...,
+ uint256 minOutcomeTokens // ← Slippage protection
 ) external
 ```
 
@@ -3472,16 +3472,16 @@ Without protection, LPs could:
 
 ```solidity
 function removeLiquidity(...) external {
-    // Get market state from factory using conditionId
-    Market memory market = factory.getMarket(conditionId);
-    
-    // CRITICAL CHECK: Block withdrawals during resolution window
-    if (block.timestamp >= market.endTime && !market.resolved) {
-        revert("LP withdrawals locked until market resolution");
-    }
-    
-    // Otherwise allow withdrawal
-    // ...
+ // Get market state from factory using conditionId
+ Market memory market = factory.getMarket(conditionId);
+ 
+ // CRITICAL CHECK: Block withdrawals during resolution window
+ if (block.timestamp >= market.endTime &&!market.resolved) {
+ revert("LP withdrawals locked until market resolution");
+ }
+ 
+ // Otherwise allow withdrawal
+ //...
 }
 ```
 
@@ -3489,18 +3489,18 @@ function removeLiquidity(...) external {
 
 | Market State | LP Withdrawal | Reason |
 |:-------------|:--------------|:-------|
-| Trading (before endTime) | ✅ ALLOWED | LPs can manage IL risk |
-| Ended (after endTime, before resolution) | ❌ BLOCKED | Prevents front-running |
-| Resolved | ✅ ALLOWED | Fair for all participants |
+| Trading (before endTime) | ALLOWED | LPs can manage IL risk |
+| Ended (after endTime, before resolution) | BLOCKED | Prevents front-running |
+| Resolved | ALLOWED | Fair for all participants |
 
 **Timeline Example:**
 
 ```
-Day 1: Market created, LPs add liquidity ✅ Can withdraw
-Day 2-6: Trading happens ✅ Can withdraw
-Day 7, 10:00 AM: Market ends ❌ LOCKED - Cannot withdraw
-Day 7, 10:30 AM: UMA oracle result visible ❌ LOCKED - Still cannot withdraw
-Day 7, 12:00 PM: Admin resolves market ✅ UNLOCKED - Can now withdraw
+Day 1: Market created, LPs add liquidity Can withdraw
+Day 2-6: Trading happens Can withdraw
+Day 7, 10:00 AM: Market ends LOCKED - Cannot withdraw
+Day 7, 10:30 AM: UMA oracle result visible LOCKED - Still cannot withdraw
+Day 7, 12:00 PM: Admin resolves market UNLOCKED - Can now withdraw
 ```
 
 **This protection ensures:**
@@ -3517,24 +3517,24 @@ Day 7, 12:00 PM: Admin resolves market ✅ UNLOCKED - Can now withdraw
 bool private initialized;
 
 function initialize(...) external {
-    require(!initialized, "Already initialized");
-    initialized = true;
-    // ... rest of initialization
+ require(!initialized, "Already initialized");
+ initialized = true;
+ //... rest of initialization
 }
 ```
 
 **Why This Matters:**
 
 Without protection:
-1. ❌ Attacker sees Factory's createMarket() transaction
-2. ❌ Attacker front-runs with own initialize() call
-3. ❌ Attacker sets malicious router address
-4. ❌ Attacker can bypass fee collection
+1. Attacker sees Factory's createMarket() transaction
+2. Attacker front-runs with own initialize() call
+3. Attacker sets malicious router address
+4. Attacker can bypass fee collection
 
 With protection:
-1. ✅ Only first initialize() succeeds (Factory's call)
-2. ✅ Router address locked correctly
-3. ✅ Fee collection guaranteed
+1. Only first initialize() succeeds (Factory's call)
+2. Router address locked correctly
+3. Fee collection guaranteed
 
 ### **6.6 Oracle Trust Model**
 
@@ -3556,17 +3556,17 @@ With protection:
 
 ```solidity
 function addLiquidity(uint256[] amounts) external {
-    // CRITICAL: Enforce proportional adds
-    if (totalSupply() > 0) {
-        uint256 ratio = (amounts[0] * 1e18) / reserves[0];
-        for (uint i = 1; i < outcomeCount; i++) {
-            require(
-                (amounts[i] * 1e18) / reserves[i] == ratio,
-                "Not proportional"
-            );
-        }
-    }
-    // ...
+ // CRITICAL: Enforce proportional adds
+ if (totalSupply() > 0) {
+ uint256 ratio = (amounts[0] * 1e18) / reserves[0];
+ for (uint i = 1; i < outcomeCount; i++) {
+ require(
+ (amounts[i] * 1e18) / reserves[i] == ratio,
+ "Not proportional"
+ );
+ }
+ }
+ //...
 }
 ```
 
@@ -3628,19 +3628,19 @@ All outcomes get equal share:
 ### **6.10 Admin Privileges**
 
 **Factory Admin Can:**
-* ✅ Add/remove market creators
-* ✅ Resolve markets (following UMA results)
-* ✅ Pause/unpause Router
-* ✅ Pause/unpause individual FPMMs
-* ✅ Transfer admin rights
+* Add/remove market creators
+* Resolve markets (following UMA results)
+* Pause/unpause Router
+* Pause/unpause individual FPMMs
+* Transfer admin rights
 
 **Factory Admin CANNOT:**
-* ❌ Manipulate market outcomes (must follow UMA)
-* ❌ Steal user funds (locked in ConditionalTokens)
-* ❌ Change market end times after creation
-* ❌ Disable redemptions after resolution
-* ❌ Access protocol fees (sent directly to treasury)
-* ❌ Allow LPs to bypass resolution lock
+* Manipulate market outcomes (must follow UMA)
+* Steal user funds (locked in ConditionalTokens)
+* Change market end times after creation
+* Disable redemptions after resolution
+* Access protocol fees (sent directly to treasury)
+* Allow LPs to bypass resolution lock
 
 **Recommendations:**
 * Use multi-sig for admin (Gnosis Safe)
@@ -3659,14 +3659,14 @@ All outcomes get equal share:
 
 ```
 Vulnerability Detected
-  ↓
-Admin calls Router.pause()  // Stops all trading immediately
-  ↓
+ ↓
+Admin calls Router.pause() // Stops all trading immediately
+ ↓
 Investigate and fix
-  ↓
+ ↓
 Deploy fix if needed
-  ↓
-Admin calls Router.unpause()  // Resume operations
+ ↓
+Admin calls Router.unpause() // Resume operations
 ```
 
 ### **6.12 Fee Collection Integrity**
@@ -3678,34 +3678,34 @@ The critical security feature is that FPMM.swap() functions can ONLY be called b
 ```solidity
 // In FPMM
 modifier onlyRouter() {
-    require(msg.sender == router, "Only router can call swap");
-    _;
+ require(msg.sender == router, "Only router can call swap");
+ _;
 }
 
 function swap(...) external onlyRouter returns (...) {
-    // Pure CFMM logic, no fees
+ // Pure CFMM logic, no fees
 }
 ```
 
 **Why This Matters:**
 
 Without this restriction:
-1. ❌ Users could call FPMM.swap() directly
-2. ❌ Skip Router fee collection entirely
-3. ❌ Protocol collects ZERO revenue
-4. ❌ Economic model breaks
+1. Users could call FPMM.swap() directly
+2. Skip Router fee collection entirely
+3. Protocol collects ZERO revenue
+4. Economic model breaks
 
 With Router-only access:
-1. ✅ All trades must go through Router
-2. ✅ Fees collected upfront automatically
-3. ✅ Protocol revenue guaranteed
-4. ✅ Clean accounting maintained
+1. All trades must go through Router
+2. Fees collected upfront automatically
+3. Protocol revenue guaranteed
+4. Clean accounting maintained
 
 **Invariant:**
 
 ```
 For each outcome i:
-  FPMM.balanceOf(outcomeToken[i]) == reserves[i]
+ FPMM.balanceOf(outcomeToken[i]) == reserves[i]
 ```
 
 This invariant holds at all times because:
@@ -3747,39 +3747,39 @@ const collateral = new ethers.Contract(COLLATERAL_ADDRESS, ERC20ABI, signer);
 
 ```javascript
 async function getMarketData(conditionId) {
-    // Get market info
-    const market = await factory.markets(conditionId);
-    
-    // Get FPMM reserves
-    const fpmm = new ethers.Contract(
-        market.fpmm,
-        FPMM_ABI,
-        provider
-    );
-    const reserves = await fpmm.getReserves();
-    
-    // Calculate prices
-    const prices = [];
-    for (let i = 0; i < market.outcomeCount; i++) {
-        const price = await fpmm.calculatePrice(i);
-        prices.push(price / 10000); // Convert from basis points
-    }
-    
-    // Check if in resolution lock period
-    const currentTime = Math.floor(Date.now() / 1000);
-    const isLocked = currentTime >= market.endTime && !market.resolved;
-    
-    return {
-        conditionId: conditionId,
-        question: market.question,
-        labels: market.outcomeLabels,
-        endTime: market.endTime,
-        resolved: market.resolved,
-        lpWithdrawalsLocked: isLocked,
-        reserves: reserves.map(r => ethers.utils.formatUnits(r, 6)),
-        prices: prices,
-        fpmm: market.fpmm
-    };
+ // Get market info
+ const market = await factory.markets(conditionId);
+ 
+ // Get FPMM reserves
+ const fpmm = new ethers.Contract(
+ market.fpmm,
+ FPMM_ABI,
+ provider
+ );
+ const reserves = await fpmm.getReserves();
+ 
+ // Calculate prices
+ const prices = [];
+ for (let i = 0; i < market.outcomeCount; i++) {
+ const price = await fpmm.calculatePrice(i);
+ prices.push(price / 10000); // Convert from basis points
+ }
+ 
+ // Check if in resolution lock period
+ const currentTime = Math.floor(Date.now() / 1000);
+ const isLocked = currentTime >= market.endTime &&!market.resolved;
+ 
+ return {
+ conditionId: conditionId,
+ question: market.question,
+ labels: market.outcomeLabels,
+ endTime: market.endTime,
+ resolved: market.resolved,
+ lpWithdrawalsLocked: isLocked,
+ reserves: reserves.map(r => ethers.utils.formatUnits(r, 6)),
+ prices: prices,
+ fpmm: market.fpmm
+ };
 }
 ```
 
@@ -3787,50 +3787,50 @@ async function getMarketData(conditionId) {
 
 ```javascript
 async function buyYES(conditionId, amountCollateral, slippageTolerance = 0.01) {
-    // 1. Get expected output and fee
-    const [expectedOutput, fee] = await router.getExpectedOutput(
-        conditionId,
-        0, // YES index
-        ethers.utils.parseUnits(amountCollateral, 6)
-    );
-    
-    // 2. Calculate minimum with slippage
-    const minOutput = expectedOutput.mul(
-        ethers.BigNumber.from(Math.floor((1 - slippageTolerance) * 10000))
-    ).div(10000);
-    
-    // 3. Calculate total required (trade amount + fee)
-    const totalRequired = ethers.utils.parseUnits(amountCollateral, 6).add(fee);
-    
-    // 4. Approve total collateral
-    const approvalTx = await collateral.approve(
-        ROUTER_ADDRESS,
-        totalRequired
-    );
-    await approvalTx.wait();
-    
-    // 5. Execute purchase
-    const tx = await router.buyOutcome(
-        conditionId,
-        0, // YES
-        ethers.utils.parseUnits(amountCollateral, 6),
-        minOutput
-    );
-    
-    const receipt = await tx.wait();
-    
-    // 6. Parse event to get actual output
-    const event = receipt.events.find(e => e.event === 'OutcomePurchased');
-    const actualOutput = event.args.outcomeTokensReceived;
-    const protocolFee = event.args.protocolFee;
-    
-    return {
-        tradeAmount: amountCollateral,
-        fee: ethers.utils.formatUnits(protocolFee, 6),
-        totalPaid: ethers.utils.formatUnits(event.args.totalPaid, 6),
-        received: ethers.utils.formatUnits(actualOutput, 6),
-        txHash: receipt.transactionHash
-    };
+ // 1. Get expected output and fee
+ const [expectedOutput, fee] = await router.getExpectedOutput(
+ conditionId,
+ 0, // YES index
+ ethers.utils.parseUnits(amountCollateral, 6)
+ );
+ 
+ // 2. Calculate minimum with slippage
+ const minOutput = expectedOutput.mul(
+ ethers.BigNumber.from(Math.floor((1 - slippageTolerance) * 10000))
+ ).div(10000);
+ 
+ // 3. Calculate total required (trade amount + fee)
+ const totalRequired = ethers.utils.parseUnits(amountCollateral, 6).add(fee);
+ 
+ // 4. Approve total collateral
+ const approvalTx = await collateral.approve(
+ ROUTER_ADDRESS,
+ totalRequired
+ );
+ await approvalTx.wait();
+ 
+ // 5. Execute purchase
+ const tx = await router.buyOutcome(
+ conditionId,
+ 0, // YES
+ ethers.utils.parseUnits(amountCollateral, 6),
+ minOutput
+ );
+ 
+ const receipt = await tx.wait();
+ 
+ // 6. Parse event to get actual output
+ const event = receipt.events.find(e => e.event === 'OutcomePurchased');
+ const actualOutput = event.args.outcomeTokensReceived;
+ const protocolFee = event.args.protocolFee;
+ 
+ return {
+ tradeAmount: amountCollateral,
+ fee: ethers.utils.formatUnits(protocolFee, 6),
+ totalPaid: ethers.utils.formatUnits(event.args.totalPaid, 6),
+ received: ethers.utils.formatUnits(actualOutput, 6),
+ txHash: receipt.transactionHash
+ };
 }
 ```
 
@@ -3839,28 +3839,28 @@ async function buyYES(conditionId, amountCollateral, slippageTolerance = 0.01) {
 ```javascript
 // Subscribe to swap events for live updates
 function subscribeToMarket(conditionId, callback) {
-    const market = await factory.markets(conditionId);
-    const fpmm = new ethers.Contract(market.fpmm, FPMM_ABI, provider);
-    
-    // Listen for swaps
-    fpmm.on('OutcomeSwap', async (trader, from, to, amountIn, amountOut) => {
-        // Recalculate prices
-        const prices = [];
-        for (let i = 0; i < market.outcomeCount; i++) {
-            const price = await fpmm.calculatePrice(i);
-            prices.push(price / 10000);
-        }
-        
-        callback({
-            prices,
-            lastTrade: {
-                from,
-                to,
-                amountIn: ethers.utils.formatUnits(amountIn, 6),
-                amountOut: ethers.utils.formatUnits(amountOut, 6)
-            }
-        });
-    });
+ const market = await factory.markets(conditionId);
+ const fpmm = new ethers.Contract(market.fpmm, FPMM_ABI, provider);
+ 
+ // Listen for swaps
+ fpmm.on('OutcomeSwap', async (trader, from, to, amountIn, amountOut) => {
+ // Recalculate prices
+ const prices = [];
+ for (let i = 0; i < market.outcomeCount; i++) {
+ const price = await fpmm.calculatePrice(i);
+ prices.push(price / 10000);
+ }
+ 
+ callback({
+ prices,
+ lastTrade: {
+ from,
+ to,
+ amountIn: ethers.utils.formatUnits(amountIn, 6),
+ amountOut: ethers.utils.formatUnits(amountOut, 6)
+ }
+ });
+ });
 }
 ```
 
@@ -3869,22 +3869,22 @@ function subscribeToMarket(conditionId, callback) {
 ```javascript
 // Display fee information to users
 async function displayTradeInfo(conditionId, outcomeIndex, amount) {
-    const [expectedOutput, fee] = await router.getExpectedOutput(
-        conditionId,
-        outcomeIndex,
-        ethers.utils.parseUnits(amount, 6)
-    );
-    
-    const totalCost = parseFloat(amount) + parseFloat(ethers.utils.formatUnits(fee, 6));
-    
-    return {
-        tradeAmount: amount,
-        protocolFee: ethers.utils.formatUnits(fee, 6),
-        feePercentage: '0.3%',
-        totalCost: totalCost.toFixed(2),
-        expectedTokens: ethers.utils.formatUnits(expectedOutput, 6),
-        effectivePrice: (totalCost / parseFloat(ethers.utils.formatUnits(expectedOutput, 6))).toFixed(4)
-    };
+ const [expectedOutput, fee] = await router.getExpectedOutput(
+ conditionId,
+ outcomeIndex,
+ ethers.utils.parseUnits(amount, 6)
+ );
+ 
+ const totalCost = parseFloat(amount) + parseFloat(ethers.utils.formatUnits(fee, 6));
+ 
+ return {
+ tradeAmount: amount,
+ protocolFee: ethers.utils.formatUnits(fee, 6),
+ feePercentage: '0.3%',
+ totalCost: totalCost.toFixed(2),
+ expectedTokens: ethers.utils.formatUnits(expectedOutput, 6),
+ effectivePrice: (totalCost / parseFloat(ethers.utils.formatUnits(expectedOutput, 6))).toFixed(4)
+ };
 }
 
 // Example UI:
@@ -3900,32 +3900,32 @@ async function displayTradeInfo(conditionId, outcomeIndex, amount) {
 
 ```javascript
 async function checkLPWithdrawal(conditionId) {
-    const market = await factory.markets(conditionId);
-    const currentTime = Math.floor(Date.now() / 1000);
-    
-    if (currentTime >= market.endTime && !market.resolved) {
-        return {
-            canWithdraw: false,
-            message: "⚠️ LP withdrawals are locked until market resolution. This typically takes 2-4 hours after market end.",
-            estimatedUnlock: "Resolution pending - check back soon"
-        };
-    }
-    
-    if (currentTime < market.endTime) {
-        const timeUntilEnd = market.endTime - currentTime;
-        const hoursUntilEnd = Math.floor(timeUntilEnd / 3600);
-        
-        return {
-            canWithdraw: true,
-            message: `✅ You can withdraw liquidity now. Market ends in ${hoursUntilEnd} hours, after which withdrawals will be locked until resolution.`,
-            warningThreshold: timeUntilEnd < 86400 // 24 hours
-        };
-    }
-    
-    return {
-        canWithdraw: true,
-        message: "✅ Market is resolved. You can withdraw liquidity and claim winnings."
-    };
+ const market = await factory.markets(conditionId);
+ const currentTime = Math.floor(Date.now() / 1000);
+ 
+ if (currentTime >= market.endTime &&!market.resolved) {
+ return {
+ canWithdraw: false,
+ message: " LP withdrawals are locked until market resolution. This typically takes 2-4 hours after market end.",
+ estimatedUnlock: "Resolution pending - check back soon"
+ };
+ }
+ 
+ if (currentTime < market.endTime) {
+ const timeUntilEnd = market.endTime - currentTime;
+ const hoursUntilEnd = Math.floor(timeUntilEnd / 3600);
+ 
+ return {
+ canWithdraw: true,
+ message: ` You can withdraw liquidity now. Market ends in ${hoursUntilEnd} hours, after which withdrawals will be locked until resolution.`,
+ warningThreshold: timeUntilEnd < 86400 // 24 hours
+ };
+ }
+ 
+ return {
+ canWithdraw: true,
+ message: " Market is resolved. You can withdraw liquidity and claim winnings."
+ };
 }
 ```
 
@@ -3936,28 +3936,28 @@ async function checkLPWithdrawal(conditionId) {
 ```javascript
 // Using ethers.js to index all markets
 async function indexMarkets() {
-    const factory = new ethers.Contract(FACTORY_ADDRESS, FACTORY_ABI, provider);
-    
-    // Get all MarketCreated events
-    const filter = factory.filters.MarketCreated();
-    const events = await factory.queryFilter(filter, 0, 'latest');
-    
-    const markets = [];
-    for (const event of events) {
-        const marketData = {
-            conditionId: event.args.conditionId,
-            question: event.args.question,
-            labels: event.args.outcomeLabels,
-            fpmm: event.args.fpmm,
-            endTime: event.args.endTime.toNumber(),
-            initialOdds: event.args.initialOdds,
-            blockNumber: event.blockNumber,
-            timestamp: (await event.getBlock()).timestamp
-        };
-        markets.push(marketData);
-    }
-    
-    return markets;
+ const factory = new ethers.Contract(FACTORY_ADDRESS, FACTORY_ABI, provider);
+ 
+ // Get all MarketCreated events
+ const filter = factory.filters.MarketCreated();
+ const events = await factory.queryFilter(filter, 0, 'latest');
+ 
+ const markets = [];
+ for (const event of events) {
+ const marketData = {
+ conditionId: event.args.conditionId,
+ question: event.args.question,
+ labels: event.args.outcomeLabels,
+ fpmm: event.args.fpmm,
+ endTime: event.args.endTime.toNumber(),
+ initialOdds: event.args.initialOdds,
+ blockNumber: event.blockNumber,
+ timestamp: (await event.getBlock()).timestamp
+ };
+ markets.push(marketData);
+ }
+ 
+ return markets;
 }
 ```
 
@@ -3965,42 +3965,42 @@ async function indexMarkets() {
 
 ```javascript
 async function getMarketStats(conditionId) {
-    const market = await factory.markets(conditionId);
-    const fpmm = new ethers.Contract(market.fpmm, FPMM_ABI, provider);
-    
-    // Get all swap events from FPMM
-    const swapFilter = fpmm.filters.OutcomeSwap();
-    const swapEvents = await fpmm.queryFilter(swapFilter, 0, 'latest');
-    
-    // Calculate volume (sum of amountIn from all swaps)
-    let fpmmVolume = ethers.BigNumber.from(0);
-    for (const event of swapEvents) {
-        fpmmVolume = fpmmVolume.add(event.args.amountIn);
-    }
-    
-    // Get all fee events from Router
-    const routerContract = new ethers.Contract(ROUTER_ADDRESS, ROUTER_ABI, provider);
-    const feeFilter = routerContract.filters.OutcomePurchased(null, conditionId);
-    const feeEvents = await routerContract.queryFilter(feeFilter, 0, 'latest');
-    
-    // Calculate total fees collected
-    let totalFees = ethers.BigNumber.from(0);
-    let totalUserVolume = ethers.BigNumber.from(0);
-    for (const event of feeEvents) {
-        totalFees = totalFees.add(event.args.protocolFee);
-        totalUserVolume = totalUserVolume.add(event.args.totalPaid);
-    }
-    
-    return {
-        userVolume: ethers.utils.formatUnits(totalUserVolume, 6),  // Total from users
-        fpmmVolume: ethers.utils.formatUnits(fpmmVolume, 6),       // Internal swaps
-        feesCollected: ethers.utils.formatUnits(totalFees, 6),
-        tradeCount: feeEvents.length,
-        averageTradeSize: ethers.utils.formatUnits(
-            totalUserVolume.div(feeEvents.length || 1), 
-            6
-        )
-    };
+ const market = await factory.markets(conditionId);
+ const fpmm = new ethers.Contract(market.fpmm, FPMM_ABI, provider);
+ 
+ // Get all swap events from FPMM
+ const swapFilter = fpmm.filters.OutcomeSwap();
+ const swapEvents = await fpmm.queryFilter(swapFilter, 0, 'latest');
+ 
+ // Calculate volume (sum of amountIn from all swaps)
+ let fpmmVolume = ethers.BigNumber.from(0);
+ for (const event of swapEvents) {
+ fpmmVolume = fpmmVolume.add(event.args.amountIn);
+ }
+ 
+ // Get all fee events from Router
+ const routerContract = new ethers.Contract(ROUTER_ADDRESS, ROUTER_ABI, provider);
+ const feeFilter = routerContract.filters.OutcomePurchased(null, conditionId);
+ const feeEvents = await routerContract.queryFilter(feeFilter, 0, 'latest');
+ 
+ // Calculate total fees collected
+ let totalFees = ethers.BigNumber.from(0);
+ let totalUserVolume = ethers.BigNumber.from(0);
+ for (const event of feeEvents) {
+ totalFees = totalFees.add(event.args.protocolFee);
+ totalUserVolume = totalUserVolume.add(event.args.totalPaid);
+ }
+ 
+ return {
+ userVolume: ethers.utils.formatUnits(totalUserVolume, 6), // Total from users
+ fpmmVolume: ethers.utils.formatUnits(fpmmVolume, 6), // Internal swaps
+ feesCollected: ethers.utils.formatUnits(totalFees, 6),
+ tradeCount: feeEvents.length,
+ averageTradeSize: ethers.utils.formatUnits(
+ totalUserVolume.div(feeEvents.length || 1), 
+ 6
+ )
+ };
 }
 ```
 
@@ -4013,437 +4013,437 @@ const { expect } = require("chai");
 const { ethers } = require("hardhat");
 
 describe("PredictionMarket", function () {
-    let conditionalTokens, factory, router, fpmm, collateral;
-    let owner, trader1, trader2, lp, treasury;
-    
-    beforeEach(async function () {
-        [owner, trader1, trader2, lp, treasury] = await ethers.getSigners();
-        
-        // Deploy mock collateral
-        const Collateral = await ethers.getContractFactory("MockERC20");
-        collateral = await Collateral.deploy("USDC", "USDC", 6);
-        
-        // Deploy ConditionalTokens
-        const CT = await ethers.getContractFactory("ConditionalTokens");
-        conditionalTokens = await CT.deploy();
-        
-        // Deploy Factory
-        const Factory = await ethers.getContractFactory("MarketFactory");
-        factory = await Factory.deploy(
-            conditionalTokens.address,
-            collateral.address,
-            owner.address
-        );
-        
-        // Deploy Router
-        const Router = await ethers.getContractFactory("PredictionMarketRouter");
-        router = await Router.deploy(
-            conditionalTokens.address,
-            collateral.address,
-            factory.address,
-            treasury.address,
-            owner.address
-        );
-        
-        // Set router in factory
-        await factory.setRouter(router.address);
-        
-        // Mint collateral to traders
-        await collateral.mint(trader1.address, ethers.utils.parseUnits("10000", 6));
-        await collateral.mint(trader2.address, ethers.utils.parseUnits("10000", 6));
-        await collateral.mint(lp.address, ethers.utils.parseUnits("10000", 6));
-    });
-    
-    describe("Market Creation", function () {
-        it("Should create binary market with custom initial odds", async function () {
-            // Approve collateral
-            await collateral.connect(owner).approve(
-                factory.address,
-                ethers.utils.parseUnits("1000", 6)
-            );
-            
-            // Create market with 70/30 odds
-            const tx = await factory.createMarket(
-                "Will Bitcoin reach $100k?",
-                ["YES", "NO"],
-                Math.floor(Date.now() / 1000) + 86400, // 1 day
-                ethers.utils.parseUnits("1000", 6),
-                [7000, 3000] // 70% YES, 30% NO
-            );
-            
-            const receipt = await tx.wait();
-            const event = receipt.events.find(e => e.event === 'MarketCreated');
-            const conditionId = event.args.conditionId;
-            
-            // Verify market created
-            const market = await factory.markets(conditionId);
-            expect(market.question).to.equal("Will Bitcoin reach $100k?");
-            expect(market.outcomeCount).to.equal(2);
-            
-            // Verify FPMM has liquidity with correct odds
-            fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
-            const reserves = await fpmm.getReserves();
-            
-            // Verify prices
-            const priceYes = await fpmm.calculatePrice(0);
-            const priceNo = await fpmm.calculatePrice(1);
-            
-            expect(priceYes).to.be.closeTo(7000, 100); // ~70%
-            expect(priceNo).to.be.closeTo(3000, 100);   // ~30%
-        });
-        
-        it("Should generate unique LP token symbols", async function () {
-            await collateral.connect(owner).approve(
-                factory.address,
-                ethers.utils.parseUnits("1000", 6)
-            );
-            
-            const tx = await factory.createMarket(
-                "Test Market",
-                ["YES", "NO"],
-                Math.floor(Date.now() / 1000) + 86400,
-                ethers.utils.parseUnits("1000", 6),
-                [5000, 5000]
-            );
-            
-            const receipt = await tx.wait();
-            const conditionId = receipt.events.find(e => e.event === 'MarketCreated').args.conditionId;
-            
-            const market = await factory.markets(conditionId);
-            const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
-            
-            const symbol = await fpmm.symbol();
-            expect(symbol).to.include("FPMM-");
-            expect(symbol.length).to.be.greaterThan(5); // Has unique suffix
-        });
-    });
-    
-    describe("Initialization Protection", function () {
-        it("Should prevent double initialization", async function () {
-            await collateral.connect(owner).approve(
-                factory.address,
-                ethers.utils.parseUnits("1000", 6)
-            );
-            
-            const tx = await factory.createMarket(
-                "Test Market",
-                ["YES", "NO"],
-                Math.floor(Date.now() / 1000) + 86400,
-                ethers.utils.parseUnits("1000", 6),
-                [5000, 5000]
-            );
-            
-            const receipt = await tx.wait();
-            const conditionId = receipt.events.find(e => e.event === 'MarketCreated').args.conditionId;
-            
-            const market = await factory.markets(conditionId);
-            const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
-            
-            // Try to initialize again (should fail)
-            await expect(
-                fpmm.initialize(
-                    conditionalTokens.address,
-                    collateral.address,
-                    conditionId,
-                    2,
-                    owner.address,
-                    router.address,
-                    factory.address
-                )
-            ).to.be.revertedWith("Already initialized");
-        });
-    });
-    
-    describe("Fee Collection", function () {
-        let conditionId;
-        
-        beforeEach(async function () {
-            // Create market with equal odds
-            await collateral.connect(owner).approve(
-                factory.address,
-                ethers.utils.parseUnits("1000", 6)
-            );
-            const tx = await factory.createMarket(
-                "Test Market",
-                ["YES", "NO"],
-                Math.floor(Date.now() / 1000) + 86400,
-                ethers.utils.parseUnits("1000", 6),
-                [5000, 5000]
-            );
-            const receipt = await tx.wait();
-            conditionId = receipt.events.find(e => e.event === 'MarketCreated').args.conditionId;
-        });
-        
-        it("Should collect protocol fee upfront", async function () {
-            const tradeAmount = ethers.utils.parseUnits("100", 6);
-            const expectedFee = tradeAmount.mul(30).div(10000); // 0.3%
-            const totalRequired = tradeAmount.add(expectedFee);
-            
-            // Check initial treasury balance
-            const initialBalance = await collateral.balanceOf(treasury.address);
-            
-            // Approve total amount
-            await collateral.connect(trader1).approve(router.address, totalRequired);
-            
-            // Buy YES
-            await router.connect(trader1).buyOutcome(
-                conditionId,
-                0,
-                tradeAmount,
-                0
-            );
-            
-            // Check treasury received fee
-            const finalBalance = await collateral.balanceOf(treasury.address);
-            expect(finalBalance.sub(initialBalance)).to.equal(expectedFee);
-        });
-        
-        it("Should emit fee information in event", async function () {
-            const tradeAmount = ethers.utils.parseUnits("100", 6);
-            const expectedFee = tradeAmount.mul(30).div(10000);
-            const totalRequired = tradeAmount.add(expectedFee);
-            
-            await collateral.connect(trader1).approve(router.address, totalRequired);
-            
-            const tx = await router.connect(trader1).buyOutcome(
-                conditionId,
-                0,
-                tradeAmount,
-                0
-            );
-            
-            const receipt = await tx.wait();
-            const event = receipt.events.find(e => e.event === 'OutcomePurchased');
-            
-            expect(event.args.totalPaid).to.equal(totalRequired);
-            expect(event.args.protocolFee).to.equal(expectedFee);
-        });
-        
-        it("Should prevent direct FPMM swap bypass", async function () {
-            const market = await factory.markets(conditionId);
-            const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
-            
-            // Try to call FPMM.swap directly (should fail)
-            await expect(
-                fpmm.connect(trader1).swap(0, 1, 100, 0)
-            ).to.be.revertedWith("Only router can call swap");
-        });
-    });
-    
-    describe("LP Withdrawal Lock", function () {
-        let conditionId;
-        
-        beforeEach(async function () {
-            await collateral.connect(owner).approve(
-                factory.address,
-                ethers.utils.parseUnits("1000", 6)
-            );
-            
-            // Create market ending in 2 seconds
-            const tx = await factory.createMarket(
-                "Test Market",
-                ["YES", "NO"],
-                Math.floor(Date.now() / 1000) + 2,
-                ethers.utils.parseUnits("1000", 6),
-                [5000, 5000]
-            );
-            const receipt = await tx.wait();
-            conditionId = receipt.events.find(e => e.event === 'MarketCreated').args.conditionId;
-        });
-        
-        it("Should allow LP withdrawal before market ends", async function () {
-            const market = await factory.markets(conditionId);
-            const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
-            
-            // LP adds liquidity
-            await collateral.connect(lp).approve(router.address, ethers.utils.parseUnits("100", 6));
-            await router.connect(lp).addLiquiditySimple(
-                conditionId,
-                ethers.utils.parseUnits("100", 6),
-                0
-            );
-            
-            // Check LP token balance
-            const lpBalance = await fpmm.balanceOf(lp.address);
-            expect(lpBalance).to.be.gt(0);
-            
-            // Should be able to withdraw before end
-            const reserves = await fpmm.getReserves();
-            await expect(
-                fpmm.connect(lp).removeLiquidity(lpBalance, [0, 0])
-            ).to.not.be.reverted;
-        });
-        
-        it("Should block LP withdrawal after market ends", async function () {
-            const market = await factory.markets(conditionId);
-            const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
-            
-            // LP adds liquidity
-            await collateral.connect(lp).approve(router.address, ethers.utils.parseUnits("100", 6));
-            await router.connect(lp).addLiquiditySimple(
-                conditionId,
-                ethers.utils.parseUnits("100", 6),
-                0
-            );
-            
-            const lpBalance = await fpmm.balanceOf(lp.address);
-            
-            // Wait for market to end
-            await ethers.provider.send("evm_increaseTime", [3]);
-            await ethers.provider.send("evm_mine");
-            
-            // Should NOT be able to withdraw after end
-            await expect(
-                fpmm.connect(lp).removeLiquidity(lpBalance, [0, 0])
-            ).to.be.revertedWith("LP withdrawals locked until market resolution");
-        });
-        
-        it("Should allow LP withdrawal after resolution", async function () {
-            const market = await factory.markets(conditionId);
-            const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
-            
-            // LP adds liquidity
-            await collateral.connect(lp).approve(router.address, ethers.utils.parseUnits("100", 6));
-            await router.connect(lp).addLiquiditySimple(
-                conditionId,
-                ethers.utils.parseUnits("100", 6),
-                0
-            );
-            
-            const lpBalance = await fpmm.balanceOf(lp.address);
-            
-            // Wait for market to end
-            await ethers.provider.send("evm_increaseTime", [3]);
-            await ethers.provider.send("evm_mine");
-            
-            // Resolve market
-            await factory.connect(owner).resolveMarket(conditionId, 0);
-            
-            // Should be able to withdraw after resolution
-            await expect(
-                fpmm.connect(lp).removeLiquidity(lpBalance, [0, 0])
-            ).to.not.be.reverted;
-        });
-    });
-    
-    describe("Trading", function () {
-        let conditionId;
-        
-        beforeEach(async function () {
-            await collateral.connect(owner).approve(
-                factory.address,
-                ethers.utils.parseUnits("1000", 6)
-            );
-            const tx = await factory.createMarket(
-                "Test Market",
-                ["YES", "NO"],
-                Math.floor(Date.now() / 1000) + 86400,
-                ethers.utils.parseUnits("1000", 6),
-                [5000, 5000]
-            );
-            const receipt = await tx.wait();
-            conditionId = receipt.events.find(e => e.event === 'MarketCreated').args.conditionId;
-        });
-        
-        it("Should buy YES tokens with correct slippage protection", async function () {
-            const tradeAmount = ethers.utils.parseUnits("100", 6);
-            const [expected, fee] = await router.getExpectedOutput(
-                conditionId,
-                0,
-                tradeAmount
-            );
-            const totalRequired = tradeAmount.add(fee);
-            
-            // Approve total
-            await collateral.connect(trader1).approve(router.address, totalRequired);
-            
-            // Buy YES
-            await router.connect(trader1).buyOutcome(
-                conditionId,
-                0,
-                tradeAmount,
-                expected.mul(99).div(100) // 1% slippage
-            );
-            
-            // Verify balance
-            const market = await factory.markets(conditionId);
-            const yesTokenId = await conditionalTokens.getPositionId(
-                collateral.address,
-                await conditionalTokens.getCollectionId(
-                    ethers.constants.HashZero,
-                    conditionId,
-                    1
-                )
-            );
-            
-            const balance = await conditionalTokens.balanceOf(
-                trader1.address,
-                yesTokenId
-            );
-            
-            expect(balance).to.be.gt(ethers.utils.parseUnits("190", 6));
-            expect(balance).to.be.lt(ethers.utils.parseUnits("191", 6));
-        });
-        
-        it("Should maintain constant product invariant", async function () {
-            const market = await factory.markets(conditionId);
-            const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
-            
-            // Get initial k
-            const reservesBefore = await fpmm.getReserves();
-            const kBefore = reservesBefore[0].mul(reservesBefore[1]);
-            
-            // Execute trade
-            const tradeAmount = ethers.utils.parseUnits("100", 6);
-            const [expected, fee] = await router.getExpectedOutput(conditionId, 0, tradeAmount);
-            const totalRequired = tradeAmount.add(fee);
-            
-            await collateral.connect(trader1).approve(router.address, totalRequired);
-            await router.connect(trader1).buyOutcome(conditionId, 0, tradeAmount, 0);
-            
-            // Get new k
-            const reservesAfter = await fpmm.getReserves();
-            const kAfter = reservesAfter[0].mul(reservesAfter[1]);
-            
-            // k should be preserved (allowing for minimal rounding)
-            const kDiff = kAfter.sub(kBefore).abs();
-            const kDiffPercent = kDiff.mul(10000).div(kBefore); // basis points
-            expect(kDiffPercent).to.be.lt(10); // Less than 0.1% difference
-        });
-    });
-    
-    describe("Resolution", function () {
-        let conditionId;
-        
-        beforeEach(async function () {
-            await collateral.connect(owner).approve(
-                factory.address,
-                ethers.utils.parseUnits("1000", 6)
-            );
-            const tx = await factory.createMarket(
-                "Test Market",
-                ["YES", "NO"],
-                Math.floor(Date.now() / 1000) + 1, // Ends in 1 second
-                ethers.utils.parseUnits("1000", 6),
-                [5000, 5000]
-            );
-            const receipt = await tx.wait();
-            conditionId = receipt.events.find(e => e.event === 'MarketCreated').args.conditionId;
-            
-            // Wait for market to end
-            await ethers.provider.send("evm_increaseTime", [2]);
-            await ethers.provider.send("evm_mine");
-        });
-        
-        it("Should resolve market correctly", async function () {
-            // Resolve YES wins
-            await factory.connect(owner).resolveMarket(conditionId, 0);
-            
-            const market = await factory.markets(conditionId);
-            expect(market.resolved).to.be.true;
-            expect(market.winningOutcome).to.equal(0);
-        });
-    });
+ let conditionalTokens, factory, router, fpmm, collateral;
+ let owner, trader1, trader2, lp, treasury;
+ 
+ beforeEach(async function () {
+ [owner, trader1, trader2, lp, treasury] = await ethers.getSigners();
+ 
+ // Deploy mock collateral
+ const Collateral = await ethers.getContractFactory("MockERC20");
+ collateral = await Collateral.deploy("USDC", "USDC", 6);
+ 
+ // Deploy ConditionalTokens
+ const CT = await ethers.getContractFactory("ConditionalTokens");
+ conditionalTokens = await CT.deploy();
+ 
+ // Deploy Factory
+ const Factory = await ethers.getContractFactory("MarketFactory");
+ factory = await Factory.deploy(
+ conditionalTokens.address,
+ collateral.address,
+ owner.address
+ );
+ 
+ // Deploy Router
+ const Router = await ethers.getContractFactory("PredictionMarketRouter");
+ router = await Router.deploy(
+ conditionalTokens.address,
+ collateral.address,
+ factory.address,
+ treasury.address,
+ owner.address
+ );
+ 
+ // Set router in factory
+ await factory.setRouter(router.address);
+ 
+ // Mint collateral to traders
+ await collateral.mint(trader1.address, ethers.utils.parseUnits("10000", 6));
+ await collateral.mint(trader2.address, ethers.utils.parseUnits("10000", 6));
+ await collateral.mint(lp.address, ethers.utils.parseUnits("10000", 6));
+ });
+ 
+ describe("Market Creation", function () {
+ it("Should create binary market with custom initial odds", async function () {
+ // Approve collateral
+ await collateral.connect(owner).approve(
+ factory.address,
+ ethers.utils.parseUnits("1000", 6)
+ );
+ 
+ // Create market with 70/30 odds
+ const tx = await factory.createMarket(
+ "Will Bitcoin reach $100k?",
+ ["YES", "NO"],
+ Math.floor(Date.now() / 1000) + 86400, // 1 day
+ ethers.utils.parseUnits("1000", 6),
+ [7000, 3000] // 70% YES, 30% NO
+ );
+ 
+ const receipt = await tx.wait();
+ const event = receipt.events.find(e => e.event === 'MarketCreated');
+ const conditionId = event.args.conditionId;
+ 
+ // Verify market created
+ const market = await factory.markets(conditionId);
+ expect(market.question).to.equal("Will Bitcoin reach $100k?");
+ expect(market.outcomeCount).to.equal(2);
+ 
+ // Verify FPMM has liquidity with correct odds
+ fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
+ const reserves = await fpmm.getReserves();
+ 
+ // Verify prices
+ const priceYes = await fpmm.calculatePrice(0);
+ const priceNo = await fpmm.calculatePrice(1);
+ 
+ expect(priceYes).to.be.closeTo(7000, 100); // ~70%
+ expect(priceNo).to.be.closeTo(3000, 100); // ~30%
+ });
+ 
+ it("Should generate unique LP token symbols", async function () {
+ await collateral.connect(owner).approve(
+ factory.address,
+ ethers.utils.parseUnits("1000", 6)
+ );
+ 
+ const tx = await factory.createMarket(
+ "Test Market",
+ ["YES", "NO"],
+ Math.floor(Date.now() / 1000) + 86400,
+ ethers.utils.parseUnits("1000", 6),
+ [5000, 5000]
+ );
+ 
+ const receipt = await tx.wait();
+ const conditionId = receipt.events.find(e => e.event === 'MarketCreated').args.conditionId;
+ 
+ const market = await factory.markets(conditionId);
+ const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
+ 
+ const symbol = await fpmm.symbol();
+ expect(symbol).to.include("FPMM-");
+ expect(symbol.length).to.be.greaterThan(5); // Has unique suffix
+ });
+ });
+ 
+ describe("Initialization Protection", function () {
+ it("Should prevent double initialization", async function () {
+ await collateral.connect(owner).approve(
+ factory.address,
+ ethers.utils.parseUnits("1000", 6)
+ );
+ 
+ const tx = await factory.createMarket(
+ "Test Market",
+ ["YES", "NO"],
+ Math.floor(Date.now() / 1000) + 86400,
+ ethers.utils.parseUnits("1000", 6),
+ [5000, 5000]
+ );
+ 
+ const receipt = await tx.wait();
+ const conditionId = receipt.events.find(e => e.event === 'MarketCreated').args.conditionId;
+ 
+ const market = await factory.markets(conditionId);
+ const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
+ 
+ // Try to initialize again (should fail)
+ await expect(
+ fpmm.initialize(
+ conditionalTokens.address,
+ collateral.address,
+ conditionId,
+ 2,
+ owner.address,
+ router.address,
+ factory.address
+ )
+ ).to.be.revertedWith("Already initialized");
+ });
+ });
+ 
+ describe("Fee Collection", function () {
+ let conditionId;
+ 
+ beforeEach(async function () {
+ // Create market with equal odds
+ await collateral.connect(owner).approve(
+ factory.address,
+ ethers.utils.parseUnits("1000", 6)
+ );
+ const tx = await factory.createMarket(
+ "Test Market",
+ ["YES", "NO"],
+ Math.floor(Date.now() / 1000) + 86400,
+ ethers.utils.parseUnits("1000", 6),
+ [5000, 5000]
+ );
+ const receipt = await tx.wait();
+ conditionId = receipt.events.find(e => e.event === 'MarketCreated').args.conditionId;
+ });
+ 
+ it("Should collect protocol fee upfront", async function () {
+ const tradeAmount = ethers.utils.parseUnits("100", 6);
+ const expectedFee = tradeAmount.mul(30).div(10000); // 0.3%
+ const totalRequired = tradeAmount.add(expectedFee);
+ 
+ // Check initial treasury balance
+ const initialBalance = await collateral.balanceOf(treasury.address);
+ 
+ // Approve total amount
+ await collateral.connect(trader1).approve(router.address, totalRequired);
+ 
+ // Buy YES
+ await router.connect(trader1).buyOutcome(
+ conditionId,
+ 0,
+ tradeAmount,
+ 0
+ );
+ 
+ // Check treasury received fee
+ const finalBalance = await collateral.balanceOf(treasury.address);
+ expect(finalBalance.sub(initialBalance)).to.equal(expectedFee);
+ });
+ 
+ it("Should emit fee information in event", async function () {
+ const tradeAmount = ethers.utils.parseUnits("100", 6);
+ const expectedFee = tradeAmount.mul(30).div(10000);
+ const totalRequired = tradeAmount.add(expectedFee);
+ 
+ await collateral.connect(trader1).approve(router.address, totalRequired);
+ 
+ const tx = await router.connect(trader1).buyOutcome(
+ conditionId,
+ 0,
+ tradeAmount,
+ 0
+ );
+ 
+ const receipt = await tx.wait();
+ const event = receipt.events.find(e => e.event === 'OutcomePurchased');
+ 
+ expect(event.args.totalPaid).to.equal(totalRequired);
+ expect(event.args.protocolFee).to.equal(expectedFee);
+ });
+ 
+ it("Should prevent direct FPMM swap bypass", async function () {
+ const market = await factory.markets(conditionId);
+ const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
+ 
+ // Try to call FPMM.swap directly (should fail)
+ await expect(
+ fpmm.connect(trader1).swap(0, 1, 100, 0)
+ ).to.be.revertedWith("Only router can call swap");
+ });
+ });
+ 
+ describe("LP Withdrawal Lock", function () {
+ let conditionId;
+ 
+ beforeEach(async function () {
+ await collateral.connect(owner).approve(
+ factory.address,
+ ethers.utils.parseUnits("1000", 6)
+ );
+ 
+ // Create market ending in 2 seconds
+ const tx = await factory.createMarket(
+ "Test Market",
+ ["YES", "NO"],
+ Math.floor(Date.now() / 1000) + 2,
+ ethers.utils.parseUnits("1000", 6),
+ [5000, 5000]
+ );
+ const receipt = await tx.wait();
+ conditionId = receipt.events.find(e => e.event === 'MarketCreated').args.conditionId;
+ });
+ 
+ it("Should allow LP withdrawal before market ends", async function () {
+ const market = await factory.markets(conditionId);
+ const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
+ 
+ // LP adds liquidity
+ await collateral.connect(lp).approve(router.address, ethers.utils.parseUnits("100", 6));
+ await router.connect(lp).addLiquiditySimple(
+ conditionId,
+ ethers.utils.parseUnits("100", 6),
+ 0
+ );
+ 
+ // Check LP token balance
+ const lpBalance = await fpmm.balanceOf(lp.address);
+ expect(lpBalance).to.be.gt(0);
+ 
+ // Should be able to withdraw before end
+ const reserves = await fpmm.getReserves();
+ await expect(
+ fpmm.connect(lp).removeLiquidity(lpBalance, [0, 0])
+ ).to.not.be.reverted;
+ });
+ 
+ it("Should block LP withdrawal after market ends", async function () {
+ const market = await factory.markets(conditionId);
+ const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
+ 
+ // LP adds liquidity
+ await collateral.connect(lp).approve(router.address, ethers.utils.parseUnits("100", 6));
+ await router.connect(lp).addLiquiditySimple(
+ conditionId,
+ ethers.utils.parseUnits("100", 6),
+ 0
+ );
+ 
+ const lpBalance = await fpmm.balanceOf(lp.address);
+ 
+ // Wait for market to end
+ await ethers.provider.send("evm_increaseTime", [3]);
+ await ethers.provider.send("evm_mine");
+ 
+ // Should NOT be able to withdraw after end
+ await expect(
+ fpmm.connect(lp).removeLiquidity(lpBalance, [0, 0])
+ ).to.be.revertedWith("LP withdrawals locked until market resolution");
+ });
+ 
+ it("Should allow LP withdrawal after resolution", async function () {
+ const market = await factory.markets(conditionId);
+ const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
+ 
+ // LP adds liquidity
+ await collateral.connect(lp).approve(router.address, ethers.utils.parseUnits("100", 6));
+ await router.connect(lp).addLiquiditySimple(
+ conditionId,
+ ethers.utils.parseUnits("100", 6),
+ 0
+ );
+ 
+ const lpBalance = await fpmm.balanceOf(lp.address);
+ 
+ // Wait for market to end
+ await ethers.provider.send("evm_increaseTime", [3]);
+ await ethers.provider.send("evm_mine");
+ 
+ // Resolve market
+ await factory.connect(owner).resolveMarket(conditionId, 0);
+ 
+ // Should be able to withdraw after resolution
+ await expect(
+ fpmm.connect(lp).removeLiquidity(lpBalance, [0, 0])
+ ).to.not.be.reverted;
+ });
+ });
+ 
+ describe("Trading", function () {
+ let conditionId;
+ 
+ beforeEach(async function () {
+ await collateral.connect(owner).approve(
+ factory.address,
+ ethers.utils.parseUnits("1000", 6)
+ );
+ const tx = await factory.createMarket(
+ "Test Market",
+ ["YES", "NO"],
+ Math.floor(Date.now() / 1000) + 86400,
+ ethers.utils.parseUnits("1000", 6),
+ [5000, 5000]
+ );
+ const receipt = await tx.wait();
+ conditionId = receipt.events.find(e => e.event === 'MarketCreated').args.conditionId;
+ });
+ 
+ it("Should buy YES tokens with correct slippage protection", async function () {
+ const tradeAmount = ethers.utils.parseUnits("100", 6);
+ const [expected, fee] = await router.getExpectedOutput(
+ conditionId,
+ 0,
+ tradeAmount
+ );
+ const totalRequired = tradeAmount.add(fee);
+ 
+ // Approve total
+ await collateral.connect(trader1).approve(router.address, totalRequired);
+ 
+ // Buy YES
+ await router.connect(trader1).buyOutcome(
+ conditionId,
+ 0,
+ tradeAmount,
+ expected.mul(99).div(100) // 1% slippage
+ );
+ 
+ // Verify balance
+ const market = await factory.markets(conditionId);
+ const yesTokenId = await conditionalTokens.getPositionId(
+ collateral.address,
+ await conditionalTokens.getCollectionId(
+ ethers.constants.HashZero,
+ conditionId,
+ 1
+ )
+ );
+ 
+ const balance = await conditionalTokens.balanceOf(
+ trader1.address,
+ yesTokenId
+ );
+ 
+ expect(balance).to.be.gt(ethers.utils.parseUnits("190", 6));
+ expect(balance).to.be.lt(ethers.utils.parseUnits("191", 6));
+ });
+ 
+ it("Should maintain constant product invariant", async function () {
+ const market = await factory.markets(conditionId);
+ const fpmm = await ethers.getContractAt("FixedProductMarketMaker", market.fpmm);
+ 
+ // Get initial k
+ const reservesBefore = await fpmm.getReserves();
+ const kBefore = reservesBefore[0].mul(reservesBefore[1]);
+ 
+ // Execute trade
+ const tradeAmount = ethers.utils.parseUnits("100", 6);
+ const [expected, fee] = await router.getExpectedOutput(conditionId, 0, tradeAmount);
+ const totalRequired = tradeAmount.add(fee);
+ 
+ await collateral.connect(trader1).approve(router.address, totalRequired);
+ await router.connect(trader1).buyOutcome(conditionId, 0, tradeAmount, 0);
+ 
+ // Get new k
+ const reservesAfter = await fpmm.getReserves();
+ const kAfter = reservesAfter[0].mul(reservesAfter[1]);
+ 
+ // k should be preserved (allowing for minimal rounding)
+ const kDiff = kAfter.sub(kBefore).abs();
+ const kDiffPercent = kDiff.mul(10000).div(kBefore); // basis points
+ expect(kDiffPercent).to.be.lt(10); // Less than 0.1% difference
+ });
+ });
+ 
+ describe("Resolution", function () {
+ let conditionId;
+ 
+ beforeEach(async function () {
+ await collateral.connect(owner).approve(
+ factory.address,
+ ethers.utils.parseUnits("1000", 6)
+ );
+ const tx = await factory.createMarket(
+ "Test Market",
+ ["YES", "NO"],
+ Math.floor(Date.now() / 1000) + 1, // Ends in 1 second
+ ethers.utils.parseUnits("1000", 6),
+ [5000, 5000]
+ );
+ const receipt = await tx.wait();
+ conditionId = receipt.events.find(e => e.event === 'MarketCreated').args.conditionId;
+ 
+ // Wait for market to end
+ await ethers.provider.send("evm_increaseTime", [2]);
+ await ethers.provider.send("evm_mine");
+ });
+ 
+ it("Should resolve market correctly", async function () {
+ // Resolve YES wins
+ await factory.connect(owner).resolveMarket(conditionId, 0);
+ 
+ const market = await factory.markets(conditionId);
+ expect(market.resolved).to.be.true;
+ expect(market.winningOutcome).to.equal(0);
+ });
+ });
 });
 ```
 
@@ -4455,13 +4455,13 @@ describe("PredictionMarket", function () {
 
 ```solidity
 // Fee Structure
-PROTOCOL_FEE_BPS = 30           // 0.3% protocol fee (upfront)
+PROTOCOL_FEE_BPS = 30 // 0.3% protocol fee (upfront)
 
 // Limits
 MIN_OUTCOMES = 2
 MAX_OUTCOMES = 5
-MIN_DURATION = 3600             // 1 hour
-MAX_TRADE_PCT = 10              // 10% of pool liquidity
+MIN_DURATION = 3600 // 1 hour
+MAX_TRADE_PCT = 10 // 10% of pool liquidity
 
 // Minimum liquidity (set dynamically based on collateral decimals)
 minLiquidity = 100 * (10 ** collateralDecimals)
@@ -4471,7 +4471,7 @@ MAX_QUESTION_LENGTH = 500
 MAX_LABEL_LENGTH = 50
 
 // Precision
-PRECISION = 1e18                // For inverse odds calculation
+PRECISION = 1e18 // For inverse odds calculation
 ```
 
 ### **8.2 Gas Estimates**
@@ -4579,18 +4579,18 @@ error DuplicateLabels();
 
 ```json
 {
-  "dependencies": {
-    "@gnosis.pm/conditional-tokens-contracts": "^1.0.0",
-    "@prb/math": "^4.0.0",
-    "@openzeppelin/contracts": "^4.9.0",
-    "@openzeppelin/contracts-upgradeable": "^4.9.0"
-  },
-  "devDependencies": {
-    "@nomicfoundation/hardhat-toolbox": "^3.0.0",
-    "hardhat": "^2.17.0",
-    "chai": "^4.3.7",
-    "ethers": "^5.7.2"
-  }
+ "dependencies": {
+ "@gnosis.pm/conditional-tokens-contracts": "^1.0.0",
+ "@prb/math": "^4.0.0",
+ "@openzeppelin/contracts": "^4.9.0",
+ "@openzeppelin/contracts-upgradeable": "^4.9.0"
+ },
+ "devDependencies": {
+ "@nomicfoundation/hardhat-toolbox": "^3.0.0",
+ "hardhat": "^2.17.0",
+ "chai": "^4.3.7",
+ "ethers": "^5.7.2"
+ }
 }
 ```
 
@@ -4617,9 +4617,9 @@ The LP withdrawal lock prevents sophisticated market participants from exploitin
 
 | Phase | LP Withdrawal Status | Reason |
 |:------|:--------------------|:-------|
-| **Trading** | ✅ Allowed | LPs can manage impermanent loss risk |
-| **Ended (Pre-Resolution)** | ❌ Locked | Prevents front-running based on oracle results |
-| **Resolved** | ✅ Allowed | Fair redemption for all participants |
+| **Trading** | Allowed | LPs can manage impermanent loss risk |
+| **Ended (Pre-Resolution)** | Locked | Prevents front-running based on oracle results |
+| **Resolved** | Allowed | Fair redemption for all participants |
 
 **Timeline Example:**
 

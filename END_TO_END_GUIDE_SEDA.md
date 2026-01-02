@@ -40,7 +40,7 @@ npx hardhat run scripts/deploy.js --network localhost
 **Expected Output:**
 ```
 ============================================================
-🚀 HYPERLIQUID TESTNET DEPLOYMENT
+ HYPERLIQUID TESTNET DEPLOYMENT
 ============================================================
 
 Network: localhost
@@ -48,35 +48,35 @@ Chain ID: 31337
 Deployer: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
 Balance: 10000.0 ETH
 
-📦 [1/8] Deploying Mock USDC...
-✅ Mock USDC: 0x5FbDB2315678afecb367f032d93F642f64180aa3
-   💰 Minted 1,000,000 USDC to deployer
+ [1/8] Deploying Mock USDC...
+ Mock USDC: 0x5FbDB2315678afecb367f032d93F642f64180aa3
+ Minted 1,000,000 USDC to deployer
 
-📦 [2/8] Deploying Mock ConditionalTokens...
-✅ Mock ConditionalTokens: 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+ [2/8] Deploying Mock ConditionalTokens...
+ Mock ConditionalTokens: 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
 
-📦 [3/8] Deploying FPMM Implementation...
-✅ FPMM Implementation: 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
+ [3/8] Deploying FPMM Implementation...
+ FPMM Implementation: 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
 
-📦 [4/8] Deploying MarketFactory...
-✅ MarketFactory: 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9
+ [4/8] Deploying MarketFactory...
+ MarketFactory: 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9
 
-📦 [5/8] Deploying PredictionMarketRouter...
-✅ PredictionMarketRouter: 0x5FC8d32690cc91D4c39d9d3abcBD16989F875707
+ [5/8] Deploying PredictionMarketRouter...
+ PredictionMarketRouter: 0x5FC8d32690cc91D4c39d9d3abcBD16989F875707
 
-🔗 [6/8] Connecting Router to Factory...
-✅ Router connected to Factory
+ [6/8] Connecting Router to Factory...
+ Router connected to Factory
 
-📦 [7/8] Deploying Mock SEDA Prover Contract...
-✅ Mock SEDA Prover: 0xa513E6E4b8f2a923D98304ec87F64353C4D5C853
+ [7/8] Deploying Mock SEDA Prover Contract...
+ Mock SEDA Prover: 0xa513E6E4b8f2a923D98304ec87F64353C4D5C853
 
-📦 [8/8] Deploying SEDA Resolution Module...
-✅ SEDA Resolution Module: 0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6
+ [8/8] Deploying SEDA Resolution Module...
+ SEDA Resolution Module: 0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6
 
-🔗 Registering SEDA Module with Factory...
-✅ SEDA Module registered
+ Registering SEDA Module with Factory...
+ SEDA Module registered
 
-💾 Deployment info saved to deployment-info.json
+ Deployment info saved to deployment-info.json
 ```
 
 **Note:** The deploy script now also deploys:
@@ -109,7 +109,7 @@ This creates a market with `oracleType = bytes32(0)` and empty `oracleData`, ind
 
 **Expected Output:**
 ```
-✓ Market Created!
+ Market Created!
 Condition ID: 0x400b25a6e2c2182bc89ef21f94c57278ab88dbfefeaf7aa5e36d658f9245555d
 FPMM Address: 0xb0279Db6a2F1E01fbC8483FCCef0Be2bC6299cC3
 Market info saved to market.json
@@ -166,7 +166,7 @@ This script:
 Registering Oracle Program...
 Oracle Type: 0x86a6fb1ec532bba9ea78ebcc659d1497ce62f3b0eaf465c45bc2786549f6a5e3
 Program ID: 0x1a61a58ec46dcb0d8445cc5770f98275ddf869cd4e2ff2232e10f946118158fa
-✓ Oracle Program registered
+ Oracle Program registered
 
 Creating SEDA-enabled market...
 Question: Toronto Maple Leafs vs Boston Bruins - Jan 15, 2025
@@ -174,7 +174,7 @@ Outcomes: [ 'Toronto Wins', 'Boston Wins' ]
 Oracle Type: hockey
 Oracle Data: {"api_url":"https://api-web.nhle.com/v1","game_id":"2024020123"}
 
-✓ SEDA Market Created!
+ SEDA Market Created!
 Condition ID: 0xb8f98f3d7ec163d8c3b947436cc6f91bdda0f4b1dc0f115b7ad7f44d8072abc2
 Market info saved to seda-market.json
 ```
@@ -200,7 +200,7 @@ Market End Time: 2025-12-12T03:37:56.000Z
 Current Time: 2025-12-05T03:37:56.000Z
 Time to travel: 604860 seconds (~7 days)
 
-✓ Time traveled successfully!
+ Time traveled successfully!
 ```
 
 ### Step 2B.5: Request SEDA Resolution
@@ -220,7 +220,7 @@ Condition ID: 0xb8f98f3d7ec163d8c3b947436cc6f91bdda0f4b1dc0f115b7ad7f44d8072abc2
 Oracle Type: hockey
 Estimated Fee: 0.0003 ETH
 
-✓ SEDA Resolution Requested!
+ SEDA Resolution Requested!
 Request ID: 0x3e328dec8557b47e565f94bc0e55496fc404018a11a7f6c9c1ed76c110bcfd09
 Transaction Hash: 0x53c93394707aaff48ef43a54543e6b17de6109a9dec5f84232d4fc345c09033e
 ```
@@ -243,7 +243,7 @@ Request ID: 0x3e328dec8557b47e565f94bc0e55496fc404018a11a7f6c9c1ed76c110bcfd09
 Setting oracle result...
 Winning Outcome: 0 (Toronto Wins)
 
-✓ Oracle result set!
+ Oracle result set!
 ```
 
 **In Production:**
@@ -267,7 +267,7 @@ This pulls the verified result from SEDA Prover and resolves the market.
 Fulfilling SEDA resolution...
 Question: Toronto Maple Leafs vs Boston Bruins - Jan 15, 2025
 
-✓ Market Resolved via SEDA!
+ Market Resolved via SEDA!
 Winning Outcome: 0
 Winner: Toronto Wins
 Transaction Hash: 0x...
@@ -303,42 +303,42 @@ npx hardhat run scripts/claim-winnings.js --network localhost
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ User calls: sedaModule.requestResolution()                 │
-│ - Pays ~0.0003 ETH fee                                     │
-│ - Specifies oracle type & data                             │
+│ User calls: sedaModule.requestResolution() │
+│ - Pays ~0.0003 ETH fee │
+│ - Specifies oracle type & data │
 └───────────────────────────┬─────────────────────────────────┘
-                            │
-                            ▼
+ │
+ ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ SEDA Resolution Module                                      │
-│ - Validates oracle type matches market                      │
-│ - Looks up Oracle Program ID                                │
-│ - Posts request to SEDA Prover                              │
+│ SEDA Resolution Module │
+│ - Validates oracle type matches market │
+│ - Looks up Oracle Program ID │
+│ - Posts request to SEDA Prover │
 └───────────────────────────┬─────────────────────────────────┘
-                            │
-                            ▼
+ │
+ ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ SEDA Prover Contract (On-Chain)                            │
-│ - Stores request                                            │
-│ - Emits event for SEDA network                              │
+│ SEDA Prover Contract (On-Chain) │
+│ - Stores request │
+│ - Emits event for SEDA network │
 └───────────────────────────┬─────────────────────────────────┘
-                            │
-                            ▼
+ │
+ ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ SEDA Network (Off-Chain)                                    │
-│ - Overlay nodes execute Oracle Program (WASM)               │
-│ - Each node fetches data from NHL API                       │
-│ - Tally phase aggregates results                            │
-│ - Consensus check (≥66% agreement)                          │
-│ - Solvers relay result back to Prover                       │
+│ SEDA Network (Off-Chain) │
+│ - Overlay nodes execute Oracle Program (WASM) │
+│ - Each node fetches data from NHL API │
+│ - Tally phase aggregates results │
+│ - Consensus check (≥66% agreement) │
+│ - Solvers relay result back to Prover │
 └───────────────────────────┬─────────────────────────────────┘
-                            │
-                            ▼
+ │
+ ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ User calls: sedaModule.fulfillResolution()                 │
-│ - Pulls result from SEDA Prover                             │
-│ - Verifies consensus flag                                   │
-│ - Calls factory.resolveMarketInternal()                     │
+│ User calls: sedaModule.fulfillResolution() │
+│ - Pulls result from SEDA Prover │
+│ - Verifies consensus flag │
+│ - Calls factory.resolveMarketInternal() │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -347,23 +347,23 @@ npx hardhat run scripts/claim-winnings.js --network localhost
 ## All Available Scripts
 
 **Core Scripts (Work with both methods):**
-- **scripts/deploy.js** - Deploy all contracts including SEDA ✅
-- **scripts/add-creator.js** - Add market creator ✅
-- **scripts/buy-outcome.js** - Buy outcome tokens (place bet) ✅
-- **scripts/claim-winnings.js** - Claim winning tokens ✅
-- **scripts/verify-balances.js** - Check all balances ✅
+- **scripts/deploy.js** - Deploy all contracts including SEDA 
+- **scripts/add-creator.js** - Add market creator 
+- **scripts/buy-outcome.js** - Buy outcome tokens (place bet) 
+- **scripts/claim-winnings.js** - Claim winning tokens 
+- **scripts/verify-balances.js** - Check all balances 
 
 **Admin Resolution Scripts:**
-- **scripts/create-market.js** - Create admin-resolved market ✅
-- **scripts/time-travel.js** - Fast forward 1 year + 1 day ✅
-- **scripts/resolve-market.js** - Admin resolves market ✅
+- **scripts/create-market.js** - Create admin-resolved market 
+- **scripts/time-travel.js** - Fast forward 1 year + 1 day 
+- **scripts/resolve-market.js** - Admin resolves market 
 
 **SEDA Resolution Scripts (NEW):**
-- **scripts/create-seda-market.js** - Create SEDA-enabled market ✅
-- **scripts/seda-time-travel.js** - Smart time travel to market end ✅
-- **scripts/seda-request-resolution.js** - Request SEDA resolution ✅
-- **scripts/seda-simulate-oracle.js** - Simulate oracle (testing only) ✅
-- **scripts/seda-fulfill-resolution.js** - Fulfill SEDA resolution ✅
+- **scripts/create-seda-market.js** - Create SEDA-enabled market 
+- **scripts/seda-time-travel.js** - Smart time travel to market end 
+- **scripts/seda-request-resolution.js** - Request SEDA resolution 
+- **scripts/seda-simulate-oracle.js** - Simulate oracle (testing only) 
+- **scripts/seda-fulfill-resolution.js** - Fulfill SEDA resolution 
 
 ---
 
@@ -374,32 +374,32 @@ The Oracle Program is a Rust WASM module deployed to SEDA network:
 ```rust
 #[no_mangle]
 pub extern "C" fn execute() {
-    // 1. Parse inputs (API URL, game ID)
-    let inputs = Process::get_inputs();
-    let params: OracleInput = seda_json::from_slice(&inputs).unwrap();
+ // 1. Parse inputs (API URL, game ID)
+ let inputs = Process::get_inputs();
+ let params: OracleInput = seda_json::from_slice(&inputs).unwrap();
 
-    // 2. Fetch game data from NHL API
-    let url = format!("{}/gamecenter/{}/landing", params.api_url, params.game_id);
-    let response = http_fetch(&url).unwrap();
+ // 2. Fetch game data from NHL API
+ let url = format!("{}/gamecenter/{}/landing", params.api_url, params.game_id);
+ let response = http_fetch(&url).unwrap();
 
-    // 3. Parse response
-    let game_data: GameData = seda_json::from_slice(&response).unwrap();
+ // 3. Parse response
+ let game_data: GameData = seda_json::from_slice(&response).unwrap();
 
-    // 4. Verify game is final
-    if game_data.game_state != "OFF" && game_data.game_state != "FINAL" {
-        Process::error("Game not finished".to_string());
-        return;
-    }
+ // 4. Verify game is final
+ if game_data.game_state!= "OFF" && game_data.game_state!= "FINAL" {
+ Process::error("Game not finished".to_string());
+ return;
+ }
 
-    // 5. Determine winner
-    let outcome = if game_data.home_team.score > game_data.away_team.score {
-        0  // Home wins
-    } else {
-        1  // Away wins
-    };
+ // 5. Determine winner
+ let outcome = if game_data.home_team.score > game_data.away_team.score {
+ 0 // Home wins
+ } else {
+ 1 // Away wins
+ };
 
-    // 6. Return result
-    Process::success(seda_json::to_vec(&outcome).unwrap());
+ // 6. Return result
+ Process::success(seda_json::to_vec(&outcome).unwrap());
 }
 ```
 
@@ -441,45 +441,45 @@ See `specs.md` Section 3.7 for complete implementation details.
 For testnet/mainnet with real SEDA oracle:
 
 1. **Check for existing SEDA Prover Contract:**
-   - Visit https://docs.seda.xyz/home/for-developers/seda-core/prover-contract-deployments
-   - Look for Hyperliquid testnet/mainnet deployment
-   - Use existing deployment if available
+ - Visit https://docs.seda.xyz/home/for-developers/seda-core/prover-contract-deployments
+ - Look for Hyperliquid testnet/mainnet deployment
+ - Use existing deployment if available
 
 2. **Deploy Oracle Programs:**
-   ```bash
-   # Clone SEDA starter kit
-   git clone git@github.com:sedaprotocol/seda-starter-kit.git
-   cd seda-starter-kit/oracle-programs
+ ```bash
+ # Clone SEDA starter kit
+ git clone git@github.com:sedaprotocol/seda-starter-kit.git
+ cd seda-starter-kit/oracle-programs
 
-   # Create and build your Oracle Program
-   cargo build --release --target wasm32-wasip1
+ # Create and build your Oracle Program
+ cargo build --release --target wasm32-wasip1
 
-   # Deploy to SEDA Network
-   cargo xtask deploy hockey-oracle --network testnet
-   # Returns: Program ID: 0x1234...
-   ```
+ # Deploy to SEDA Network
+ cargo xtask deploy hockey-oracle --network testnet
+ # Returns: Program ID: 0x1234...
+ ```
 
 3. **Deploy prediction market contracts:**
-   - Update `.env` with real RPC URL and private key
-   - Use `--network hyperliquid` instead of `--network localhost`
-   - Use real SEDA Prover address (not MockSedaCore)
+ - Update `.env` with real RPC URL and private key
+ - Use `--network hyperliquid` instead of `--network localhost`
+ - Use real SEDA Prover address (not MockSedaCore)
 
 4. **Register Oracle Programs:**
-   ```javascript
-   await sedaModule.registerDataProgram(
-       ethers.id("hockey"),
-       "0x1234..."  // Real Program ID from deployment
-   );
-   ```
+ ```javascript
+ await sedaModule.registerDataProgram(
+ ethers.id("hockey"),
+ "0x1234..." // Real Program ID from deployment
+ );
+ ```
 
 5. **Create markets with oracle metadata:**
-   - Set appropriate `oracleType` (e.g., keccak256("hockey"))
-   - Include API parameters in `oracleData`
+ - Set appropriate `oracleType` (e.g., keccak256("hockey"))
+ - Include API parameters in `oracleData`
 
 6. **Resolution flow:**
-   - Anyone calls `requestResolution()` (pays ~0.0003 ETH)
-   - Wait 15-60 seconds for SEDA network processing
-   - Anyone calls `fulfillResolution()` to finalize
+ - Anyone calls `requestResolution()` (pays ~0.0003 ETH)
+ - Wait 15-60 seconds for SEDA network processing
+ - Anyone calls `fulfillResolution()` to finalize
 
 ---
 

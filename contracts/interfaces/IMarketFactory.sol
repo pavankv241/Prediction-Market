@@ -11,6 +11,7 @@ interface IMarketFactory {
         address creator;
         uint256 winningOutcome;
         bytes32 oracleType;     // Oracle type identifier
+        uint256 resolutionTime; // Timestamp when market was resolved (for challenge window)
     }
 
     function markets(bytes32 conditionId) external view returns (Market memory);
