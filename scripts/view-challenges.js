@@ -119,9 +119,9 @@ async function main() {
   const [canClaim, reason] = await challengeModule.canClaimWinnings(marketInfo.conditionId);
   console.log("Claim Status:");
   if (canClaim) {
-    console.log("  ✅ Users can claim winnings");
+    console.log("  [OK] Users can claim winnings");
   } else {
-    console.log("  ❌ Users cannot claim winnings");
+    console.log("  [BLOCKED] Users cannot claim winnings");
     console.log("  Reason:", reason);
   }
   console.log();

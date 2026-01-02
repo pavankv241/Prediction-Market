@@ -28,6 +28,9 @@ contract ChallengeModule is Initializable, UUPSUpgradeable, ReentrancyGuardUpgra
     // Challenge tracking: conditionId => Challenge[]
     mapping(bytes32 => Challenge[]) public challenges;
     mapping(bytes32 => uint256) public challengeCount; // conditionId => count
+    
+    // Challenge lookup: challengeId => conditionId (for admin convenience)
+    mapping(bytes32 => bytes32) public challengeToCondition;
 
     struct Challenge {
         bytes32 challengeId;
@@ -156,6 +159,7 @@ contract ChallengeModule is Initializable, UUPSUpgradeable, ReentrancyGuardUpgra
 
         challenges[conditionId].push(newChallenge);
         challengeCount[conditionId]++;
+        challengeToCondition[challengeId] = conditionId; // Index for easy lookup
 
         emit ChallengeSubmitted(challengeId, conditionId, msg.sender, proposedOutcome, description);
     }
@@ -165,6 +169,10 @@ contract ChallengeModule is Initializable, UUPSUpgradeable, ReentrancyGuardUpgra
      * @param conditionId The market condition ID
      * @param challengeId The unique challenge ID (emitted in ChallengeSubmitted event)
      * @param accepted True if challenge is correct, false if incorrect
+     * 
+     * @dev Admin Actions After Resolution:
+     *   - If accepted: Admin MUST call MarketFactory.updateMarketResolution(conditionId, challenge.proposedOutcome)
+     *   - If rejected: NO ACTION NEEDED - stake automatically slashed to treasury
      */
     function resolveChallenge(
         bytes32 conditionId,
@@ -199,10 +207,15 @@ contract ChallengeModule is Initializable, UUPSUpgradeable, ReentrancyGuardUpgra
                 "refund failed"
             );
 
-            // If challenge accepted, market resolution needs to be updated
-            // This will be handled by admin calling MarketFactory.resolveMarket() with new outcome
+            // ADMIN ACTION REQUIRED: If challenge accepted, market resolution MUST be updated
+            // Admin must call MarketFactory.updateMarketResolution(conditionId, challenge.proposedOutcome)
+            // This updates the market with the challenger's proposed outcome (the correct one)
+            // Example: factory.updateMarketResolution(conditionId, challenge.proposedOutcome)
         } else {
-            // Challenge was wrong - stake is slashed and sent to treasury
+            // Challenge was wrong - stake is automatically slashed and sent to treasury
+            // NO ADMIN ACTION NEEDED: Slashing is automatic, funds go directly to treasury
+            // Treasury address is same as Router's protocolTreasury (receives protocol fees)
+            // Admin does not need to manually withdraw or manage slashed stakes
             require(
                 collateralToken.transfer(treasury, challenge.stakeAmount),
                 "slash transfer failed"
@@ -319,6 +332,108 @@ contract ChallengeModule is Initializable, UUPSUpgradeable, ReentrancyGuardUpgra
     function getChallenge(bytes32 conditionId, uint256 challengeIndex) external view returns (Challenge memory) {
         require(challengeIndex < challengeCount[conditionId], "!challenge");
         return challenges[conditionId][challengeIndex];
+    }
+
+    /**
+     * @notice Get challenge details by challengeId with full market context (for admin review)
+     * @dev Allows admin to look up challenge and get all market info without knowing conditionId
+     * @param challengeId The unique challenge ID
+     * @return challenge The challenge struct with full details (including description)
+     * @return conditionId The market condition ID this challenge belongs to
+     * @return marketInfo The market information (question, outcomes, resolution, etc.)
+     * @return outcomeLabels Array of outcome labels for this market (e.g., ["YES", "NO"])
+     * @return question The market question
+     */
+    function getChallengeById(bytes32 challengeId) external view returns (
+        Challenge memory challenge,
+        bytes32 conditionId,
+        IMarketFactory.Market memory marketInfo,
+        string[] memory outcomeLabels,
+        string memory question
+    ) {
+        // Look up conditionId from challengeId
+        conditionId = challengeToCondition[challengeId];
+        require(conditionId != bytes32(0), "!challenge");
+        
+        // Find challenge
+        uint256 count = challengeCount[conditionId];
+        bool found = false;
+        uint256 challengeIndex;
+        
+        for (uint256 i = 0; i < count; ) {
+            if (challenges[conditionId][i].challengeId == challengeId) {
+                found = true;
+                challengeIndex = i;
+                break;
+            }
+            unchecked { ++i; }
+        }
+        
+        require(found, "!challenge");
+        challenge = challenges[conditionId][challengeIndex];
+        
+        // Get market info
+        marketInfo = marketFactory.getMarket(conditionId);
+        
+        // Get outcome labels
+        outcomeLabels = new string[](marketInfo.outcomeCount);
+        for (uint256 i = 0; i < marketInfo.outcomeCount; ) {
+            outcomeLabels[i] = marketFactory.getOutcomeLabel(conditionId, i);
+            unchecked { ++i; }
+        }
+        
+        // Get question
+        question = marketFactory.getQuestion(conditionId);
+    }
+
+
+    /**
+     * @notice Get challenge details with market context (for admin review)
+     * @param conditionId The market condition ID
+     * @param challengeId The unique challenge ID
+     * @return challenge The challenge struct with full details
+     * @return marketInfo The market information
+     * @return outcomeLabels Array of outcome labels for this market
+     * @return question The market question
+     */
+    function getChallengeWithMarketInfo(
+        bytes32 conditionId,
+        bytes32 challengeId
+    ) external view returns (
+        Challenge memory challenge,
+        IMarketFactory.Market memory marketInfo,
+        string[] memory outcomeLabels,
+        string memory question
+    ) {
+        // Find challenge
+        uint256 count = challengeCount[conditionId];
+        bool found = false;
+        uint256 challengeIndex;
+        
+        for (uint256 i = 0; i < count; ) {
+            if (challenges[conditionId][i].challengeId == challengeId) {
+                found = true;
+                challengeIndex = i;
+                break;
+            }
+            unchecked { ++i; }
+        }
+        
+        require(found, "!challenge");
+        challenge = challenges[conditionId][challengeIndex];
+        
+        // Get market info
+        marketInfo = marketFactory.getMarket(conditionId);
+        
+        // Get outcome labels
+        outcomeLabels = new string[](marketInfo.outcomeCount);
+        for (uint256 i = 0; i < marketInfo.outcomeCount; ) {
+            outcomeLabels[i] = marketFactory.getOutcomeLabel(conditionId, i);
+            unchecked { ++i; }
+        }
+        
+        // Get question
+        question = marketFactory.getQuestion(conditionId);
     }
 
     /**

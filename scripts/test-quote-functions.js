@@ -72,9 +72,9 @@ async function main() {
         collateralAmount
       );
 
-      console.log("\n📊 QUOTE RESULTS:");
-      console.log(`  Current Price:        ${(Number(quote.currentPrice) / 100).toFixed(2)}% (${quote.currentPrice} bps)`);
-      console.log(`  After Purchase Price: ${(Number(quote.afterPurchasePrice) / 100).toFixed(2)}% (${quote.afterPurchasePrice} bps)`);
+        console.log("\nQUOTE RESULTS:");
+        console.log(`  Current Price:        ${(Number(quote.currentPrice) / 100).toFixed(2)}% (${quote.currentPrice} bps)`);
+        console.log(`  After Purchase Price: ${(Number(quote.afterPurchasePrice) / 100).toFixed(2)}% (${quote.afterPurchasePrice} bps)`);
       console.log(`  Shares Received:      ${hre.ethers.formatUnits(quote.shares, 6)} tokens`);
       console.log(`  Avg Price/Share:      ${(Number(quote.avgPrice) / 100).toFixed(2)}% (${quote.avgPrice} bps)`);
       console.log(`  Max Profit:           ${hre.ethers.formatUnits(quote.maxProfit, 6)} USDC`);
@@ -95,16 +95,16 @@ async function main() {
         collateralAmount
       );
       
-      console.log("\n✅ VERIFICATION (vs getExpectedOutput):");
+      console.log("\nVERIFICATION (vs getExpectedOutput):");
       console.log(`  Shares match:         ${quote.shares === expectedOutcome ? "✓ YES" : "✗ NO"}`);
       console.log(`  Fee matches:          ${quote.protocolFee === protocolFee ? "✓ YES" : "✗ NO"}`);
       
       if (quote.shares !== expectedOutcome) {
-        console.log(`  ⚠️  Mismatch! Quote: ${hre.ethers.formatUnits(quote.shares, 6)}, Expected: ${hre.ethers.formatUnits(expectedOutcome, 6)}`);
+        console.log(`  WARNING: Mismatch! Quote: ${hre.ethers.formatUnits(quote.shares, 6)}, Expected: ${hre.ethers.formatUnits(expectedOutcome, 6)}`);
       }
 
     } catch (error) {
-      console.error(`  ❌ Error: ${error.message}`);
+      console.error(`  ERROR: ${error.message}`);
     }
   }
 
@@ -134,7 +134,7 @@ async function main() {
           sharesToSell
         );
 
-        console.log("\n📊 QUOTE RESULTS:");
+        console.log("\nQUOTE RESULTS:");
         console.log(`  Current Price:        ${(Number(quote.currentPrice) / 100).toFixed(2)}% (${quote.currentPrice} bps)`);
         console.log(`  After Sell Price:     ${(Number(quote.afterSellPrice) / 100).toFixed(2)}% (${quote.afterSellPrice} bps)`);
         console.log(`  Shares to Sell:       ${hre.ethers.formatUnits(quote.shares, 6)} tokens`);
@@ -161,16 +161,16 @@ async function main() {
           sharesToSell
         );
         
-        console.log("\n✅ VERIFICATION (vs getExpectedInput):");
+        console.log("\nVERIFICATION (vs getExpectedInput):");
         console.log(`  Net collateral match: ${quote.netCollateral === expectedCollateral ? "✓ YES" : "✗ NO"}`);
         console.log(`  Fee matches:          ${quote.protocolFee === protocolFee ? "✓ YES" : "✗ NO"}`);
         
         if (quote.netCollateral !== expectedCollateral) {
-          console.log(`  ⚠️  Mismatch! Quote: ${hre.ethers.formatUnits(quote.netCollateral, 6)}, Expected: ${hre.ethers.formatUnits(expectedCollateral, 6)}`);
+          console.log(`  WARNING: Mismatch! Quote: ${hre.ethers.formatUnits(quote.netCollateral, 6)}, Expected: ${hre.ethers.formatUnits(expectedCollateral, 6)}`);
         }
 
       } catch (error) {
-        console.error(`  ❌ Error: ${error.message}`);
+        console.error(`  ERROR: ${error.message}`);
       }
     }
   } else {
@@ -267,7 +267,7 @@ async function main() {
   console.log("\n" + "=".repeat(80));
   console.log("TESTING COMPLETE");
   console.log("=".repeat(80));
-  console.log("\n✅ All quote functions tested successfully!");
+  console.log("\n[SUCCESS] All quote functions tested successfully!");
   console.log("\nSummary:");
   console.log("  - getBuyQuote() returns comprehensive buy information");
   console.log("  - getSellQuote() returns comprehensive sell information");

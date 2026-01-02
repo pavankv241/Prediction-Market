@@ -127,11 +127,11 @@ async function main() {
     : `Outcome ${challenge.proposedOutcome}`;
   console.log("Proposed Outcome: ", proposedOutcomeName);
   console.log("Description:      ", challenge.description);
-  console.log("Decision:         ", accepted ? "✅ ACCEPT (Challenge is correct)" : "❌ REJECT (Challenge is incorrect)");
+  console.log("Decision:         ", accepted ? "ACCEPT (Challenge is correct)" : "REJECT (Challenge is incorrect)");
   console.log();
 
   // Confirm
-  console.log("⚠️  WARNING: This action cannot be undone!");
+  console.log("WARNING: This action cannot be undone!");
   console.log();
   console.log("If ACCEPTED:");
   console.log("  - Challenger gets stake back");
@@ -159,12 +159,12 @@ async function main() {
     console.log();
 
     if (accepted) {
-      console.log("✅ Challenge ACCEPTED");
+      console.log("[SUCCESS] Challenge ACCEPTED");
       console.log("   - Stake returned to challenger");
       console.log("   - You may need to update market resolution:");
       console.log(`     npx hardhat run scripts/resolve-market.js --network ${hre.network.name}`);
     } else {
-      console.log("❌ Challenge REJECTED");
+      console.log("[REJECTED] Challenge REJECTED");
       console.log("   - Stake slashed");
       console.log("   - Original resolution stands");
     }

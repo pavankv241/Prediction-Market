@@ -37,11 +37,11 @@ async function main() {
 
   // Check LP tokens
   const lpBalance = await fpmm.balanceOf(deployer.address);
-  console.log("\n🪙 LP Token Balance:", hre.ethers.formatUnits(lpBalance, 6));
+  console.log("\nLP Token Balance:", hre.ethers.formatUnits(lpBalance, 6));
 
   // Check reserves
   const reserves = await fpmm.getReserves();
-  console.log("\n📊 Pool Reserves:");
+  console.log("\nPool Reserves:");
   for (let i = 0; i < marketInfo.outcomes.length; i++) {
     console.log(`  ${marketInfo.outcomes[i]}:`, hre.ethers.formatUnits(reserves[i], 6));
   }

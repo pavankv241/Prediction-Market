@@ -45,6 +45,7 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
     mapping(bytes32 => string) public marketQuestions;
     mapping(bytes32 => mapping(uint256 => string)) public outcomeLabels;
     mapping(bytes32 => bytes) public oracleData;
+    mapping(bytes32 => bytes32) public questionIdByCondition; // conditionId => questionId
 
     // Access control
     address public admin;
@@ -66,6 +67,7 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
         uint256 endTime
     );
     event MarketResolved(bytes32 indexed conditionId, uint256 winningOutcome);
+    event MarketResolutionUpdated(bytes32 indexed conditionId, uint256 oldOutcome, uint256 newOutcome);
     event MarketInvalidated(bytes32 indexed conditionId);
     event RouterUpdated(address indexed newRouter);
     event AdminTransferred(address indexed oldAdmin, address indexed newAdmin);
@@ -139,6 +141,9 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
         );
 
         require(markets[conditionId].fpmm == address(0), "exists");
+        
+        // Store questionId for later use in updating payouts
+        questionIdByCondition[conditionId] = questionId;
 
         // Deploy per-market UUPS proxy for the FPMM implementation
         address fpmm = address(
@@ -259,6 +264,57 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
         market.resolutionTime = block.timestamp;
 
         emit MarketResolved(conditionId, winningOutcome);
+    }
+
+    /**
+     * @notice Update market resolution after challenge is accepted
+     * @dev Allows updating resolution when a challenge proves the original was wrong
+     * @dev Also updates ConditionalTokens payouts so users can claim winnings correctly
+     * @param conditionId The market condition ID
+     * @param newWinningOutcome The corrected winning outcome
+     */
+    function updateMarketResolution(bytes32 conditionId, uint256 newWinningOutcome) external {
+        require(msg.sender == admin || msg.sender == owner(), "!auth");
+        
+        Market storage market = markets[conditionId];
+        require(market.fpmm != address(0), "!market");
+        require(market.resolved, "!resolved"); // Must be already resolved to update
+
+        // winningOutcome == type(uint256).max can represent "invalid / no outcome"
+        require(
+            newWinningOutcome < market.outcomeCount || newWinningOutcome == type(uint256).max,
+            "!outcome"
+        );
+
+        uint256 oldOutcome = market.winningOutcome;
+        market.winningOutcome = newWinningOutcome;
+        // Note: resolutionTime is NOT updated - keeps original resolution time for challenge window
+
+        // Update ConditionalTokens payouts so users can claim winnings for the corrected outcome
+        bytes32 questionId = questionIdByCondition[conditionId];
+        require(questionId != bytes32(0), "!questionId");
+        
+        // Create new payout array for the corrected outcome
+        uint256[] memory payouts = new uint256[](market.outcomeCount);
+        if (newWinningOutcome == type(uint256).max) {
+            // Invalid market - all outcomes get equal payout
+            for (uint256 i = 0; i < market.outcomeCount; ) {
+                payouts[i] = 1;
+                unchecked { ++i; }
+            }
+        } else {
+            // Winner gets all, losers get nothing
+            for (uint256 i = 0; i < market.outcomeCount; ) {
+                payouts[i] = (i == newWinningOutcome) ? market.outcomeCount : 0;
+                unchecked { ++i; }
+            }
+        }
+        
+        // Update payouts in ConditionalTokens (allows updating if implementation supports it)
+        conditionalTokens.reportPayouts(questionId, payouts);
+
+        emit MarketResolved(conditionId, newWinningOutcome);
+        emit MarketResolutionUpdated(conditionId, oldOutcome, newWinningOutcome);
     }
 
     // View functions
