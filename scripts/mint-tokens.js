@@ -55,7 +55,7 @@ async function main() {
   console.log("Minting", hre.ethers.formatUnits(mintAmount, 6), "USDC to", targetAddress);
   const mintTx = await usdc.mint(targetAddress, mintAmount, { gasLimit: 150000 });
   await mintTx.wait();
-  console.log("✅ Mint successful!");
+  console.log("Mint successful!");
   console.log();
 
   // Verify new balance

@@ -1,0 +1,64 @@
+================================================================================
+PROXY CONTRACT INSPECTION
+================================================================================
+
+Network: arbitrumSepolia
+Chain ID: 421614
+Deployer: 0xa6b5965ed46A3f66776F118138469583662907ef
+
+================================================================================
+UPGRADEABLE CONTRACT PROXIES
+================================================================================
+
+MarketFactory:
+  Proxy Address:      0xEe34408Cd579B410C9bf61A473671477Fdb3C2a2
+  Implementation:      0x3B74CC73fb67fC057a7D4B809376C61d1433aF6f
+  ✓ This is a UUPS proxy
+
+PredictionMarketRouter:
+  Proxy Address:      0x2A7A9F493d4cF7478c4B485e17a7EBeF33844B62
+  Implementation:      0x8EB913e9A4e0e6B0D697Cd697656635cb5990167
+  ✓ This is a UUPS proxy
+
+SEDAResolutionModule:
+  Proxy Address:      0xFfd2F1A74Db5a24c00561aa518C146D246e1F61E
+  Implementation:      0x83eC6314aBB51A677A4d32121a8429A4c011f19f
+  ✓ This is a UUPS proxy
+
+================================================================================
+IMPLEMENTATION CONTRACTS (Not Proxies)
+================================================================================
+
+FixedProductMarketMaker Implementation:
+  Address: 0xE8D228B34F409f6BBA552bbEe5E5aBE1487bB3De
+  Note: This is the implementation used by market proxies
+
+================================================================================
+MARKET PROXIES (3 markets)
+================================================================================
+
+Market #0:
+  Proxy Address:      0xF7252fC6433436591E85E0107a1c23E9BD87Cd24
+  Implementation:     0xE8D228B34F409f6BBA552bbEe5E5aBE1487bB3De
+  Condition ID:       0x5060e1aa877580902bf868f490a93a109205dde6495f946a3022196ab5288ec1
+
+Market #1:
+  Proxy Address:      0x9A83d9f6a6C0EDF7b00cbFD464e8A01dE4aD595b
+  Implementation:     0xE8D228B34F409f6BBA552bbEe5E5aBE1487bB3De
+  Condition ID:       0x647d056cc42abd3e65b97bc0481dba981be5235758e29f02450b7608c1002a7c
+
+Market #2:
+  Proxy Address:      0xD242668FD549f55Bc10Ef29e7c7565AA88D99F80
+  Implementation:     0xE8D228B34F409f6BBA552bbEe5E5aBE1487bB3De
+  Condition ID:       0xe68ff450cefded082780846fd4a4c30cbac551f806b4234ae3bea35e88a32479
+
+================================================================================
+SUMMARY
+================================================================================
+
+Proxy Pattern Explanation:
+  • Proxy Address: The address users interact with (never changes)
+  • Implementation: The actual contract code (changes on upgrade)
+  • When you upgrade, the proxy address stays the same,
+    but it points to a new implementation address.
+

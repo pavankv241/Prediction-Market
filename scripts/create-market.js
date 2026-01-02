@@ -15,7 +15,7 @@ async function main() {
   console.log("Approving USDC for factory...");
   const approveTx = await usdc.approve(addresses.factory, initialLiquidity);
   await approveTx.wait();
-  console.log("✓ USDC approved");
+  console.log("USDC approved");
 
   // Step 2: Create market
   const question = "Will Bitcoin reach $100k by end of 2025?";
@@ -58,7 +58,7 @@ async function main() {
 
   if (event) {
     const parsed = factory.interface.parseLog(event);
-    console.log("\n✓ Market Created!");
+    console.log("\nMarket Created!");
     console.log("Condition ID:", parsed.args.conditionId);
     console.log("FPMM Address:", parsed.args.fpmm);
 

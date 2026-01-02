@@ -48,7 +48,7 @@ async function main() {
 
   // Check prices (if not resolved)
   if (!market.resolved) {
-    console.log("\n💰 Current Prices:");
+    console.log("\nCurrent Prices:");
     for (let i = 0; i < marketInfo.outcomes.length; i++) {
       const price = await fpmm.calculatePrice(i);
       console.log(`  ${marketInfo.outcomes[i]}: ${(Number(price) / 100).toFixed(2)}%`);

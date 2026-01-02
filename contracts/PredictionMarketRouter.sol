@@ -307,7 +307,37 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
         return netCollateral;
     }
 
-    function getExpectedOutput( // Get output for buy
+    // Structs for comprehensive quote data
+    struct BuyQuote {
+        uint256 currentPrice;      // Current price in basis points (0-10000)
+        uint256 afterPurchasePrice; // Price after purchase in basis points
+        uint256 shares;            // Outcome tokens received
+        uint256 avgPrice;          // Average price per share in basis points
+        uint256 maxProfit;         // Maximum profit if outcome wins (in collateral units)
+        uint256 maxPayout;         // Maximum payout if outcome wins (in collateral units)
+        uint256 protocolFee;       // Protocol fee amount
+        uint256 totalCost;         // Total cost including fee
+    }
+
+    struct SellQuote {
+        uint256 currentPrice;      // Current price in basis points (0-10000)
+        uint256 afterSellPrice;    // Price after sell in basis points
+        uint256 shares;            // Outcome tokens being sold
+        uint256 avgPrice;          // Average price per share in basis points
+        uint256 collateralReceived; // Collateral received before fee
+        uint256 protocolFee;       // Protocol fee amount
+        uint256 netCollateral;      // Net collateral after fee
+    }
+
+    /**
+     * @notice Get expected output for buy (backward compatible - returns simple values)
+     * @param conditionId Market condition ID
+     * @param outcomeIndex The outcome to buy
+     * @param collateralAmount Amount of collateral to spend (before fees)
+     * @return expectedOutcome Outcome tokens received
+     * @return protocolFee Protocol fee amount
+     */
+    function getExpectedOutput(
         bytes32 conditionId,
         uint8 outcomeIndex,
         uint256 collateralAmount
@@ -349,7 +379,130 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
         expectedOutcome = collateralAmount + swapOutput;
     }
 
-    function getExpectedInput( // For sell
+    /**
+     * @notice Get comprehensive buy quote information (enhanced version with full details)
+     * @param conditionId Market condition ID
+     * @param outcomeIndex The outcome to buy
+     * @param collateralAmount Amount of collateral to spend (before fees)
+     * @return quote BuyQuote struct with all calculated values including fees
+     */
+    function getBuyQuote(
+        bytes32 conditionId,
+        uint8 outcomeIndex,
+        uint256 collateralAmount
+    ) external view returns (BuyQuote memory quote) {
+        require(collateralAmount > 0, "zero");
+
+        IMarketFactory.Market memory market = factory.getMarket(conditionId);
+        require(market.fpmm != address(0), "!market");
+        require(!market.resolved, "resolved");
+        require(block.timestamp < market.endTime, "ended");
+
+        IFPMM fpmm = IFPMM(market.fpmm);
+        require(fpmm.tradingActive(), "!active");
+        require(!fpmm.paused(), "paused");
+
+        // Calculate protocol fee
+        quote.protocolFee = (collateralAmount * PROTOCOL_FEE_BPS) / 10000;
+        quote.totalCost = collateralAmount + quote.protocolFee;
+
+        // Current price before purchase
+        quote.currentPrice = fpmm.calculatePrice(outcomeIndex);
+
+        // Calculate shares (outcome tokens) received
+        uint256 swapOutput;
+        uint256[] memory reserves = fpmm.getReserves();
+        
+        if (market.outcomeCount == 2) {
+            uint8 otherOutcome = outcomeIndex == 0 ? 1 : 0;
+            swapOutput = fpmm.calculateSwapOutput(otherOutcome, outcomeIndex, collateralAmount);
+        } else {
+            // For multi-outcome markets
+            uint256 k = reserves[0];
+            for (uint256 i = 1; i < market.outcomeCount; ) {
+                k = k * reserves[i];
+                unchecked { ++i; }
+            }
+
+            uint256 productOthers = 1;
+            for (uint256 i; i < market.outcomeCount; ) {
+                if (i == outcomeIndex) {
+                    productOthers = productOthers * reserves[i];
+                } else {
+                    productOthers = productOthers * (reserves[i] + collateralAmount);
+                }
+                unchecked { ++i; }
+            }
+            uint256 newTargetReserve = k / productOthers;
+            swapOutput = reserves[outcomeIndex] - newTargetReserve;
+        }
+
+        quote.shares = collateralAmount + swapOutput;
+
+        // Calculate price after purchase (simulate reserves update)
+        uint256[] memory simulatedReserves = new uint256[](market.outcomeCount);
+        for (uint256 i; i < market.outcomeCount; ) {
+            simulatedReserves[i] = reserves[i];
+            unchecked { ++i; }
+        }
+
+        if (market.outcomeCount == 2) {
+            uint8 otherOutcome = outcomeIndex == 0 ? 1 : 0;
+            simulatedReserves[otherOutcome] += collateralAmount;
+            simulatedReserves[outcomeIndex] -= swapOutput;
+        } else {
+            uint256 k = reserves[0];
+            for (uint256 i = 1; i < market.outcomeCount; ) {
+                k = k * reserves[i];
+                unchecked { ++i; }
+            }
+            for (uint256 i; i < market.outcomeCount; ) {
+                if (i != outcomeIndex) {
+                    simulatedReserves[i] += collateralAmount;
+                }
+                unchecked { ++i; }
+            }
+            uint256 productOthers = 1;
+            for (uint256 i; i < market.outcomeCount; ) {
+                if (i != outcomeIndex) {
+                    productOthers = productOthers * simulatedReserves[i];
+                }
+                unchecked { ++i; }
+            }
+            simulatedReserves[outcomeIndex] = k / productOthers;
+        }
+
+        // Calculate after purchase price using simulated reserves
+        quote.afterPurchasePrice = _calculatePriceWithReserves(outcomeIndex, simulatedReserves, market.outcomeCount);
+
+        // Average price per share (in basis points, where 10000 = 1.0)
+        if (quote.shares > 0) {
+            quote.avgPrice = (collateralAmount * 10000) / quote.shares;
+        } else {
+            quote.avgPrice = 0;
+        }
+
+        // Max payout: if outcome wins, user gets 1 collateral per share
+        quote.maxPayout = quote.shares;
+
+        // Max profit: payout minus the collateral spent (not including fee, as fee is separate)
+        if (quote.maxPayout > collateralAmount) {
+            quote.maxProfit = quote.maxPayout - collateralAmount;
+        } else {
+            quote.maxProfit = 0;
+        }
+    }
+
+
+    /**
+     * @notice Get expected input for sell (backward compatible - returns simple values)
+     * @param conditionId Market condition ID
+     * @param outcomeIndex The outcome to sell
+     * @param outcomeTokensToSell Amount of outcome tokens to sell
+     * @return expectedCollateral Net collateral received after fee
+     * @return protocolFee Protocol fee amount
+     */
+    function getExpectedInput(
         bytes32 conditionId,
         uint8 outcomeIndex,
         uint256 outcomeTokensToSell
@@ -379,6 +532,111 @@ contract PredictionMarketRouter is Initializable, UUPSUpgradeable, ReentrancyGua
 
         protocolFee = (collateralOut * PROTOCOL_FEE_BPS) / 10000;
         expectedCollateral = collateralOut - protocolFee;
+    }
+
+    /**
+     * @notice Get comprehensive sell quote information (enhanced version with full details)
+     * @param conditionId Market condition ID
+     * @param outcomeIndex The outcome to sell
+     * @param outcomeTokensToSell Amount of outcome tokens to sell
+     * @return quote SellQuote struct with all calculated values including fees
+     */
+    function getSellQuote(
+        bytes32 conditionId,
+        uint8 outcomeIndex,
+        uint256 outcomeTokensToSell
+    ) external view returns (SellQuote memory quote) {
+        require(outcomeTokensToSell > 0, "zero");
+
+        IMarketFactory.Market memory market = factory.getMarket(conditionId);
+        require(market.fpmm != address(0), "!market");
+        require(!market.resolved, "resolved");
+        require(block.timestamp < market.endTime, "ended");
+        require(market.outcomeCount == 2, "only binary sell"); // Matches sellOutcome requirement
+
+        IFPMM fpmm = IFPMM(market.fpmm);
+        require(fpmm.tradingActive(), "!active");
+        require(!fpmm.paused(), "paused");
+
+        quote.shares = outcomeTokensToSell;
+
+        // Current price before sell
+        quote.currentPrice = fpmm.calculatePrice(outcomeIndex);
+
+        // Calculate collateral received from selling
+        uint256 collateralOut;
+        uint256 otherOutcome = outcomeIndex == 0 ? 1 : 0;
+        uint256[] memory reserves = fpmm.getReserves();
+        
+        // For binary markets, calculate the swap output
+        collateralOut = fpmm.calculateSwapOutput(outcomeIndex, otherOutcome, outcomeTokensToSell);
+        quote.collateralReceived = collateralOut;
+
+        // Calculate price after sell (simulate reserves update)
+        uint256[] memory simulatedReserves = new uint256[](2);
+        simulatedReserves[0] = reserves[0];
+        simulatedReserves[1] = reserves[1];
+        
+        simulatedReserves[outcomeIndex] += outcomeTokensToSell;
+        simulatedReserves[otherOutcome] -= collateralOut;
+
+        // Calculate after sell price using simulated reserves
+        quote.afterSellPrice = _calculatePriceWithReserves(outcomeIndex, simulatedReserves, 2);
+
+        // Average price per share (in basis points)
+        if (quote.shares > 0) {
+            quote.avgPrice = (collateralOut * 10000) / quote.shares;
+        } else {
+            quote.avgPrice = 0;
+        }
+
+        // Protocol fee on redeemed collateral
+        quote.protocolFee = (collateralOut * PROTOCOL_FEE_BPS) / 10000;
+        quote.netCollateral = collateralOut - quote.protocolFee;
+    }
+
+
+    /**
+     * @notice Internal helper to calculate price with custom reserves
+     * @param outcome The outcome index
+     * @param customReserves The reserves to use for calculation
+     * @param outcomeCount Number of outcomes
+     * @return price Price in basis points (0-10000)
+     */
+    function _calculatePriceWithReserves(
+        uint256 outcome,
+        uint256[] memory customReserves,
+        uint8 outcomeCount
+    ) private pure returns (uint256) {
+        if (outcomeCount == 2) {
+            uint256 otherOutcome = outcome == 0 ? 1 : 0;
+            uint256 total = customReserves[0] + customReserves[1];
+            return (customReserves[otherOutcome] * 10000) / total;
+        }
+        
+        uint256 numerator = 1;
+        uint256 denominator = 0;
+        
+        for (uint256 i; i < outcomeCount; ) {
+            if (i != outcome) {
+                numerator = numerator * customReserves[i];
+            }
+            unchecked { ++i; }
+        }
+        
+        for (uint256 k; k < outcomeCount; ) {
+            uint256 product = 1;
+            for (uint256 j; j < outcomeCount; ) {
+                if (j != k) {
+                    product = product * customReserves[j];
+                }
+                unchecked { ++j; }
+            }
+            denominator += product;
+            unchecked { ++k; }
+        }
+        
+        return (numerator * 10000) / denominator;
     }
 
     function addLiquiditySimple(

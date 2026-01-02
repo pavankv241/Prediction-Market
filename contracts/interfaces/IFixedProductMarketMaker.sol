@@ -22,6 +22,8 @@ interface IFixedProductMarketMaker {
 
     function calculateSwapOutput(uint256 fromOutcome, uint256 toOutcome, uint256 amountIn) external view returns (uint256 amountOut);
 
+    function calculatePrice(uint256 outcome) external view returns (uint256);
+
     function getReserves() external view returns (uint256[] memory);
 
     function tradingActive() external view returns (bool);

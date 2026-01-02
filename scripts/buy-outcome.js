@@ -90,7 +90,7 @@ async function main() {
       }
       throw error;
     }
-    console.log("✓ Buy successful!");
+    console.log("Buy successful!");
     console.log("Tx:", `https://sepolia.arbiscan.io/tx/${receipt.hash}`);
 
     // Try to parse event
@@ -125,7 +125,7 @@ async function main() {
   console.log(`  Protocol Fee: ${hre.ethers.formatUnits(protocolFee, 6)} USDC`);
   console.log(`  Total Required: ${hre.ethers.formatUnits(totalRequired, 6)} USDC`);
   await (await usdc.approve(addresses.router, totalRequired)).wait();
-  console.log("✓ Approved");
+  console.log("Approved");
 
   await buy(outcomeIndex, amountUSDC);
 

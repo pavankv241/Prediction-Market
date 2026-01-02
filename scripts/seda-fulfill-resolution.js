@@ -31,7 +31,7 @@ async function main() {
 
   if (event) {
     const parsed = sedaModule.interface.parseLog(event);
-    console.log("\n✓ Market Resolved via SEDA!");
+    console.log("\nMarket Resolved via SEDA!");
     console.log("Winning Outcome:", parsed.args.outcome.toString());
     console.log("Winner:", marketInfo.outcomes[Number(parsed.args.outcome)]);
     console.log("Transaction Hash:", receipt.hash);

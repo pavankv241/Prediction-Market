@@ -9,7 +9,7 @@ async function main() {
   await hre.network.provider.send("evm_increaseTime", [timeToSkip]);
   await hre.network.provider.send("evm_mine");
 
-  console.log("✓ Time traveled successfully!");
+  console.log("Time traveled successfully!");
 
   const block = await hre.ethers.provider.getBlock("latest");
   console.log("New timestamp:", new Date(block.timestamp * 1000).toLocaleString());

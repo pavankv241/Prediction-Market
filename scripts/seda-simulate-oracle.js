@@ -21,7 +21,7 @@ async function main() {
   const tx = await sedaCore.fulfillRequest(marketInfo.sedaRequestId, winningOutcome);
   await tx.wait();
 
-  console.log("\n✓ Oracle result set!");
+  console.log("\nOracle result set!");
   console.log("Transaction Hash:", tx.hash);
   console.log("\nNext step: Run seda-fulfill-resolution.js to complete resolution");
 }

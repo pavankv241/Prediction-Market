@@ -9,7 +9,7 @@ const fs = require("fs");
  */
 
 async function main() {
-  console.log("🚀 Deploying Prediction Market System to Sepolia...");
+  console.log("Deploying Prediction Market System to Sepolia...");
   
   const [deployer] = await ethers.getSigners();
   console.log("Deploying with account:", deployer.address);
@@ -23,21 +23,21 @@ async function main() {
   }
   
   // Deploy MockConditionalTokens (for testing purposes)
-  console.log("\n📋 Deploying MockConditionalTokens...");
+  console.log("\nDeploying MockConditionalTokens...");
   const CT = await ethers.getContractFactory("MockConditionalTokens");
   const ct = await CT.deploy();
   await ct.waitForDeployment();
   console.log("MockConditionalTokens deployed to:", await ct.getAddress());
   
   // Deploy MockERC20 (USDC for testing)
-  console.log("\n💰 Deploying MockERC20 (Test USDC)...");
+  console.log("\nDeploying MockERC20 (Test USDC)...");
   const Collateral = await ethers.getContractFactory("MockERC20");
   const usdc = await Collateral.deploy("Test USDC", "TUSDC", 6);
   await usdc.waitForDeployment();
   console.log("Test USDC deployed to:", await usdc.getAddress());
   
   // Deploy MarketFactory
-  console.log("\n🏭 Deploying MarketFactory...");
+  console.log("\nDeploying MarketFactory...");
   const Factory = await ethers.getContractFactory("MarketFactory");
   const factory = await Factory.deploy(
     await ct.getAddress(),
@@ -48,7 +48,7 @@ async function main() {
   console.log("MarketFactory deployed to:", await factory.getAddress());
   
   // Deploy PredictionMarketRouter
-  console.log("\n🛣️  Deploying PredictionMarketRouter...");
+  console.log("\nDeploying PredictionMarketRouter...");
   const Router = await ethers.getContractFactory("PredictionMarketRouter");
   const router = await Router.deploy(
     await ct.getAddress(),
@@ -61,13 +61,13 @@ async function main() {
   console.log("PredictionMarketRouter deployed to:", await router.getAddress());
   
   // Configure Factory with Router
-  console.log("\n⚙️  Configuring Factory with Router...");
+  console.log("\nConfiguring Factory with Router...");
   const setRouterTx = await factory.setRouter(await router.getAddress());
   await setRouterTx.wait();
   console.log("Factory configured with Router");
   
   // Mint some test USDC for the deployer
-  console.log("\n💸 Minting test USDC for deployer...");
+  console.log("\nMinting test USDC for deployer...");
   const mintAmount = ethers.parseUnits("1000000", 6); // 1M test USDC
   const mintTx = await usdc.mint(deployer.address, mintAmount);
   await mintTx.wait();
@@ -89,15 +89,15 @@ async function main() {
   const deploymentPath = "sepolia-deployment.json";
   fs.writeFileSync(deploymentPath, JSON.stringify(deploymentInfo, null, 2));
   
-  console.log("\n✅ Deployment completed successfully!");
-  console.log("📄 Deployment info saved to:", deploymentPath);
-  console.log("\n📋 Contract Addresses:");
+  console.log("\nDeployment completed successfully!");
+  console.log("Deployment info saved to:", deploymentPath);
+  console.log("\nContract Addresses:");
   console.log("ConditionalTokens:", deploymentInfo.contracts.conditionalTokens);
   console.log("Test USDC:", deploymentInfo.contracts.collateral);
   console.log("MarketFactory:", deploymentInfo.contracts.factory);
   console.log("PredictionMarketRouter:", deploymentInfo.contracts.router);
   
-  console.log("\n🧪 You can now run the comprehensive test with these addresses!");
+  console.log("\nYou can now run the comprehensive test with these addresses!");
 }
 
 main().catch((error) => {

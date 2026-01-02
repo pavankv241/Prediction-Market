@@ -10,7 +10,7 @@ async function main() {
   const tx = await factory.addMarketCreator(deployer.address);
   await tx.wait();
 
-  console.log(`✅ Added ${deployer.address} as market creator`);
+  console.log(`Added ${deployer.address} as market creator`);
 }
 
 main().catch((error) => {

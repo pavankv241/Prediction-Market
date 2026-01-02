@@ -71,6 +71,7 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
     event MarketCreatorAdded(address indexed creator);
     event MarketCreatorRemoved(address indexed creator);
     event ResolutionModuleUpdated(address indexed module, bool enabled);
+    event FPMMImplementationUpdated(address indexed newImplementation);
     event UpgradeAuthorized(address indexed newImplementation, address indexed admin);
 
 
@@ -208,6 +209,13 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
         require(module != address(0), "!module");
         resolutionModules[module] = enabled;
         emit ResolutionModuleUpdated(module, enabled);
+    }
+
+    function setFPMMImplementation(address newImplementation) external onlyOwner {
+        require(newImplementation != address(0), "!impl");
+        require(newImplementation.code.length > 0, "!code");
+        fpmmImplementation = newImplementation;
+        emit FPMMImplementationUpdated(newImplementation);
     }
 
     // === RESOLUTION LOGIC ===

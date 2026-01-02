@@ -82,7 +82,7 @@ async function main() {
 
     // Upgrade SEDAResolutionModule
     if (addresses.sedaModule) {
-      console.log("[3/3] Upgrading SEDA Resolution Module...");
+      console.log("[3/4] Upgrading SEDA Resolution Module...");
       const SEDAModule = await hre.ethers.getContractFactory("SEDAResolutionModule");
       const sedaModule = await upgrades.upgradeProxy(addresses.sedaModule, SEDAModule, {
         timeout: 0
@@ -94,6 +94,33 @@ async function main() {
       console.log();
     } else {
       console.log("[WARN] No SEDA module address found, skipping");
+    }
+
+    // Deploy new FPMM Implementation
+    // Note: This doesn't upgrade existing market proxies - they need to be upgraded individually
+    // Use list-and-upgrade-markets.js to upgrade all market proxies
+    if (addresses.fpmmImplementation) {
+      console.log("[4/4] Deploying new FPMM Implementation...");
+      console.log("  Note: This is a new implementation contract, not an upgrade.");
+      console.log("  Existing market proxies will continue using old implementation.");
+      console.log("  Use scripts/list-and-upgrade-markets.js to upgrade market proxies.");
+      console.log();
+      
+      const FPMM = await hre.ethers.getContractFactory("FixedProductMarketMaker");
+      const newFPMMImpl = await FPMM.deploy({ gasLimit: 6000000 });
+      await newFPMMImpl.waitForDeployment();
+      const newFPMMAddress = await newFPMMImpl.getAddress();
+      
+      console.log("[OK] New FPMM Implementation deployed");
+      console.log("  Old Implementation:", addresses.fpmmImplementation);
+      console.log("  New Implementation:", newFPMMAddress);
+      upgradedContracts.fpmmImplementation = newFPMMAddress;
+      console.log();
+      console.log("  IMPORTANT: Update MarketFactory to use new implementation:");
+      console.log("     await factory.setFPMMImplementation('" + newFPMMAddress + "');");
+      console.log();
+    } else {
+      console.log("[WARN] No FPMM implementation address found, skipping");
     }
 
     // Summary
@@ -132,6 +159,11 @@ async function main() {
 
     console.log("Note: Contract addresses remain the same. Only implementations were upgraded.");
     console.log("All existing markets and data are preserved.");
+    console.log();
+    console.log("IMPORTANT: If you upgraded FPMM implementation:");
+    console.log("   1. Update MarketFactory to use new implementation (see above)");
+    console.log("   2. Upgrade existing market proxies using:");
+    console.log("      npx hardhat run scripts/list-and-upgrade-markets.js --network <network> --upgrade");
     console.log();
 
   } catch (error) {
