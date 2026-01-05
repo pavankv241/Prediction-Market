@@ -67,9 +67,33 @@ For now, we can use **admin resolution** as a fallback:
 - `contracts/interfaces/SedaDataTypes.sol` - Data structure definitions
 - `contracts/SEDAResolutionModule.sol` - Our implementation
 
+## SKALE Base Sepolia
+
+**Network:** SKALE Base Sepolia  
+**Chain ID:** 324705682 (0x135A9D92)  
+**RPC:** https://base-sepolia-testnet.skalenodes.com/v1/jubilant-horrible-ancha  
+**Explorer:** https://base-sepolia-testnet-explorer.skalenodes.com/  
+**Native Token:** CREDIT (18 decimals)
+
+**SEDA Prover Status:** ⚠️ **NEEDS VERIFICATION**
+
+Currently configured to use Base Sepolia prover address (`0xffDB1d9bBE4D56780143428450c4C2058061E6F3`) as a placeholder, but this needs to be verified.
+
+**To Verify:**
+1. Check SEDA Prover Deployments page: https://docs.seda.xyz/home/for-developers/seda-core/prover-contract-deployments
+2. Look for SKALE Base Sepolia (Chain ID: 324705682) in the list
+3. If not listed, contact SEDA team to confirm if/when a prover will be deployed
+4. Update the following files with the correct address:
+   - `seda-starter-kit/integrations/evm-hardhat/seda.config.ts`
+   - `seda-starter-kit/integrations/evm-foundry/script/Deploy.s.sol`
+   - Set `SEDA_PROVER_ADDRESS` environment variable when deploying
+
+**Note:** SKALE Base Sepolia is a separate chain from Base Sepolia, so it may require its own SEDA prover deployment.
+
 ## Resources
 
 - SEDA Documentation: https://docs.seda.xyz
 - SEDA Prover Deployments: https://docs.seda.xyz/home/for-developers/seda-core/prover-contract-deployments
 - SEDA EVM Contracts: https://github.com/sedaprotocol/seda-evm-contracts
+- SKALE Base Sepolia Docs: https://docs.skale.space/get-started/quick-start/skale-on-base#skale-base-sepolia-testnet-tokens
 

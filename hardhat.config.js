@@ -46,6 +46,14 @@ module.exports = {
             accounts: [process.env.PRIVATE_KEY],
             chainId: 84532,
           },
+          skaleBaseSepolia: {
+            url: process.env.SKALE_BASE_SEPOLIA_RPC_URL || "https://base-sepolia-testnet.skalenodes.com/v1/jubilant-horrible-ancha",
+            accounts: [process.env.PRIVATE_KEY],
+            chainId: 324705682,
+            // Native token: CREDIT (18 decimals)
+            // Explorer: https://base-sepolia-testnet-explorer.skalenodes.com/
+            // Faucet: https://base-sepolia-faucet.skale.space
+          },
         }
       : {}),
   },
@@ -65,7 +73,10 @@ module.exports = {
     only: ["^contracts/"],
   },
   etherscan: {
-    apiKey: process.env.ETHERSCAN_API_KEY, // Single key for V2 (works for Arbitrum Sepolia too)
+    apiKey: {
+      arbitrumSepolia: process.env.ETHERSCAN_API_KEY || process.env.ARBISCAN_API_KEY,
+      skaleBaseSepolia: process.env.BLOCKSCOUT_API_KEY || "no-api-key-needed", // Blockscout doesn't require API key
+    },
     customChains: [
       {
         network: "arbitrumSepolia",
@@ -73,6 +84,14 @@ module.exports = {
         urls: {
           apiURL: "https://api-sepolia.arbiscan.io/api",
           browserURL: "https://sepolia.arbiscan.io"
+        }
+      },
+      {
+        network: "skaleBaseSepolia",
+        chainId: 324705682,
+        urls: {
+          apiURL: "https://base-sepolia-testnet-explorer.skalenodes.com/api",
+          browserURL: "https://base-sepolia-testnet-explorer.skalenodes.com"
         }
       }
     ]

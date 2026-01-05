@@ -1,0 +1,338 @@
+================================================================================
+SEDA PROVER CONNECTION GUIDE - SKALE BASE NETWORKS
+================================================================================
+
+This guide explains how to connect to SEDA Prover contracts when they are 
+deployed on SKALE Base networks (both testnet and mainnet).
+
+================================================================================
+CURRENT STATUS
+================================================================================
+
+SKALE Base Sepolia Testnet:
+  - Network Name: SKALE Base Sepolia
+  - Chain ID: 324705682 (0x135A9D92)
+  - RPC URL: https://base-sepolia-testnet.skalenodes.com/v1/jubilant-horrible-ancha
+  - Explorer: https://base-sepolia-testnet-explorer.skalenodes.com/
+  - Native Token: CREDIT (18 decimals)
+  - Faucet: https://base-sepolia-faucet.skale.space
+
+SKALE Base Mainnet:
+  - Network Name: SKALE Base
+  - Chain ID: 1187947933 (0x46cea59d)
+  - RPC URL: https://skale-base.skalenodes.com/v1/base
+  - Explorer: https://skale-base-explorer.skalenodes.com/
+  - Native Token: CREDIT (18 decimals)
+
+SEDA PROVER STATUS:
+  [WARNING] SEDA Prover contracts are NOT yet deployed on SKALE Base networks
+  [WARNING] Currently using placeholder/Base Sepolia prover address
+  [WARNING] You need to check SEDA's official deployments page for updates
+
+================================================================================
+HOW TO CHECK WHEN SEDA DEPLOYS PROVER CONTRACTS
+================================================================================
+
+STEP 1: Check SEDA Official Deployments Page
+----------------------------------------------
+Visit: https://docs.seda.xyz/home/for-developers/seda-core/prover-contract-deployments
+
+Look for:
+  - SKALE Base Sepolia (Chain ID: 324705682)
+  - SKALE Base Mainnet (Chain ID: 1187947933)
+
+If listed, you will see:
+  - Prover Contract Address
+  - Deployment Date
+  - Network Details
+
+STEP 2: Verify on SKALE Explorer
+---------------------------------
+Once you have the prover address from SEDA docs:
+
+1. Go to SKALE Base Sepolia Explorer:
+   https://base-sepolia-testnet-explorer.skalenodes.com/
+
+2. Search for the prover address
+
+3. Verify:
+   - Contract has code (not empty)
+   - Contract matches SEDA Prover interface
+   - Contract is verified (shows source code)
+
+STEP 3: Check Contract Code
+-----------------------------
+Use this command to verify the contract exists:
+
+```bash
+# Check if contract has code
+npx hardhat run - <<EOF
+const hre = require("hardhat");
+async function main() {
+  const proverAddress = "0x..."; // Replace with SEDA prover address
+  const code = await hre.ethers.provider.getCode(proverAddress);
+  if (code === "0x") {
+    console.log("[ERROR] No contract found at address");
+  } else {
+    console.log("[OK] Contract found, code length:", code.length);
+  }
+}
+main();
+EOF
+```
+
+================================================================================
+HOW TO CONNECT TO SEDA PROVER ONCE DEPLOYED
+================================================================================
+
+METHOD 1: Update Environment Variable (Recommended)
+----------------------------------------------------
+1. Get the SEDA Prover address from SEDA deployments page
+
+2. Add to your .env file:
+   SEDA_PROVER_ADDRESS=0x...your_prover_address_here
+
+3. Deploy or redeploy SEDAResolutionModule:
+   npx hardhat run scripts/deploy-new.js --network skaleBaseSepolia
+   
+   OR if already deployed:
+   npx hardhat run scripts/redeploy-seda-module.js --network skaleBaseSepolia
+
+METHOD 2: Update Configuration Files
+-------------------------------------
+Update the following files with the new prover address:
+
+File: seda-starter-kit/integrations/evm-hardhat/seda.config.ts
+--------------------------------------------------------------
+export const networkConfigs: { [network: string]: SedaConfig } = {
+  // ... other networks ...
+  skaleBaseSepolia: {
+    coreAddress: '0x...NEW_PROVER_ADDRESS_HERE', // Update this
+  },
+  // For mainnet when available:
+  skaleBase: {
+    coreAddress: '0x...NEW_PROVER_ADDRESS_HERE', // Update this
+  },
+};
+
+File: seda-starter-kit/integrations/evm-foundry/script/Deploy.s.sol
+-------------------------------------------------------------------
+function getSedaCoreAddress(uint256 chainId) internal pure returns (address) {
+    // ... other chains ...
+    } else if (chainId == 324_705_682) {
+        // SKALE Base Sepolia
+        return 0x...NEW_PROVER_ADDRESS_HERE; // Update this
+    } else if (chainId == 1_187_947_933) {
+        // SKALE Base Mainnet
+        return 0x...NEW_PROVER_ADDRESS_HERE; // Update this
+    }
+    // ...
+}
+
+METHOD 3: Direct Deployment with Prover Address
+------------------------------------------------
+When deploying, pass the prover address directly:
+
+```bash
+SEDA_PROVER_ADDRESS=0x...your_prover_address \
+npx hardhat run scripts/deploy-new.js --network skaleBaseSepolia
+```
+
+================================================================================
+VERIFICATION STEPS AFTER CONNECTION
+================================================================================
+
+STEP 1: Check Prover Connection
+---------------------------------
+Run the check script to verify the prover is connected:
+
+```bash
+npx hardhat run scripts/check-seda-prover.js --network skaleBaseSepolia
+```
+
+Expected Output:
+  SEDA Prover Address in Module: 0x...your_prover_address
+  Expected SKALE Base Sepolia Prover: 0x...your_prover_address
+  [OK] Prover address is correct!
+
+STEP 2: Test Prover Interface
+------------------------------
+Verify the prover contract implements the required interface:
+
+```bash
+# Check if contract responds to SEDA interface
+npx hardhat run - <<EOF
+const hre = require("hardhat");
+async function main() {
+  const proverAddress = "0x..."; // Your prover address
+  const ISedaCore = await hre.ethers.getContractFactory("ISedaCore");
+  const prover = ISedaCore.attach(proverAddress);
+  
+  try {
+    // Try to read a function (doesn't require gas)
+    const result = await prover.getAddress(); // or any view function
+    console.log("[OK] Prover interface is accessible");
+  } catch (error) {
+    console.log("[ERROR] Error accessing prover:", error.message);
+  }
+}
+main();
+EOF
+```
+
+STEP 3: Register Oracle Programs
+---------------------------------
+After connecting to the prover, register your oracle programs:
+
+```bash
+npx hardhat run scripts/register-oracle-programs.js --network skaleBaseSepolia
+```
+
+================================================================================
+CONFIGURATION CHECKLIST
+================================================================================
+
+Before deploying to SKALE Base networks:
+
+[ ] Check SEDA deployments page for prover address
+    URL: https://docs.seda.xyz/home/for-developers/seda-core/prover-contract-deployments
+
+[ ] Verify prover address on SKALE explorer
+    Testnet: https://base-sepolia-testnet-explorer.skalenodes.com/
+    Mainnet: https://skale-base-explorer.skalenodes.com/
+
+[ ] Update .env file with SEDA_PROVER_ADDRESS
+
+[ ] Update seda.config.ts with new prover address (if using SEDA starter kit)
+
+[ ] Deploy or redeploy SEDAResolutionModule with correct prover
+
+[ ] Run check-seda-prover.js to verify connection
+
+[ ] Register oracle programs
+
+[ ] Test a resolution request to ensure everything works
+
+================================================================================
+EXAMPLE: COMPLETE SETUP FLOW
+================================================================================
+
+# Step 1: Check SEDA deployments (do this first!)
+# Visit: https://docs.seda.xyz/home/for-developers/seda-core/prover-contract-deployments
+# Find SKALE Base Sepolia prover address (e.g., 0xABC123...)
+
+# Step 2: Set environment variable
+export SEDA_PROVER_ADDRESS=0xABC123... # Replace with actual address
+
+# Step 3: Deploy contracts
+npx hardhat run scripts/deploy-new.js --network skaleBaseSepolia
+
+# Step 4: Verify prover connection
+npx hardhat run scripts/check-seda-prover.js --network skaleBaseSepolia
+
+# Step 5: Register oracle programs
+npx hardhat run scripts/register-oracle-programs.js --network skaleBaseSepolia
+
+# Step 6: Create a market
+npx hardhat run scripts/create-seda-market.js --network skaleBaseSepolia
+
+# Step 7: Test resolution
+npx hardhat run scripts/seda-request-resolution.js --network skaleBaseSepolia
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+ISSUE: "No contract found at prover address"
+----------------------------------------------
+SOLUTION:
+  - SEDA Prover may not be deployed yet on SKALE Base
+  - Check SEDA deployments page for latest status
+  - Contact SEDA team via Discord if needed
+  - Use MockSedaCore for testing until prover is deployed
+
+ISSUE: "Prover address mismatch"
+--------------------------------
+SOLUTION:
+  - Run: npx hardhat run scripts/redeploy-seda-module.js --network skaleBaseSepolia
+  - Make sure SEDA_PROVER_ADDRESS in .env matches SEDA's official address
+  - Check addresses.json to see current prover address
+
+ISSUE: "Contract interface mismatch"
+-------------------------------------
+SOLUTION:
+  - Verify prover address is correct
+  - Check if SEDA updated their prover contract interface
+  - Update ISedaCore.sol interface if needed
+  - Check SEDA EVM contracts repo: https://github.com/sedaprotocol/seda-evm-contracts
+
+ISSUE: "postRequest reverting"
+-------------------------------
+SOLUTION:
+  - Ensure you have CREDIT tokens for gas (SKALE native token)
+  - Check fee amount (REQUEST_FEE in SEDAResolutionModule)
+  - Verify oracle program is registered
+  - Check market has ended (current time > endTime)
+  - Verify request parameters match SEDA requirements
+
+================================================================================
+IMPORTANT LINKS
+================================================================================
+
+SEDA Documentation:
+  - Main Docs: https://docs.seda.xyz
+  - Prover Deployments: https://docs.seda.xyz/home/for-developers/seda-core/prover-contract-deployments
+  - EVM Contracts: https://github.com/sedaprotocol/seda-evm-contracts
+
+SKALE Documentation:
+  - SKALE Base Docs: https://docs.skale.space/get-started/quick-start/skale-on-base
+  - SKALE Portal: https://base-sepolia.skalenodes.com (testnet)
+  - SKALE Portal: https://base.skalenodes.com/chains/base (mainnet)
+
+Network Explorers:
+  - SKALE Base Sepolia: https://base-sepolia-testnet-explorer.skalenodes.com/
+  - SKALE Base Mainnet: https://skale-base-explorer.skalenodes.com/
+
+================================================================================
+NOTES FOR DEVELOPERS
+================================================================================
+
+1. SEDA Prover contracts are deployed by SEDA team, not by you
+2. Always check SEDA's official deployments page for the latest addresses
+3. Prover addresses may differ between testnet and mainnet
+4. SKALE Base networks use CREDIT token, not ETH (for gas fees)
+5. Get CREDIT tokens from faucet: https://base-sepolia-faucet.skale.space
+6. Contract verification uses Blockscout (not Etherscan)
+7. Proxy contracts need special handling for verification
+
+================================================================================
+UPDATING THIS DOCUMENT
+================================================================================
+
+When SEDA deploys prover contracts on SKALE Base:
+
+1. Update "CURRENT STATUS" section with:
+   - Prover contract address(es)
+   - Deployment date
+   - Network details
+
+2. Update "HOW TO CONNECT" section with:
+   - Actual prover addresses
+   - Any network-specific requirements
+
+3. Update example commands with:
+   - Real prover addresses
+   - Verified working configurations
+
+4. Remove warnings about prover not being deployed
+
+================================================================================
+LAST UPDATED
+================================================================================
+
+Date: 2025-01-XX
+Status: SEDA Prover NOT yet deployed on SKALE Base networks
+Action Required: Check SEDA deployments page periodically for updates
+
+================================================================================
+

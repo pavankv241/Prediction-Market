@@ -17,13 +17,13 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
     // Dependencies (non-immutable in upgradeable contracts)
     IConditionalTokens public conditionalTokens;
     IERC20 public collateralToken;
-    
+
     // FPMM implementation target (proxy logic)
     address public fpmmImplementation;
-    
+
     // Router
     address public router;
-    
+
     // Markets
     uint256 public marketCount;
     mapping(bytes32 => Market) public markets;
@@ -262,6 +262,28 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
         market.resolved = true;
         market.winningOutcome = winningOutcome;
         market.resolutionTime = block.timestamp;
+
+        // Report payouts to ConditionalTokens
+        bytes32 questionId = questionIdByCondition[conditionId];
+        require(questionId != bytes32(0), "!questionId");
+        
+        // Create payout array
+        uint256[] memory payouts = new uint256[](market.outcomeCount);
+        if (winningOutcome == type(uint256).max) {
+            // Invalid market - all outcomes get equal payout
+            for (uint256 i = 0; i < market.outcomeCount; ) {
+                payouts[i] = 1;
+                unchecked { ++i; }
+            }
+        } else {
+            // Winner gets all, losers get nothing
+            for (uint256 i = 0; i < market.outcomeCount; ) {
+                payouts[i] = (i == winningOutcome) ? market.outcomeCount : 0;
+                unchecked { ++i; }
+            }
+        }
+        
+        conditionalTokens.reportPayouts(questionId, payouts);
 
         emit MarketResolved(conditionId, winningOutcome);
     }

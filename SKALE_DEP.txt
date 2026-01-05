@@ -1,0 +1,70 @@
+ npx hardhat run scripts/deploy-new.js --network skaleBaseSepolia
+[dotenv@17.2.3] injecting env (14) from .env -- tip: 🔐 prevent committing .env to code: https://dotenvx.com/precommit
+Compiled 1 Solidity file successfully (evm target: paris).
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
+================================================================================
+DEPLOYING NEW CONTRACTS (Updated Code)
+================================================================================
+
+Network: skaleBaseSepolia
+Chain ID: 324705682
+Deployer: 0xa6b5965ed46A3f66776F118138469583662907ef
+Balance: 0.1 CREDIT
+
+[1/9] Deploying Mock USDC...
+[OK] Mock USDC: 0x4729b02eBBcEA895E59Ff61605D24F10b1b0bfB3
+   Minted 1,000,000 USDC to deployer
+
+[2/9] Deploying Mock ConditionalTokens...
+[OK] Mock ConditionalTokens: 0x0729D5f604A703cf5423247b3da07678D80301A6
+
+[3/9] Deploying FPMM Implementation...
+[OK] FPMM Implementation: 0x925c6892d8F8bB3ab0bD0A61A3444F14eaB5846A
+
+[4/9] Deploying MarketFactory (UUPS Proxy)...
+[OK] MarketFactory Proxy: 0xd9270B0AB2f49E44A7aE3F92363B3A51C3D13f29
+
+[5/9] Deploying PredictionMarketRouter (UUPS Proxy)...
+[OK] PredictionMarketRouter Proxy: 0x46aD6dC1E82A8c36Ed2656d4DfDda64AD7D5Be29
+
+[6/9] Connecting Router to Factory...
+[OK] Router connected to Factory
+
+[7/9] Configuring SEDA Prover...
+[OK] Using Real SEDA Prover: 0x7fEA514E075684DbFa9829B270831F854EfA74B8
+
+[8/9] Deploying SEDA Resolution Module (UUPS Proxy)...
+[OK] SEDA Resolution Module Proxy: 0xA6AF139d13c7bF17b637fF9e26a6cd03c7378Bb3
+
+[9/11] Registering SEDA Module with Factory...
+[OK] SEDA Module registered
+
+[10/10] Deploying Challenge Module (UUPS Proxy)...
+[OK] Challenge Module Proxy: 0x6B0B51429284a141ec2625b081060bFD8404e591
+
+[11/11] Connecting Challenge Module to Router...
+[OK] Challenge Module connected to Router
+
+================================================================================
+DEPLOYMENT SUCCESSFUL!
+================================================================================
+
+Deployed Contracts:
+  Mock USDC:               0x4729b02eBBcEA895E59Ff61605D24F10b1b0bfB3
+  Mock ConditionalTokens:  0x0729D5f604A703cf5423247b3da07678D80301A6
+  FPMM Implementation:     0x925c6892d8F8bB3ab0bD0A61A3444F14eaB5846A
+  MarketFactory:           0xd9270B0AB2f49E44A7aE3F92363B3A51C3D13f29
+  PredictionMarketRouter:  0x46aD6dC1E82A8c36Ed2656d4DfDda64AD7D5Be29
+  SEDA Prover:             0x7fEA514E075684DbFa9829B270831F854EfA74B8
+  SEDA Resolution Module:  0xA6AF139d13c7bF17b637fF9e26a6cd03c7378Bb3
+  Challenge Module:        0x6B0B51429284a141ec2625b081060bFD8404e591
+
+[INFO] Backed up old addresses.json to addresses.json.backup.1767593467974
+[OK] Deployment info saved to:
+  - addresses.json
+  - deployment-info.json
+
+Next Steps:
+  1. Register oracles: npx hardhat run scripts/register-oracle-programs.js --network skaleBaseSepolia
+  2. Create market: npx hardhat run scripts/create-market.js --network skaleBaseSepolia
+  3. Test trading: npx hardhat run scripts/buy-outcome.js --network skaleBaseSepolia

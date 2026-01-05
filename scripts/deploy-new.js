@@ -21,11 +21,15 @@ async function main() {
   const [deployer] = await hre.ethers.getSigners();
   const network = await hre.ethers.provider.getNetwork();
   const balance = await hre.ethers.provider.getBalance(deployer.address);
+  
+  // Determine native token symbol (CREDIT for SKALE, ETH for others)
+  const isSkale = network.chainId.toString() === "324705682" || network.name.toLowerCase().includes("skale");
+  const nativeToken = isSkale ? "CREDIT" : "ETH";
 
   console.log("Network:", network.name);
   console.log("Chain ID:", network.chainId.toString());
   console.log("Deployer:", deployer.address);
-  console.log("Balance:", hre.ethers.formatEther(balance), "ETH");
+  console.log("Balance:", hre.ethers.formatEther(balance), nativeToken);
   console.log();
 
   if (balance === 0n) {
@@ -124,7 +128,7 @@ async function main() {
     // Step 7: Deploy/Configure SEDA Prover
     console.log("[7/9] Configuring SEDA Prover...");
     const networkName = network.name.toLowerCase();
-    if ((networkName.includes("arbitrum") || networkName.includes("base")) && process.env.SEDA_PROVER_ADDRESS) {
+    if ((networkName.includes("arbitrum") || networkName.includes("base") || networkName.includes("skale")) && process.env.SEDA_PROVER_ADDRESS) {
       deployedContracts.sedaCore = process.env.SEDA_PROVER_ADDRESS;
       console.log("[OK] Using Real SEDA Prover:", deployedContracts.sedaCore);
     } else {

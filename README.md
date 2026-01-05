@@ -16,6 +16,11 @@ A decentralized prediction market protocol built on Solidity 0.8.19, supporting 
 - **SEDA oracle integration** - Decentralized oracle resolution
 - **UUPS upgradeable contracts** - All core contracts are upgradeable
 
+## SEDA Prover on SKALE Base Networks
+
+**Important:** For connecting to SEDA Prover contracts on SKALE Base networks (testnet/mainnet), see:
+- **`SEDA_SKALE_BASE_CONNECTION.txt`** - Complete guide for checking when SEDA deploys prover contracts and how to connect to them
+
 ## Setup
 
 ### Prerequisites
@@ -97,6 +102,23 @@ Check proxy implementation addresses:
 ```bash
 npx hardhat run scripts/inspect-proxies.js --network arbitrumSepolia
 ```
+
+### Verify Contracts
+
+Verify deployed contracts on block explorer:
+
+```bash
+# Verify all contracts (SKALE Base Sepolia)
+npx hardhat run scripts/verify-contracts.js --network skaleBaseSepolia
+
+# Verify individual contract (any network)
+npx hardhat verify --network skaleBaseSepolia <CONTRACT_ADDRESS> <CONSTRUCTOR_ARGS>
+```
+
+**For SKALE Base Sepolia:**
+- Explorer: https://base-sepolia-testnet-explorer.skalenodes.com
+- Uses Blockscout (no API key required)
+- See `VERIFY_SKALE_CONTRACTS.md` for detailed instructions
 
 ---
 
