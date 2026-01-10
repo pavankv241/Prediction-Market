@@ -21,7 +21,7 @@ async function main() {
   const [deployer] = await hre.ethers.getSigners();
   const network = await hre.ethers.provider.getNetwork();
   const balance = await hre.ethers.provider.getBalance(deployer.address);
-  
+
   // Determine native token symbol (CREDIT for SKALE, ETH for others)
   const isSkale = network.chainId.toString() === "324705682" || network.name.toLowerCase().includes("skale");
   const nativeToken = isSkale ? "CREDIT" : "ETH";

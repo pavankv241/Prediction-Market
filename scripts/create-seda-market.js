@@ -23,10 +23,17 @@ async function main() {
   const question = "Toronto Maple Leafs vs Ottawa Senators - Who wins? (5-min test)";
   const outcomes = ["Leafs Win", "Senators Win"];
 
-  // 5 minutes from now
-  // 5‑minute test: use MIN_DURATION + buffer so the require passes
-  const endTime = Math.floor(Date.now() / 1000) + 600; // 10 minutes from now
+  // Allow immediate testing: use MIN_DURATION or set to past/present
+  // For immediate testing, set endTime to current time or 1 minute ago
+  // For normal flow, use: Math.floor(Date.now() / 1000) + 600 (10 minutes)
+  const immediateTest = process.env.IMMEDIATE_TEST === "true";
+  const endTime = immediateTest 
+    ? Math.floor(Date.now() / 1000) - 60 // 1 minute ago (already ended)
+    : Math.floor(Date.now() / 1000) + 600; // 10 minutes from now
   console.log("Market ends at:", new Date(endTime * 1000).toLocaleString());
+  if (immediateTest) {
+    console.log("⚠️  IMMEDIATE TEST MODE: Market already ended (ready for resolution)");
+  }
 
   const initialOdds = [6000, 4000]; // 60% Leafs, 40% Senators
 

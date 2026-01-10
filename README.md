@@ -13,26 +13,108 @@ A decentralized prediction market protocol built on Solidity 0.8.19, supporting 
 - Slippage protection on all trades
 - Protocol and market-level pause controls
 - **Challenge mechanism** - 30-minute dispute window after resolution
-- **SEDA oracle integration** - Decentralized oracle resolution
+- **SEDA FAST oracle integration** - Low-latency centralized oracle resolution with signature verification
 - **UUPS upgradeable contracts** - All core contracts are upgradeable
 
-## SEDA Prover on SKALE Base Networks
+## SEDA FAST Integration
 
-**Important:** For connecting to SEDA Prover contracts on SKALE Base networks (testnet/mainnet), see:
-- **`SEDA_SKALE_BASE_CONNECTION.txt`** - Complete guide for checking when SEDA deploys prover contracts and how to connect to them
+This protocol uses **SEDA FAST** for low-latency oracle resolution. SEDA FAST is a centralized, high-performance oracle service that provides:
+
+- **Fast resolution** - Results in seconds instead of minutes
+- **Cryptographic signatures** - Results are signed by SEDA FAST for on-chain verification
+- **Simple API** - Easy HTTP API integration
+- **Multiple oracle types** - Support for hockey, football, and custom oracle programs
+
+**Get Started:**
+1. Contact SEDA team via [Discord](https://discord.gg/seda) to request SEDA FAST access
+2. Get your API key and configure it in `.env`
+3. Upload your oracle programs to SEDA network (see "Upload Oracle Programs" section)
+4. Create markets and resolve them automatically!
+
+**For SEDA Core (distributed model) documentation, see:**
+- **`SEDA_SKALE_BASE_CONNECTION.txt`** - Guide for connecting to SEDA Core Prover contracts
+
+## Quick Start
+
+### 1. Install Dependencies
+
+```bash
+npm install
+rustup target add wasm32-wasip1
+cd seda-starter-kit && bun install && cd ..
+```
+
+### 2. Configure Environment
+
+```bash
+cp .env.example .env
+# Edit .env and add:
+# - PRIVATE_KEY (your wallet private key)
+# - SEDA_FAST_API_KEY (get from SEDA team via Discord)
+# - SEDA_FAST_PROGRAM_ID_HOCKEY (from uploading oracle program)
+# - SEDA_FAST_SIGNER_ADDRESS (from get-seda-fast-info.js)
+```
+
+### 3. Deploy Contracts
+
+```bash
+npx hardhat run scripts/deploy-new.js --network skaleBaseSepolia
+```
+
+### 4. Create and Resolve a Market
+
+```bash
+# Create market
+npx hardhat run scripts/create-seda-market.js --network skaleBaseSepolia
+
+# Wait for market to end, then resolve
+CONDITION_ID=$(cat seda-market.json | jq -r '.conditionId') \
+  npx hardhat run scripts/resolver-backend.js --network skaleBaseSepolia
+```
+
+**That's it!** Your market will be automatically resolved by SEDA FAST oracle.
 
 ## Setup
 
 ### Prerequisites
 
-- Node.js 16+
+- Node.js 18+ (for native fetch support)
 - npm or yarn
+- Rust (for building oracle programs) - [Install Rust](https://www.rust-lang.org/tools/install)
+- Bun (for SEDA SDK tools) - `npm install -g bun`
 
 ### Installation
 
 ```bash
+# Install dependencies
 npm install
+
+# Install Rust WASM target (for oracle programs)
+rustup target add wasm32-wasip1
+
+# Install SEDA starter kit dependencies
+cd seda-starter-kit
+bun install
+cd ..
 ```
+
+### Environment Configuration
+
+1. Copy `.env.example` to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Update `.env` with your configuration:
+   - `PRIVATE_KEY` - Your wallet private key (for deploying and transactions)
+   - `SEDA_FAST_API_KEY` - Your SEDA FAST API key (get from SEDA team via Discord)
+   - `SEDA_FAST_PROGRAM_ID_HOCKEY` - Hockey oracle program ID (from uploading to SEDA)
+   - `SEDA_FAST_PROGRAM_ID_FOOTBALL` - Football oracle program ID (from uploading to SEDA)
+   - `SEDA_FAST_SIGNER_ADDRESS` - SEDA FAST signer address (from `/info` endpoint)
+   - `SEDA_MNEMONIC` - Your SEDA account mnemonic (for uploading oracle programs)
+   - `SKALE_BASE_SEPOLIA_RPC_URL` - SKALE Base Sepolia RPC endpoint
+
+   See `.env.example` for all required variables.
 
 ## Development
 
@@ -124,12 +206,46 @@ npx hardhat verify --network skaleBaseSepolia <CONTRACT_ADDRESS> <CONSTRUCTOR_AR
 
 ## Market Operations
 
+### Complete SEDA FAST Flow
+
+**Step 1: Create a Market**
+```bash
+npx hardhat run scripts/create-seda-market.js --network skaleBaseSepolia
+```
+- Creates a market with SEDA FAST oracle
+- Saves `CONDITION_ID` to `seda-market.json`
+
+**Step 2: Wait for Market to End**
+- Markets have an `endTime` (default: 10 minutes from creation)
+- Check market status: `CONDITION_ID=0x... npx hardhat run scripts/check-market-status.js --network skaleBaseSepolia`
+
+**Step 3: Resolve Market**
+```bash
+CONDITION_ID=0x... npx hardhat run scripts/resolver-backend.js --network skaleBaseSepolia
+```
+- Automatically calls SEDA FAST API
+- Gets signed result from oracle
+- Resolves market on-chain
+
+**Example Complete Flow:**
+```bash
+# 1. Create market
+npx hardhat run scripts/create-seda-market.js --network skaleBaseSepolia
+# Note the CONDITION_ID from output
+
+# 2. Wait for market to end (or create with IMMEDIATE_TEST=true for testing)
+
+# 3. Resolve market
+CONDITION_ID=$(cat seda-market.json | jq -r '.conditionId') \
+  npx hardhat run scripts/resolver-backend.js --network skaleBaseSepolia
+```
+
 ### Create Standard Market
 
-Create a market with manual resolution:
+Create a market with manual resolution (no oracle):
 
 ```bash
-npx hardhat run scripts/create-market.js --network arbitrumSepolia
+npx hardhat run scripts/create-market.js --network skaleBaseSepolia
 ```
 
 **Market Details:**
@@ -140,93 +256,139 @@ npx hardhat run scripts/create-market.js --network arbitrumSepolia
 
 **Saves market info to `market.json`**
 
-### Create SEDA Market
+### Create SEDA FAST Market
 
-Create a market with SEDA oracle resolution:
+Create a market with SEDA FAST oracle resolution:
 
 ```bash
-npx hardhat run scripts/create-seda-market.js --network arbitrumSepolia
+# Create a market that ends in 10 minutes (default)
+npx hardhat run scripts/create-seda-market.js --network skaleBaseSepolia
+
+# Create a market that's already ended (for immediate testing)
+IMMEDIATE_TEST=true npx hardhat run scripts/create-seda-market.js --network skaleBaseSepolia
 ```
 
 **Market Details:**
 - Question: "Toronto Maple Leafs vs Ottawa Senators - Who wins?"
 - Outcomes: ["Leafs Win", "Senators Win"]
-- Oracle Type: `hockey` (must be registered first)
+- Oracle Type: `hockey` (uses SEDA FAST oracle)
 - Initial Liquidity: 10,000 USDC
+- Game ID: `2022020085` (Leafs won 4-3) - edit in script for different games
 
 **Saves market info to `seda-market.json`**
 
-### Resolve Market (Manual)
+**Required Environment Variables:**
+- `SEDA_FAST_PROGRAM_ID_HOCKEY` - Your hockey oracle program ID (from SEDA network)
+- Or `SEDA_FAST_PROGRAM_ID_FOOTBALL` - Your football oracle program ID
 
-Manually resolve a market (admin only):
+### Resolve Market with SEDA FAST
+
+Resolve a market using SEDA FAST API (automated oracle resolution):
+
+```bash
+# Resolve a market after it has ended
+CONDITION_ID=0x... npx hardhat run scripts/resolver-backend.js --network skaleBaseSepolia
+```
+
+**How it works:**
+1. Fetches market information from contract
+2. Calls SEDA FAST API with oracle program ID and game data
+3. Gets signed result from SEDA FAST
+4. Verifies signature on-chain (if enabled)
+5. Resolves market with the correct outcome
+
+**Required Environment Variables:**
+- `SEDA_FAST_API_KEY` or `SEDA_FAST_API` - Your SEDA FAST API key
+- `SEDA_FAST_PROGRAM_ID_HOCKEY` or `SEDA_FAST_PROGRAM_ID_FOOTBALL` - Oracle program ID
+- `CONDITION_ID` - The market condition ID (from `seda-market.json`)
+
+**Note:** The resolver script automatically:
+- Detects the oracle type (hockey/football) from the market
+- Uses the appropriate program ID
+- Handles both signature-verified and unsigned resolution (fallback)
+- Falls back to unsigned resolution if tally phase fails
+
+### Resolve Market (Manual - Admin Only)
+
+Manually resolve a market without oracle (admin only):
 
 ```bash
 # Resolve with outcome index (0, 1, 2, etc.)
-OUTCOME_INDEX=0 npx hardhat run scripts/resolve-market.js --network arbitrumSepolia
+OUTCOME_INDEX=0 npx hardhat run scripts/resolve-market.js --network skaleBaseSepolia
 
 # Or invalidate market
-OUTCOME_INDEX=255 npx hardhat run scripts/resolve-market.js --network arbitrumSepolia
+OUTCOME_INDEX=255 npx hardhat run scripts/resolve-market.js --network skaleBaseSepolia
 ```
 
 ---
 
-## Oracle Operations
+## SEDA FAST Setup
 
-### Register Oracle Programs
+### Get SEDA FAST API Key
 
-Register oracle program IDs for different sports/events:
+1. Contact SEDA team via [Discord](https://discord.gg/seda) to request SEDA FAST access
+2. Receive your API key (format: `fast_test_...` or `fast_live_...`)
+3. Add to `.env` file: `SEDA_FAST_API_KEY=your_api_key`
 
-```bash
-# Register hockey oracle program
-ORACLE_TYPE=hockey PROGRAM_ID=0x... npx hardhat run scripts/register-oracle-programs.js --network arbitrumSepolia
+### Get SEDA FAST Signer Address
 
-# Register football oracle program
-ORACLE_TYPE=football PROGRAM_ID=0x... npx hardhat run scripts/register-oracle-programs.js --network arbitrumSepolia
-```
-
-**Oracle Types:**
-- `hockey` - Hockey match results
-- `football` - Football match results
-- Custom types can be added
-
-### Request SEDA Resolution
-
-Request resolution from SEDA oracle:
+Get the public key address for signature verification:
 
 ```bash
-npx hardhat run scripts/seda-request-resolution.js --network arbitrumSepolia
+npx hardhat run scripts/get-seda-fast-info.js
 ```
 
-**Requirements:**
-- Market must be created with SEDA oracle type
-- Market end time must have passed
-- Oracle program must be registered
+This will:
+- Call SEDA FAST `/info` endpoint
+- Extract the public key
+- Convert it to an Ethereum address
+- Display instructions for setting it in the contract
 
-### Fulfill SEDA Resolution
+### Set SEDA FAST Signer in Contract
 
-Fulfill a pending SEDA resolution request:
+Set the signer address in your contract:
 
 ```bash
-npx hardhat run scripts/seda-fulfill-resolution.js --network arbitrumSepolia
+SEDA_FAST_SIGNER_ADDRESS=0x... npx hardhat run scripts/set-seda-fast-signer.js --network skaleBaseSepolia
 ```
 
-**Note:** Usually called automatically by SEDA network, but can be called manually for testing
+**Note:** The signer address is used to verify signatures from SEDA FAST. If not set, only unsigned resolution (relayer authentication) will work.
 
-### Check SEDA Prover
+### Upload Oracle Programs
 
-Verify SEDA prover contract connection:
+Build and upload your oracle programs to SEDA network:
 
 ```bash
-npx hardhat run scripts/check-seda-prover.js --network arbitrumSepolia
+# Build oracle programs
+cd oracle-programs/hockey-oracle
+cargo build --release --target wasm32-wasip1
+cd ../football-oracle
+cargo build --release --target wasm32-wasip1
+cd ../..
+
+# Upload to SEDA network
+cd seda-starter-kit
+bun run upload-hockey-oracle.js
+bun run upload-football-oracle.js
 ```
 
-### Redeploy SEDA Module
+**Required Environment Variables:**
+- `SEDA_MNEMONIC` - Your SEDA account mnemonic (12 words)
+- `SEDA_RPC_ENDPOINT` - SEDA RPC endpoint (defaults to testnet)
 
-Redeploy SEDA resolution module (if needed):
+**After upload:**
+- Copy the `oracleProgramId` from the output
+- Add to `.env` file: `SEDA_FAST_PROGRAM_ID_HOCKEY=your_program_id`
+
+### Register Oracle Programs (Optional)
+
+Register oracle program IDs in the contract (optional, only needed for SEDA Core distributed model):
 
 ```bash
-npx hardhat run scripts/redeploy-seda-module.js --network arbitrumSepolia
+npx hardhat run scripts/register-oracle-programs.js --network skaleBaseSepolia
 ```
+
+**Note:** This step is optional for SEDA FAST, as the resolver script uses environment variables directly. However, it's required if you want to use the SEDA Core distributed model (requestResolution/fulfillResolution flow).
 
 ---
 
