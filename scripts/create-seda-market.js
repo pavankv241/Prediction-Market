@@ -32,7 +32,7 @@ async function main() {
     : Math.floor(Date.now() / 1000) + 600; // 10 minutes from now
   console.log("Market ends at:", new Date(endTime * 1000).toLocaleString());
   if (immediateTest) {
-    console.log("⚠️  IMMEDIATE TEST MODE: Market already ended (ready for resolution)");
+    console.log("WARNING: IMMEDIATE TEST MODE: Market already ended (ready for resolution)");
   }
 
   const initialOdds = [6000, 4000]; // 60% Leafs, 40% Senators

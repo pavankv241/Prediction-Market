@@ -47,12 +47,12 @@ async function main() {
           sedaFastApiUrl = "https://fast-api.mainnet.seda.xyz";
         }
       }
-      console.log("⚠️  Converted API URL format to:", sedaFastApiUrl);
+      console.log("WARNING: Converted API URL format to:", sedaFastApiUrl);
     }
     // Ensure it's one of the correct formats
-    if (!sedaFastApiUrl.includes("fast-api.testnet.seda.xyz") && 
+    if (!sedaFastApiUrl.includes("fast-api.testnet.seda.xyz") &&
         !sedaFastApiUrl.includes("fast-api.mainnet.seda.xyz")) {
-      console.log("⚠️  Invalid API URL format, using testnet default");
+      console.log("WARNING: Invalid API URL format, using testnet default");
       sedaFastApiUrl = "https://fast-api.testnet.seda.xyz";
     }
   }
@@ -206,13 +206,13 @@ async function main() {
 
     // For 599 (FailedExecutionResponse), check if execute phase succeeded
     if (response.status === 599 && apiResponse._tag === 'FailedExecutionResponse') {
-      console.log("⚠️  API returned 599 (FailedExecutionResponse), but checking execute phase...");
+      console.log("WARNING: API returned 599 (FailedExecutionResponse), but checking execute phase...");
       if (!apiResponse.data || !apiResponse.data.execute || apiResponse.data.execute.exitCode !== 0) {
         // Execute also failed - throw error
         const errorDetails = apiResponse.data?.execute?.stderr || apiResponse.data?.dataResult?.exitCode || 'Unknown error';
         throw new Error(`Oracle Program execution failed: ${errorDetails}`);
       }
-      console.log("✅ Execute phase succeeded despite 599 status (tally phase may have failed)");
+      console.log("[OK] Execute phase succeeded despite 599 status (tally phase may have failed)");
       
       // Log tally phase error details for debugging
       if (apiResponse.data?.tally) {
@@ -468,9 +468,9 @@ async function main() {
     // We should use unsigned resolution in this case
     let useUnsignedResolution = false;
     if (response.status === 599 && executeResult && executeResult.exitCode === 0 && dataResult && dataResult.exitCode !== 0) {
-      console.log("  ⚠️  WARNING: 599 response with successful execute but failed tally.");
-      console.log("  ⚠️  Signature is over failed dataResult (empty result, exitCode 1).");
-      console.log("  ⚠️  Will use unsigned resolution instead of signature verification.");
+      console.log("  WARNING: 599 response with successful execute but failed tally.");
+      console.log("  WARNING: Signature is over failed dataResult (empty result, exitCode 1).");
+      console.log("  WARNING: Will use unsigned resolution instead of signature verification.");
       useUnsignedResolution = true;
     }
 
@@ -542,9 +542,9 @@ async function main() {
         timestamp,
         { gasLimit: 500000 }
       );
-      console.log("✅ Static call succeeded - transaction should work");
+      console.log("[OK] Static call succeeded - transaction should work");
     } catch (staticError) {
-      console.error("❌ Static call failed - transaction will revert");
+      console.error("[ERROR] Static call failed - transaction will revert");
       console.error("  Error:", staticError.message);
       if (staticError.reason) {
         console.error("  Reason:", staticError.reason);

@@ -23,10 +23,10 @@ async function main() {
     // Check if implementation has code
     const code = await hre.ethers.provider.getCode(implementationAddress);
     if (code === "0x") {
-      console.log("❌ Implementation has no code!");
+      console.log("[ERROR] Implementation has no code!");
       process.exit(1);
     }
-    console.log("✅ Implementation has code (length:", code.length, "bytes)");
+    console.log("[OK] Implementation has code (length:", code.length, "bytes)");
     console.log();
 
     // Try to create a contract instance pointing to the implementation
@@ -38,10 +38,10 @@ async function main() {
     const setSedaFastSignerFunc = iface.getFunction("setSedaFastSigner");
     
     if (setSedaFastSignerFunc) {
-      console.log("✅ Function 'setSedaFastSigner' exists in ABI");
+      console.log("[OK] Function 'setSedaFastSigner' exists in ABI");
       console.log("   Signature:", setSedaFastSignerFunc.format());
     } else {
-      console.log("❌ Function 'setSedaFastSigner' NOT found in ABI");
+      console.log("[ERROR] Function 'setSedaFastSigner' NOT found in ABI");
       console.log("   This means the implementation needs to be upgraded!");
       console.log();
       
@@ -62,18 +62,18 @@ async function main() {
     const proxyFunc = proxyIface.getFunction("setSedaFastSigner");
     
     if (proxyFunc) {
-      console.log("✅ Function 'setSedaFastSigner' exists in proxy ABI");
+      console.log("[OK] Function 'setSedaFastSigner' exists in proxy ABI");
       
       // Try to read current value (this should work if function exists)
       try {
         const currentSigner = await proxy.sedaFastSigner();
         console.log("   Current signer:", currentSigner === ethers.ZeroAddress ? "(not set)" : currentSigner);
       } catch (error) {
-        console.log("   ❌ Cannot read sedaFastSigner - function may not exist on-chain");
+        console.log("   [ERROR] Cannot read sedaFastSigner - function may not exist on-chain");
         console.log("   Error:", error.message);
       }
     } else {
-      console.log("❌ Function 'setSedaFastSigner' NOT found in proxy ABI");
+      console.log("[ERROR] Function 'setSedaFastSigner' NOT found in proxy ABI");
     }
     console.log();
 
@@ -87,9 +87,9 @@ async function main() {
     console.log("Function selector:", selector);
     
     if (currentSource.includes(selector.slice(2))) {
-      console.log("✅ Function selector found in current source code");
+      console.log("[OK] Function selector found in current source code");
     } else {
-      console.log("❌ Function selector NOT found in current source code");
+      console.log("[ERROR] Function selector NOT found in current source code");
     }
 
   } catch (error) {

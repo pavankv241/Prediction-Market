@@ -85,18 +85,18 @@ async function main() {
     console.log("Verifying upgrade...");
     try {
       const currentSigner = await sedaModule.sedaFastSigner();
-      console.log("  ✅ Can read sedaFastSigner:", currentSigner === ethers.ZeroAddress ? "(not set)" : currentSigner);
+      console.log("  [OK] Can read sedaFastSigner:", currentSigner === ethers.ZeroAddress ? "(not set)" : currentSigner);
     } catch (error) {
-      console.log("  ⚠️  Cannot read sedaFastSigner yet (may need to be set):", error.message);
+      console.log("  [WARN] Cannot read sedaFastSigner yet (may need to be set):", error.message);
     }
 
     // Try to call setSedaFastSigner to verify it exists
     try {
       // Just estimate gas - don't actually call it
       await sedaModule.setSedaFastSigner.estimateGas("0x0000000000000000000000000000000000000001");
-      console.log("  ✅ Function setSedaFastSigner exists and is callable");
+      console.log("  [OK] Function setSedaFastSigner exists and is callable");
     } catch (error) {
-      console.log("  ⚠️  Function setSedaFastSigner may have issues:", error.message);
+      console.log("  [WARN] Function setSedaFastSigner may have issues:", error.message);
     }
     console.log();
 

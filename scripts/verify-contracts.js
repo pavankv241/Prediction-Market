@@ -55,16 +55,16 @@ async function main() {
         constructorArguments: constructorArgs,
       });
 
-      console.log(`  ✅ ${name} verified successfully!`);
+      console.log(`  [OK] ${name} verified successfully!`);
       verificationResults.successful.push({ name, address });
       console.log();
       return true;
     } catch (error) {
       if (error.message.includes("Already Verified") || error.message.includes("already verified")) {
-        console.log(`  ⚠️  ${name} already verified`);
+        console.log(`  [WARN] ${name} already verified`);
         verificationResults.skipped.push({ name, address, reason: "Already verified" });
       } else {
-        console.log(`  ❌ Failed to verify ${name}`);
+        console.log(`  [ERROR] Failed to verify ${name}`);
         console.log(`  Error: ${error.message}`);
         verificationResults.failed.push({ name, address, error: error.message });
       }
@@ -123,11 +123,11 @@ async function main() {
 
       // Note: Proxy verification would require verifying ERC1967Proxy with constructor args
       // This is complex, so we'll verify the implementation instead
-      console.log(`  ℹ️  Proxy address: ${addresses.factory}`);
-      console.log(`  ℹ️  To verify proxy, use explorer's manual verification`);
+      console.log(`  [INFO] Proxy address: ${addresses.factory}`);
+      console.log(`  [INFO] To verify proxy, use explorer's manual verification`);
       console.log();
     } catch (error) {
-      console.log(`  ❌ Could not get implementation address: ${error.message}`);
+      console.log(`  [ERROR] Could not get implementation address: ${error.message}`);
       verificationResults.failed.push({ 
         name: "MarketFactory (Proxy)", 
         address: addresses.factory, 
@@ -153,7 +153,7 @@ async function main() {
         false
       );
     } catch (error) {
-      console.log(`  ❌ Could not verify router: ${error.message}`);
+      console.log(`  [ERROR] Could not verify router: ${error.message}`);
       verificationResults.failed.push({ 
         name: "PredictionMarketRouter (Proxy)", 
         address: addresses.router, 
@@ -175,7 +175,7 @@ async function main() {
           []
         );
       } catch (error) {
-        console.log(`  ℹ️  SEDA Prover may be pre-deployed (not our contract)`);
+        console.log(`  [INFO] SEDA Prover may be pre-deployed (not our contract)`);
         verificationResults.skipped.push({ 
           name: "SEDA Prover", 
           address: addresses.sedaCore, 
@@ -206,7 +206,7 @@ async function main() {
         false
       );
     } catch (error) {
-      console.log(`  ❌ Could not verify SEDA module: ${error.message}`);
+      console.log(`  [ERROR] Could not verify SEDA module: ${error.message}`);
       verificationResults.failed.push({ 
         name: "SEDAResolutionModule (Proxy)", 
         address: addresses.sedaModule, 
@@ -232,7 +232,7 @@ async function main() {
         false
       );
     } catch (error) {
-      console.log(`  ❌ Could not verify challenge module: ${error.message}`);
+      console.log(`  [ERROR] Could not verify challenge module: ${error.message}`);
       verificationResults.failed.push({ 
         name: "ChallengeModule (Proxy)", 
         address: addresses.challengeModule, 
@@ -246,17 +246,17 @@ async function main() {
   console.log("VERIFICATION SUMMARY");
   console.log("=".repeat(80));
   console.log();
-  console.log(`✅ Successfully verified: ${verificationResults.successful.length}`);
+  console.log(`[OK] Successfully verified: ${verificationResults.successful.length}`);
   verificationResults.successful.forEach(({ name, address }) => {
     console.log(`   - ${name}: ${address}`);
   });
   console.log();
-  console.log(`⚠️  Skipped (already verified or pre-deployed): ${verificationResults.skipped.length}`);
+  console.log(`[WARN] Skipped (already verified or pre-deployed): ${verificationResults.skipped.length}`);
   verificationResults.skipped.forEach(({ name, address, reason }) => {
     console.log(`   - ${name}: ${address} (${reason})`);
   });
   console.log();
-  console.log(`❌ Failed: ${verificationResults.failed.length}`);
+  console.log(`[ERROR] Failed: ${verificationResults.failed.length}`);
   verificationResults.failed.forEach(({ name, address, error }) => {
     console.log(`   - ${name}: ${address}`);
     console.log(`     Error: ${error}`);
