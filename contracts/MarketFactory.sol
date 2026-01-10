@@ -263,10 +263,6 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
         market.winningOutcome = winningOutcome;
         market.resolutionTime = block.timestamp;
 
-        // Report payouts to ConditionalTokens
-        bytes32 questionId = questionIdByCondition[conditionId];
-        require(questionId != bytes32(0), "!questionId");
-        
         // Create payout array
         uint256[] memory payouts = new uint256[](market.outcomeCount);
         if (winningOutcome == type(uint256).max) {
@@ -283,7 +279,9 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
             }
         }
         
-        conditionalTokens.reportPayouts(questionId, payouts);
+        // Report payouts to ConditionalTokens using conditionId (not questionId)
+        // This ensures redeemPositions() can find the payouts when looking up by conditionId
+        conditionalTokens.reportPayouts(conditionId, payouts);
 
         emit MarketResolved(conditionId, winningOutcome);
     }
@@ -312,10 +310,6 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
         market.winningOutcome = newWinningOutcome;
         // Note: resolutionTime is NOT updated - keeps original resolution time for challenge window
 
-        // Update ConditionalTokens payouts so users can claim winnings for the corrected outcome
-        bytes32 questionId = questionIdByCondition[conditionId];
-        require(questionId != bytes32(0), "!questionId");
-        
         // Create new payout array for the corrected outcome
         uint256[] memory payouts = new uint256[](market.outcomeCount);
         if (newWinningOutcome == type(uint256).max) {
@@ -332,8 +326,9 @@ contract MarketFactory is Initializable, UUPSUpgradeable, ReentrancyGuardUpgrade
             }
         }
         
-        // Update payouts in ConditionalTokens (allows updating if implementation supports it)
-        conditionalTokens.reportPayouts(questionId, payouts);
+        // Update payouts in ConditionalTokens using conditionId (not questionId)
+        // This ensures redeemPositions() can find the updated payouts when looking up by conditionId
+        conditionalTokens.reportPayouts(conditionId, payouts);
 
         emit MarketResolved(conditionId, newWinningOutcome);
         emit MarketResolutionUpdated(conditionId, oldOutcome, newWinningOutcome);

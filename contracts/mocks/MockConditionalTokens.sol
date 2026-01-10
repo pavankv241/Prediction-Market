@@ -62,7 +62,7 @@ contract MockConditionalTokens {
     }
 
     function reportPayouts(bytes32 conditionId, uint256[] calldata payouts) external {
-        // Store payouts by conditionId for redemption
+        // Store payouts by conditionId for redemption (conditionId matches what redeemPositions uses)
         payoutsByCondition[conditionId] = payouts;
     }
 

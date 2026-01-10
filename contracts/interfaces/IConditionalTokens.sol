@@ -30,7 +30,7 @@ interface IConditionalTokens {
         uint256[] calldata indexSets
     ) external returns (uint256);
 
-    function reportPayouts(bytes32 questionId, uint256[] calldata payouts) external;
+    function reportPayouts(bytes32 conditionId, uint256[] calldata payouts) external;
 
     function balanceOf(address account, uint256 id) external view returns (uint256);
 
