@@ -29,6 +29,12 @@ SEDA PROVER STATUS:
   [WARNING] Currently using placeholder/Base Sepolia prover address
   [WARNING] You need to check SEDA's official deployments page for updates
 
+SEDA FAST (OPTION 2) STATUS:
+  [INFO] SEDA FAST is available and recommended for SKALE Base networks
+  [INFO] No on-chain prover deployment needed - uses API endpoint with signatures
+  [INFO] Lower cost ($99 dev tier) vs $4K/month for managed prover
+  [INFO] See "OPTION 2: SEDA FAST MODEL" section below for details
+
 ================================================================================
 HOW TO CHECK WHEN SEDA DEPLOYS PROVER CONTRACTS
 ================================================================================
@@ -294,6 +300,112 @@ Network Explorers:
   - SKALE Base Mainnet: https://skale-base-explorer.skalenodes.com/
 
 ================================================================================
+OPTION 2: SEDA FAST MODEL (RECOMMENDED FOR SKALE BASE)
+================================================================================
+
+SEDA FAST provides an authenticated API endpoint that executes Oracle Programs
+without requiring an on-chain prover contract. This is ideal for SKALE Base
+networks where no prover is deployed yet.
+
+HOW IT WORKS:
+  1. Your relayer calls SEDA FAST API with your oracle program and inputs
+  2. SEDA FAST executes the oracle program and returns a cryptographically signed result
+  3. Your relayer submits the signed result to your contract on SKALE Base
+  4. Your contract verifies the signature before resolving the market
+
+BENEFITS:
+  - No on-chain prover deployment needed
+  - Lower cost: $99 dev tier vs $4K/month for managed prover
+  - Ultra-low latency: sub-second response times
+  - Cryptographically signed responses for security
+  - Multi-chain compatible (same data can be used on multiple chains)
+
+SETUP STEPS:
+
+STEP 1: Get SEDA FAST API Key
+  - Sign up for SEDA FAST at their dashboard
+  - Choose the $99 dev tier (or higher based on usage)
+  - Get your API key and credits
+
+STEP 2: Get SEDA FAST Public Key
+  - Call SEDA FAST /info endpoint to get their public key
+  - Convert the public key to an Ethereum address
+  - This will be used for signature verification
+
+STEP 3: Configure Contract
+  - Set SEDA FAST signer address in your contract:
+    npx hardhat run scripts/set-seda-fast-signer.js --network skaleBaseSepolia
+    Set SEDA_FAST_SIGNER_ADDRESS=0x... (address derived from SEDA FAST public key)
+
+  - Optionally enable signature verification requirement:
+    (This can be done via contract call or included in deployment script)
+
+STEP 4: Deploy Contracts (No Prover Needed)
+  - Deploy your contracts normally:
+    npx hardhat run scripts/deploy-new.js --network skaleBaseSepolia
+  - Note: sedaCore address can be address(0) or a mock - not used for FAST model
+
+STEP 5: Set Relayer (Optional)
+  - Set your relayer address that will call SEDA FAST and submit results:
+    (Call setRelayer() on SEDAResolutionModule)
+
+STEP 6: Resolve Markets Using FAST
+  - Your relayer calls SEDA FAST API to get oracle result
+  - Relayer submits signed result to contract:
+    npx hardhat run scripts/seda-fast-resolve.js --network skaleBaseSepolia
+    Set CONDITION_ID=0x... and SEDA_FAST_API_KEY=your_key
+
+CONTRACT FUNCTIONS:
+
+1. resolveWithExternalResult(conditionId, outcome)
+   - For trusted relayer mode (no signature verification)
+   - Caller must be owner or authorized relayer
+
+2. resolveWithExternalResultSigned(conditionId, outcome, signature, timestamp)
+   - For signature-verified mode (recommended)
+   - Verifies SEDA FAST signature before resolving
+   - Anyone can call (signature proves authenticity)
+   - Includes replay protection via timestamp
+
+3. setSedaFastSigner(address)
+   - Set SEDA FAST public key address for signature verification
+   - Only owner can call
+
+4. setRequireSignatureVerification(bool)
+   - Toggle whether signature verification is required
+   - If true, only signed resolutions are allowed
+
+EXAMPLE FLOW:
+
+1. Market ends
+2. Relayer calls SEDA FAST API:
+   POST https://api.seda.xyz/fast/execute
+   Headers: Authorization: Bearer YOUR_API_KEY
+   Body: { programId, inputs: { conditionId, oracleData } }
+
+3. SEDA FAST returns:
+   {
+     result: 0,  // winning outcome
+     signature: "0x...",  // cryptographic signature
+     timestamp: 1234567890
+   }
+
+4. Relayer calls contract:
+   sedaModule.resolveWithExternalResultSigned(
+     conditionId,
+     result,
+     signature,
+     timestamp
+   )
+
+5. Contract verifies signature and resolves market
+
+RESOURCES:
+  - SEDA FAST Docs: https://docs.seda.xyz/home/for-developers/seda-fast/what-is-seda-fast
+  - SEDA FAST API Reference: https://docs.seda.xyz/home/for-developers/seda-fast/api-reference
+  - Scripts: scripts/seda-fast-resolve.js, scripts/set-seda-fast-signer.js
+
+================================================================================
 NOTES FOR DEVELOPERS
 ================================================================================
 
@@ -335,4 +447,3 @@ Status: SEDA Prover NOT yet deployed on SKALE Base networks
 Action Required: Check SEDA deployments page periodically for updates
 
 ================================================================================
-

@@ -1060,6 +1060,711 @@
         },
         "namespaces": {}
       }
+    },
+    "c699f201ed8917e74f09f98530f1fed02988dd88a548af7ccb75fc4fd0861c21": {
+      "address": "0x59689c0992f6A4B84E13c02F5e686360D744aa63",
+      "txHash": "0x160a44f4b3071dfabe4f0223e2ea93f3817e5c3bf13bac5ce0fc57a214e943b5",
+      "layout": {
+        "solcVersion": "0.8.19",
+        "storage": [
+          {
+            "label": "_initialized",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint8",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+            "retypedFrom": "bool"
+          },
+          {
+            "label": "_initializing",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_bool",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ERC1967UpgradeUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "51",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "UUPSUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+          },
+          {
+            "label": "_status",
+            "offset": 0,
+            "slot": "101",
+            "type": "t_uint256",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:38"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "102",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "151",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ContextUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+          },
+          {
+            "label": "_owner",
+            "offset": 0,
+            "slot": "201",
+            "type": "t_address",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "202",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+          },
+          {
+            "label": "sedaCore",
+            "offset": 0,
+            "slot": "251",
+            "type": "t_contract(ISedaCore)4101",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:21"
+          },
+          {
+            "label": "marketFactory",
+            "offset": 0,
+            "slot": "252",
+            "type": "t_contract(IMarketFactory)4071",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:22"
+          },
+          {
+            "label": "admin",
+            "offset": 0,
+            "slot": "253",
+            "type": "t_address",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:23"
+          },
+          {
+            "label": "dataRequestPrograms",
+            "offset": 0,
+            "slot": "254",
+            "type": "t_mapping(t_bytes32,t_bytes32)",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:26"
+          },
+          {
+            "label": "resolutionRequests",
+            "offset": 0,
+            "slot": "255",
+            "type": "t_mapping(t_bytes32,t_struct(ResolutionRequest)2999_storage)",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:29"
+          },
+          {
+            "label": "relayer",
+            "offset": 0,
+            "slot": "256",
+            "type": "t_address",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:320"
+          },
+          {
+            "label": "sedaFastSigner",
+            "offset": 0,
+            "slot": "257",
+            "type": "t_address",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:321"
+          },
+          {
+            "label": "requireSignatureVerification",
+            "offset": 20,
+            "slot": "257",
+            "type": "t_bool",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:322"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "258",
+            "type": "t_array(t_uint256)48_storage",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:325"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_array(t_uint256)48_storage": {
+            "label": "uint256[48]",
+            "numberOfBytes": "1536"
+          },
+          "t_array(t_uint256)49_storage": {
+            "label": "uint256[49]",
+            "numberOfBytes": "1568"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_bytes32": {
+            "label": "bytes32",
+            "numberOfBytes": "32"
+          },
+          "t_contract(IMarketFactory)4071": {
+            "label": "contract IMarketFactory",
+            "numberOfBytes": "20"
+          },
+          "t_contract(ISedaCore)4101": {
+            "label": "contract ISedaCore",
+            "numberOfBytes": "20"
+          },
+          "t_mapping(t_bytes32,t_bytes32)": {
+            "label": "mapping(bytes32 => bytes32)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_struct(ResolutionRequest)2999_storage)": {
+            "label": "mapping(bytes32 => struct SEDAResolutionModule.ResolutionRequest)",
+            "numberOfBytes": "32"
+          },
+          "t_struct(ResolutionRequest)2999_storage": {
+            "label": "struct SEDAResolutionModule.ResolutionRequest",
+            "members": [
+              {
+                "label": "requestId",
+                "type": "t_bytes32",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "requestedAt",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "fulfilled",
+                "type": "t_bool",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "result",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "3"
+              }
+            ],
+            "numberOfBytes": "128"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        },
+        "namespaces": {}
+      }
+    },
+    "fb319642905d2a1a96d0d33024e654b73a437a732330fe54c028c36ec8a94e56": {
+      "address": "0xAc33141D4A61972fe045CB3D0DBE281f654eF10c",
+      "txHash": "0x01de3d705a2d1a086499d8363cdcd20b954f8113c577b0ff2c1dfc9fc55b8146",
+      "layout": {
+        "solcVersion": "0.8.19",
+        "storage": [
+          {
+            "label": "_initialized",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint8",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+            "retypedFrom": "bool"
+          },
+          {
+            "label": "_initializing",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_bool",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ERC1967UpgradeUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "51",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "UUPSUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+          },
+          {
+            "label": "_status",
+            "offset": 0,
+            "slot": "101",
+            "type": "t_uint256",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:38"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "102",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "151",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ContextUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+          },
+          {
+            "label": "_owner",
+            "offset": 0,
+            "slot": "201",
+            "type": "t_address",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "202",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+          },
+          {
+            "label": "sedaCore",
+            "offset": 0,
+            "slot": "251",
+            "type": "t_contract(ISedaCore)4083",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:21"
+          },
+          {
+            "label": "marketFactory",
+            "offset": 0,
+            "slot": "252",
+            "type": "t_contract(IMarketFactory)4053",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:22"
+          },
+          {
+            "label": "admin",
+            "offset": 0,
+            "slot": "253",
+            "type": "t_address",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:23"
+          },
+          {
+            "label": "dataRequestPrograms",
+            "offset": 0,
+            "slot": "254",
+            "type": "t_mapping(t_bytes32,t_bytes32)",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:26"
+          },
+          {
+            "label": "resolutionRequests",
+            "offset": 0,
+            "slot": "255",
+            "type": "t_mapping(t_bytes32,t_struct(ResolutionRequest)2999_storage)",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:29"
+          },
+          {
+            "label": "relayer",
+            "offset": 0,
+            "slot": "256",
+            "type": "t_address",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:317"
+          },
+          {
+            "label": "sedaFastSigner",
+            "offset": 0,
+            "slot": "257",
+            "type": "t_address",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:318"
+          },
+          {
+            "label": "requireSignatureVerification",
+            "offset": 20,
+            "slot": "257",
+            "type": "t_bool",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:319"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "258",
+            "type": "t_array(t_uint256)48_storage",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:322"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_array(t_uint256)48_storage": {
+            "label": "uint256[48]",
+            "numberOfBytes": "1536"
+          },
+          "t_array(t_uint256)49_storage": {
+            "label": "uint256[49]",
+            "numberOfBytes": "1568"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_bytes32": {
+            "label": "bytes32",
+            "numberOfBytes": "32"
+          },
+          "t_contract(IMarketFactory)4053": {
+            "label": "contract IMarketFactory",
+            "numberOfBytes": "20"
+          },
+          "t_contract(ISedaCore)4083": {
+            "label": "contract ISedaCore",
+            "numberOfBytes": "20"
+          },
+          "t_mapping(t_bytes32,t_bytes32)": {
+            "label": "mapping(bytes32 => bytes32)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_struct(ResolutionRequest)2999_storage)": {
+            "label": "mapping(bytes32 => struct SEDAResolutionModule.ResolutionRequest)",
+            "numberOfBytes": "32"
+          },
+          "t_struct(ResolutionRequest)2999_storage": {
+            "label": "struct SEDAResolutionModule.ResolutionRequest",
+            "members": [
+              {
+                "label": "requestId",
+                "type": "t_bytes32",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "requestedAt",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "fulfilled",
+                "type": "t_bool",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "result",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "3"
+              }
+            ],
+            "numberOfBytes": "128"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        },
+        "namespaces": {}
+      }
+    },
+    "89d9216b52724f99b19f4c8b1d86925fe32b1e5e12cb4403cceb4f367af3cf7d": {
+      "address": "0xE640304052F419ABFA56190e5a467C06c1475245",
+      "txHash": "0xd3e0355e465194301d2678ec6b1164f6a3db41b115395e06eba7543b43a29109",
+      "layout": {
+        "solcVersion": "0.8.19",
+        "storage": [
+          {
+            "label": "_initialized",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint8",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+            "retypedFrom": "bool"
+          },
+          {
+            "label": "_initializing",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_bool",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ERC1967UpgradeUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol:169"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "51",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "UUPSUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol:111"
+          },
+          {
+            "label": "_status",
+            "offset": 0,
+            "slot": "101",
+            "type": "t_uint256",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:38"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "102",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "151",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ContextUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:40"
+          },
+          {
+            "label": "_owner",
+            "offset": 0,
+            "slot": "201",
+            "type": "t_address",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "202",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+          },
+          {
+            "label": "sedaCore",
+            "offset": 0,
+            "slot": "251",
+            "type": "t_contract(ISedaCore)4121",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:21"
+          },
+          {
+            "label": "marketFactory",
+            "offset": 0,
+            "slot": "252",
+            "type": "t_contract(IMarketFactory)4091",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:22"
+          },
+          {
+            "label": "admin",
+            "offset": 0,
+            "slot": "253",
+            "type": "t_address",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:23"
+          },
+          {
+            "label": "dataRequestPrograms",
+            "offset": 0,
+            "slot": "254",
+            "type": "t_mapping(t_bytes32,t_bytes32)",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:26"
+          },
+          {
+            "label": "resolutionRequests",
+            "offset": 0,
+            "slot": "255",
+            "type": "t_mapping(t_bytes32,t_struct(ResolutionRequest)2999_storage)",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:29"
+          },
+          {
+            "label": "relayer",
+            "offset": 0,
+            "slot": "256",
+            "type": "t_address",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:338"
+          },
+          {
+            "label": "sedaFastSigner",
+            "offset": 0,
+            "slot": "257",
+            "type": "t_address",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:339"
+          },
+          {
+            "label": "requireSignatureVerification",
+            "offset": 20,
+            "slot": "257",
+            "type": "t_bool",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:340"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "258",
+            "type": "t_array(t_uint256)48_storage",
+            "contract": "SEDAResolutionModule",
+            "src": "contracts/SEDAResolutionModule.sol:343"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_array(t_uint256)48_storage": {
+            "label": "uint256[48]",
+            "numberOfBytes": "1536"
+          },
+          "t_array(t_uint256)49_storage": {
+            "label": "uint256[49]",
+            "numberOfBytes": "1568"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_bytes32": {
+            "label": "bytes32",
+            "numberOfBytes": "32"
+          },
+          "t_contract(IMarketFactory)4091": {
+            "label": "contract IMarketFactory",
+            "numberOfBytes": "20"
+          },
+          "t_contract(ISedaCore)4121": {
+            "label": "contract ISedaCore",
+            "numberOfBytes": "20"
+          },
+          "t_mapping(t_bytes32,t_bytes32)": {
+            "label": "mapping(bytes32 => bytes32)",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_bytes32,t_struct(ResolutionRequest)2999_storage)": {
+            "label": "mapping(bytes32 => struct SEDAResolutionModule.ResolutionRequest)",
+            "numberOfBytes": "32"
+          },
+          "t_struct(ResolutionRequest)2999_storage": {
+            "label": "struct SEDAResolutionModule.ResolutionRequest",
+            "members": [
+              {
+                "label": "requestId",
+                "type": "t_bytes32",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "requestedAt",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "fulfilled",
+                "type": "t_bool",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "result",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "3"
+              }
+            ],
+            "numberOfBytes": "128"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        },
+        "namespaces": {}
+      }
     }
   }
 }

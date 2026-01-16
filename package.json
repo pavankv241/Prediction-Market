@@ -40,6 +40,8 @@
   },
   "dependencies": {
     "@gnosis.pm/conditional-tokens-contracts": "^1.0.3",
+    "@noble/curves": "^2.0.1",
+    "@noble/secp256k1": "^3.0.0",
     "@openzeppelin/contracts": "^4.9.6",
     "@openzeppelin/contracts-upgradeable": "^4.9.6",
     "@openzeppelin/hardhat-upgrades": "^3.9.1",
